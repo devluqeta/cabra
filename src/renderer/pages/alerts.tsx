@@ -220,16 +220,18 @@ function AlertStat({
 }) {
   const color =
     tone === "warning" ? "text-warning" : tone === "accent" ? "text-accent-soft" : tone === "info" ? "text-info" : tone === "success" ? "text-success" : "text-ink";
+  const topClass =
+    tone === "warning" ? "border-t-warning-fill" : tone === "accent" ? "border-t-accent" : tone === "info" ? "border-t-info" : tone === "success" ? "border-t-success" : "border-t-line-strong";
   return (
-    <div className="surface-card px-4 py-3">
+    <div className={cn("surface-card border-t-4 px-4 py-3", topClass)}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
-          <div className={cn("mt-1 font-display text-[20px] font-semibold tabular", color)}>
+          <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
+          <div className={cn("mt-1 font-display text-[20px] font-extrabold tabular", color)}>
             {suffix ? <span className="text-[12px]">{suffix}</span> : value}
           </div>
         </div>
-        <Icon className="h-4 w-4 text-ink-faint" />
+        <Icon className={cn("h-4 w-4", color)} />
       </div>
     </div>
   );

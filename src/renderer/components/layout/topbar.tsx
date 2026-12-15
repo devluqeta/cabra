@@ -150,7 +150,7 @@ export function TopBar() {
               )}
             >
               <StatusDot tone={paused ? "warning" : connected ? "success" : "danger"} pulse={!paused && connected} />
-              <span className="max-w-[150px] truncate sm:max-w-none">
+              <span className="hidden max-w-[150px] truncate sm:inline sm:max-w-none">
                 {paused ? "Monitoramento pausado" : connected ? "OpenCode conectado" : "OpenCode desconectado"}
               </span>
             </button>
@@ -218,8 +218,8 @@ export function TopBar() {
               disabled={paused}
             >
               <KeyRound className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Atualizar e importar</span>
-              <span className="md:hidden">Importar</span>
+              <span className="hidden lg:inline">Atualizar e importar</span>
+              <span className="hidden sm:inline lg:hidden">Importar</span>
             </Button>
           </Tooltip>
           <Tooltip content={paused ? "Retome o monitoramento para sincronizar" : "Consultar todas as fontes agora"}>

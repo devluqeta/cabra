@@ -366,15 +366,17 @@ function SummaryCard({
 }) {
   const toneClass =
     tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : tone === "danger" ? "text-danger" : tone === "accent" ? "text-accent-soft" : "text-ink";
+  const topClass =
+    tone === "success" ? "border-t-success" : tone === "warning" ? "border-t-warning-fill" : tone === "danger" ? "border-t-clay-fill" : tone === "accent" ? "border-t-accent" : "border-t-line-strong";
   return (
-    <div className="surface-card px-4 py-3">
+    <div className={cn("surface-card border-t-4 px-4 py-3", topClass)}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
-          <div className={cn("mt-1 font-display text-[20px] font-semibold tabular", toneClass)}>{formatNumber(value)}</div>
+          <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
+          <div className={cn("mt-1 font-display text-[20px] font-extrabold tabular", toneClass)}>{formatNumber(value)}</div>
           {hint ? <div className="mt-0.5 text-[9px] text-ink-faint">{hint}</div> : null}
         </div>
-        {Icon ? <Icon className="h-4 w-4 text-ink-faint" /> : null}
+        {Icon ? <Icon className={cn("h-4 w-4", toneClass)} /> : null}
       </div>
     </div>
   );

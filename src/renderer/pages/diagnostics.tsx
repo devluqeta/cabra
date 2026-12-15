@@ -603,12 +603,14 @@ function DiagStat({
 }) {
   const toneClass =
     tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : tone === "danger" ? "text-danger" : "text-ink-muted";
+  const topClass =
+    tone === "success" ? "border-t-success" : tone === "warning" ? "border-t-warning-fill" : tone === "danger" ? "border-t-clay-fill" : "border-t-line-strong";
   return (
-    <div className="surface-card px-4 py-3.5">
+    <div className={cn("surface-card border-t-4 px-4 py-3.5", topClass)}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
-          <div className={cn("mt-1 truncate font-display text-[18px] font-semibold tabular", toneClass)}>{value}</div>
+          <div className="truncate text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
+          <div className={cn("mt-1 truncate font-display text-[18px] font-extrabold tabular", toneClass)}>{value}</div>
           <div className="mt-0.5 truncate text-[9px] text-ink-faint">{hint}</div>
         </div>
         <Icon className={cn("h-4 w-4 shrink-0", toneClass)} />

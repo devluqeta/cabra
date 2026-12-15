@@ -86,10 +86,15 @@ export function ModelsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SmallStat label="Modelos no catálogo" value={formatNumber(stats.total)} />
-        <SmallStat label="Com uso observado" value={formatNumber(stats.observed)} />
-        <SmallStat label="Modelos gratuitos" value={formatNumber(stats.free)} tone="success" />
-        <SmallStat label="Tokens observados" value={formatCompact(stats.tokens)} hint={`${formatNumber(stats.requests)} requisições`} />
+        <SmallStat label="Modelos no catálogo" value={formatNumber(stats.total)} tone="info" />
+        <SmallStat label="Com uso observado" value={formatNumber(stats.observed)} tone="accent" />
+        <SmallStat label="Modelos gratuitos" value={formatNumber(stats.free)} tone="warning" />
+        <SmallStat
+          label="Tokens observados"
+          value={formatCompact(stats.tokens)}
+          hint={`${formatNumber(stats.requests)} requisições`}
+          tone="spark"
+        />
       </div>
 
       <Card>
@@ -223,11 +228,37 @@ export function ModelsPage() {
   );
 }
 
-function SmallStat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "success" }) {
+function SmallStat({
+  label,
+  value,
+  hint,
+  tone = "neutral",
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: "neutral" | "info" | "accent" | "success" | "warning" | "danger" | "spark";
+}) {
+  const top =
+    tone === "info"
+      ? "border-t-info"
+      : tone === "accent"
+        ? "border-t-accent"
+        : tone === "success"
+          ? "border-t-success"
+          : tone === "warning"
+            ? "border-t-warning-fill"
+            : tone === "danger"
+              ? "border-t-clay-fill"
+              : tone === "spark"
+                ? "border-t-spark"
+                : "border-t-line-strong";
   return (
-    <div className="surface-card px-4 py-3">
-      <div className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
-      <div className={cn("mt-1 font-display text-[19px] font-semibold tabular", tone === "success" ? "text-success" : "text-ink")}>{value}</div>
+    <div className={cn("surface-card border-t-4 px-4 py-3", top)}>
+      <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
+      <div className={cn("mt-1 font-display text-[19px] font-extrabold tabular", tone === "success" ? "text-success" : "text-ink")}>
+        {value}
+      </div>
       {hint ? <div className="mt-0.5 text-[10px] text-ink-faint">{hint}</div> : null}
     </div>
   );
