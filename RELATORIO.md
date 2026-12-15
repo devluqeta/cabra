@@ -7,7 +7,7 @@ Aplicativo desktop para Windows 11 que monitora, em tempo real, o uso e as cotas
 ## 1. Visão geral
 
 - **Nome:** OpenCode Control Center
-- **Versão:** 2.0.0
+- **Versão:** 2.0.1
 - **Plataforma:** Windows 11 x64
 - **Base:** Electron 39.8.10 (Chromium + Node.js 22) com `safeStorage` (DPAPI), notificações nativas e bandeja do sistema
 - **Interface:** React 19 + TypeScript estrito + Vite + Tailwind CSS 4 + Radix + TanStack Query + Zustand + Recharts + Lucide
@@ -222,3 +222,6 @@ Requisitos: Node.js 22+ e Windows 10/11.
 ### Publicação
 
 - Repositório preparado com `.gitignore`, `README.md` (PT/EN), `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.editorconfig`, `.github/workflows/ci.yml`, `.github/workflows/release.yml` e Dependabot. Screenshots privados não são versionados.
+- **Repositório público:** https://github.com/devluqeta/opencode-control-center
+- **Release:** https://github.com/devluqeta/opencode-control-center/releases/tag/v2.0.1 (instalador NSIS anexado pelo workflow).
+- O instalador local também é gerado em `release/OpenCode-Control-Center-2.0.1-Setup.exe`.
