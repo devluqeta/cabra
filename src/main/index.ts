@@ -5,7 +5,7 @@ import { AppContext, createDpapiCipher } from "./app-context";
 import { registerIpc } from "./ipc";
 import { safeErrorMessage } from "./lib/errors";
 
-const APP_ID = "com.lucascosta.opencodecontrolcenter";
+const APP_ID = "com.devluqeta.opencodecontrolcenter";
 const isDevelopment = Boolean(process.env.VITE_DEV_SERVER_URL) || !app.isPackaged;
 const startedAt = new Date().toISOString();
 

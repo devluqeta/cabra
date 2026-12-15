@@ -4,7 +4,7 @@
   "private": true,
   "description": "Desktop control center for OpenCode providers, models, quotas, agents and mascots",
   "license": "MIT",
-  "author": "Lucas Costa",
+  "author": "Lucas de Almeida",
   "main": "dist-electron/main.cjs",
   "type": "module",
   "scripts": {
