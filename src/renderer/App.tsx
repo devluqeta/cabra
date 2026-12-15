@@ -35,6 +35,7 @@ export function App() {
   const showNotice =
     Boolean(settings?.credentials.notifyOnNew) &&
     !settings?.credentials.notifyDismissed &&
+    !bootstrap.data?.onboarding.needed &&
     Boolean(notice && (notice.newCount > 0 || notice.changedCount > 0));
 
   if (bootstrap.isLoading && !bootstrap.data) return <BootScreen />;

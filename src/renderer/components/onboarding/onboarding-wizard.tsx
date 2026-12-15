@@ -8,6 +8,7 @@ import {
   KeyRound,
   Loader2,
   PlugZap,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   TriangleAlert,
@@ -32,6 +33,19 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
   const [scan, setScan] = useState<CredentialScan | null>(null);
   const [summary, setSummary] = useState<SyncSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rescanning, setRescanning] = useState(false);
+
+  async function rescan() {
+    setRescanning(true);
+    try {
+      const next = await api.scanCredentials();
+      setScan(next);
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setRescanning(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -146,9 +160,20 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
               <div className="mt-5 rounded-xl border border-line bg-white/[0.015] p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">Fontes consultadas</div>
-                  <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
-                    somente leitura
-                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void rescan()}
+                      disabled={rescanning}
+                      className="inline-flex items-center gap-1 text-[10px] text-ink-faint transition-colors hover:text-ink-soft disabled:opacity-50"
+                    >
+                      <RefreshCw className={cn("h-3 w-3", rescanning && "animate-spin")} />
+                      Verificar novamente
+                    </button>
+                    <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+                      somente leitura
+                    </Badge>
+                  </div>
                 </div>
                 <div className="space-y-1.5">
                   {scan.sources.map((source) => (

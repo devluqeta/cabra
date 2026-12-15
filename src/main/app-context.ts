@@ -446,14 +446,6 @@ export class AppContext {
         !settings.credentials.notifyDismissed
       ) {
         this.broadcast({ type: "credential-notice", credentialNotice: this.credentialNotice });
-        this.broadcast({
-          type: "toast",
-          toast: {
-            kind: "info",
-            title: "Novas credenciais encontradas",
-            message: `${notice.newCount} nova(s) e ${notice.changedCount} alterada(s). Importe com “Atualizar e importar”.`,
-          },
-        });
       }
       return notice;
     } catch (error) {
