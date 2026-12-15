@@ -4,7 +4,7 @@
 
 ### Como funciona
 
-1. **Descoberta**: o Control Center localiza a instalação do OpenCode (arquivo de serviço, processos e último endpoint válido) e consulta a API local.
+1. **Descoberta**: o Cabra localiza a instalação do OpenCode (arquivo de serviço, processos e último endpoint válido) e consulta a API local.
 2. **Fontes lidas** (somente leitura):
    - `GET /api/credential` na API local do OpenCode.
    - `auth.json` do CLI do OpenCode (`~/.local/share/opencode/auth.json` no Windows: `%USERPROFILE%\.local\share\opencode\auth.json`).

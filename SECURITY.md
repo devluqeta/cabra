@@ -34,7 +34,7 @@ We aim to acknowledge reports within 72 hours and to publish a fix as soon as pr
 
 1. Revoke/rotate the key at the provider immediately.
 2. Remove it from the vault: Provider detail → Configuração → remove credential.
-3. Delete the local database if needed (`%APPDATA%/OpenCode Control Center`).
+3. Delete the local database if needed (`%APPDATA%/Cabra`; the previous `%APPDATA%/opencode-control-center` folder is preserved after migration).
 4. Report the incident privately.
 
 ## Dependency hygiene

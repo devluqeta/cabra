@@ -41,6 +41,8 @@ coverage/
 .nyc_output/
 .smoke-profile/
 .smoke-debug/
+.screenshots-profile/
+.visual-profile/
 smoke.log
 *.log
 test-results/

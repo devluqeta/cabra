@@ -1,8 +1,9 @@
 {
   "name": "opencode-control-center",
-  "version": "2.0.1",
+  "productName": "Cabra",
+  "version": "3.1.0",
   "private": true,
-  "description": "Desktop control center for OpenCode providers, models, quotas, agents and mascots",
+  "description": "Cabra — AI control center for providers, models, quotas, agents and mascots",
   "license": "MIT",
   "author": "Lucas de Almeida",
   "main": "dist-electron/main.cjs",
@@ -18,11 +19,13 @@
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "verify": "npm run typecheck && npm run scan:secrets && npm test",
     "icons": "node scripts/make-icons.mjs",
+    "brand:icons": "node scripts/build-brand-icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "package:dir": "npm run build && electron-builder --dir --publish never",
     "package:win": "npm run build && electron-builder --win nsis --publish never"
   },
   "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-checkbox": "^1.3.2",
     "@radix-ui/react-dialog": "^1.1.14",
@@ -45,10 +48,12 @@
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.3",
     "recharts": "^3.1.0",
+    "simple-icons": "^16.41.0",
     "tailwind-merge": "^3.3.1",
     "zustand": "^5.0.6"
   },
   "devDependencies": {
+    "@lobehub/icons-static-svg": "^1.107.0",
     "@tailwindcss/vite": "^4.1.11",
     "@types/node": "^24.0.10",
     "@types/react": "^19.1.8",

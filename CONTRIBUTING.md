@@ -1,4 +1,4 @@
-# Contribuindo com o OpenCode Control Center
+# Contribuindo com o Cabra
 
 Obrigado pelo interesse! Este projeto prioriza **dados reais**, **segurança de credenciais** e **nenhuma simulação**.
 

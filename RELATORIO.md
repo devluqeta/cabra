@@ -1,4 +1,4 @@
-# OpenCode Control Center — Relatório técnico
+# Cabra — Relatório técnico
 
 Aplicativo desktop para Windows 11 que monitora, em tempo real, o uso e as cotas reais dos provedores de IA usados pelo OpenCode Desktop. Não usa dados simulados, percentuais inventados nem presunções de disponibilidade.
 
@@ -6,14 +6,15 @@ Aplicativo desktop para Windows 11 que monitora, em tempo real, o uso e as cotas
 
 ## 1. Visão geral
 
-- **Nome:** OpenCode Control Center
-- **Versão:** 2.0.1
+- **Nome:** Cabra (anteriormente *OpenCode Control Center*; repositório renomeado para `devluqeta/cabra`)
+- **Versão:** 3.1.0
 - **Plataforma:** Windows 11 x64
 - **Base:** Electron 39.8.10 (Chromium + Node.js 22) com `safeStorage` (DPAPI), notificações nativas e bandeja do sistema
 - **Interface:** React 19 + TypeScript estrito + Vite + Tailwind CSS 4 + Radix + TanStack Query + Zustand + Recharts + Lucide
+- **Identidade:** ícone oficial da cabra nas cores brasileiras, design system chapado ("adesivo"), tema claro/escuro/automático, logos oficiais de provedores
 - **Idioma:** Português (Brasil), fuso padrão `America/Sao_Paulo`
 - **Persistência:** SQLite local (`node:sqlite`) com migrações, índices e histórico
-- **Instalador:** `npm run package:win` → `release/OpenCode-Control-Center-<versão>-Setup.exe` (NSIS x64)
+- **Instalador:** `npm run package:win` → `release/Cabra-<versão>-Setup.exe` (NSIS x64)
 
 ### Por que Electron, e não Tauri
 
@@ -159,7 +160,7 @@ Requisitos: Node.js 22+ e Windows 10/11.
 ## 8. Testes e verificação
 
 - **`npm run typecheck`:** sem erros nos projetos `node` e `web`.
-- **`npm test`:** 77 testes em 9 arquivos — todos aprovados.
+- **`npm test`:** 92 testes em 12 arquivos — todos aprovados.
   - `quota.test.ts` (17): matemática, ausência de percentual, janelas independentes, fusos/buckets, durações Go.
   - `adapters.test.ts` (9): OpenRouter, Token Harbor, Groq e Google com `fetch` mockado, incluindo provas de que nenhuma requisição artificial é feita e de que cotas ausentes continuam indisponíveis.
   - `opencode-client.test.ts` (3): servidor HTTP real em loopback, Basic auth, respostas embrulhadas e parsing SSE de `session.step.ended`.
@@ -169,6 +170,9 @@ Requisitos: Node.js 22+ e Windows 10/11.
   - `catalog.test.ts` (3): deduplicação de modelos (bug real de IDs repetidos), normalização e recarga persistida.
   - `credential-import.test.ts` (9): detecção por API e auth.json, mascaramento, importação DPAPI, deduplicação, rotação/atualização, provedor sem adaptador, remoção segura, cofre indisponível e ausência de texto puro.
   - `workspace.test.ts` (7): sessões reais, estados ao vivo, papéis derivados, falhas por atividade, integrações honestas e normalização de mascotes/notificações.
+  - `brand-icons.test.ts` (6): resolução de marca por ID/alias, fallback genérico, ausência de iniciais (geometria vetorial real) e cobertura de todas as marcas referenciadas.
+  - `theme.test.ts` (4): modos aceitos, modo automático, persistência e aplicação da classe `.dark`.
+  - `data-migration.test.ts` (5): cópia transacional do banco/WAL/logs, preservação do perfil antigo, não sobrescrita e casos inertes.
 - **`npm run smoke`:** abre o app Electron real, valida Painel, Provedores, Modelos, Cotas, Uso, Atividade, Alertas, Configurações, Diagnóstico, detalhe de provedor (aba Configuração), detalhe de modelo e layout móvel em 420 px sem overflow horizontal. Gera screenshots em `artifacts/`.
 - **Integração real observada em execução:** OpenCode v2.5.1 descoberto em `127.0.0.1:28894`, SSE ao vivo, catálogo com centenas de modelos, histórico importado com tokens/custo reais e cotas de provider consultadas quando há credencial.
 
@@ -222,6 +226,128 @@ Requisitos: Node.js 22+ e Windows 10/11.
 ### Publicação
 
 - Repositório preparado com `.gitignore`, `README.md` (PT/EN), `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.editorconfig`, `.github/workflows/ci.yml`, `.github/workflows/release.yml` e Dependabot. Screenshots privados não são versionados.
-- **Repositório público:** https://github.com/devluqeta/opencode-control-center
-- **Release:** https://github.com/devluqeta/opencode-control-center/releases/tag/v2.0.1 (instalador NSIS anexado pelo workflow).
-- O instalador local também é gerado em `release/OpenCode-Control-Center-2.0.1-Setup.exe`.
+- **Repositório público:** https://github.com/devluqeta/cabra
+- **Release:** https://github.com/devluqeta/cabra/releases (instalador NSIS anexado pelo workflow).
+- O instalador local é gerado em `release/Cabra-<versão>-Setup.exe`.
+- Redirecionamento preservado do nome anterior (`devluqeta/opencode-control-center` → `devluqeta/cabra`).
+
+---
+
+## 11. Atualização 3.0.0 — Cabra
+
+### Identidade
+
+- Produto rebatizado para **Cabra** (ALL PROVIDERS. ALL MODELS. ALL AGENTS. ONE CONTROL CENTER.).
+- Mascote oficial original: uma cabra tecnológica vetorial com estados animados
+  (`CabraMascot`), integrada ao onboarding, estados vazios, biblioteca de mascotes e à
+  identidade do aplicativo. Os **oito mascotes originais foram preservados**.
+- Paleta auditada a partir do CSS real de **Lucas Dev BR** (verde `#00a859`, verde-escuro
+  `#064b2b`, amarelo `#ffd400`, azul `#0064d0`, areia `#f6f4ee`, verde profundo `#061c13`,
+  esmeralda `#45d66f`). Nenhuma cor inventada.
+- Tipografia **Nunito** empacotada localmente; números tabulares nos indicadores.
+- Tema **claro, escuro e automático**, com tokens semânticos distintos por tema
+  (não apenas inversão), alternância instantânea e persistência em `localStorage`.
+- Ícones de aplicativo, bandeja, instalador e favicon regenerados a partir do símbolo da cabra.
+
+### Iconografia de provedores
+
+- **Nenhum provedor é representado por iniciais.** Cada marca usa o logotipo oficial real,
+  resolvido por ID/alias do adaptador (`lib/brands.ts`) e empacotado localmente como SVG
+  (`assets/providers/brand-icons.generated.ts`, gerado por `scripts/build-brand-icons.mjs`).
+- Fontes com licenças compatíveis: `@lobehub/icons-static-svg` (MIT) e glifos originais do
+  projeto para provedores proprietários (Token Harbor) e para o próprio OpenCode.
+- Provedores sem marca pública recebem um glifo genérico de IA, nunca uma marca aproximada.
+- Componentes `BrandIcon` e `ProviderLogo` (chip com a cor oficial, adaptado ao tema).
+
+### Interface e design system
+
+- Design system centralizado em tokens (`styles.css`) — documentação em
+  [docs/design-system.md](docs/design-system.md). Todos os componentes consomem tokens.
+- Iconografia completa com Lucide: navegação, botões, seções e ações com ícone próprio e
+  `aria-label`/tooltip em controles só-ícone.
+- **Liquid Glass** (`liquid-glass-react`, MIT) aplicado seletivamente (seletor de tema e dock
+  do mascote), com fallback sólido quando não há suporte ou o movimento está reduzido.
+- Dashboard reorganizado em grupos de métricas: provedores conectados, modelos disponíveis e
+  monitorados, agentes em atividade, alertas e tokens (entrada, saída, raciocínio e cache).
+- Anéis radiais e gráficos funcionam nos dois temas (cores por token, não hex fixos).
+
+### Compatibilidade e migração
+
+- `appId` e o identificador técnico do repositório preservados
+  (`com.devluqeta.opencodecontrolcenter`, `devluqeta/opencode-control-center`).
+- Migração **transacional e não destrutiva** do diretório de dados: se o `productName` alterar
+  o `userData`, o banco (`occ.db`), o WAL e os logs são copiados do perfil anterior
+  (`opencode-control-center`) para o novo, **sem apagar a origem** (`lib/data-migration.ts`).
+- Cofre DPAPI, credenciais importadas, configurações e histórico permanecem intactos.
+
+### Novas dependências
+
+- `@lobehub/icons-static-svg` (dev, MIT) — fonte dos glifos de marca.
+- `@fontsource/nunito` (MIT) — tipografia empacotada offline.
+- `liquid-glass-react` foi **incluída na 3.0.0 e removida na 3.1.0** (ver seção 12).
+
+### Verificação
+
+- `npm run typecheck`: sem erros (projetos `node` e `web`).
+- `npm test`: **92 testes em 12 arquivos**.
+- `npm run smoke`: onboarding + 12 rotas + detalhes de provedor/modelo + layout móvel em 420 px.
+- `npm run screenshots`: telas nos temas claro e escuro em `artifacts/visual/`.
+- `npm run scan:secrets`: nenhum segredo nos arquivos versionados.
+
+---
+
+## 12. Atualização 3.1.0 — Identidade visual completa
+
+### Prioridade resolvida: equilíbrio das cores brasileiras
+
+A identidade anterior era quase monocromática em verde. A 3.1 distribui **cinco cores** com
+peso equilibrado, cada uma com papel recorrente:
+
+| Cor | Tokens | Papel |
+| --- | --- | --- |
+| Verde brasileiro | `green #00A859`, `anxious #58CC02`, `light-green #D7FFB8`, `leaf #A5ED6E` | Sucesso, progresso, botão principal, conquistas |
+| Amarelo | `sun #FFD400` (`warning-fill` cheio / `warning` legível) | Atenção, indicadores, dados, destaques |
+| Azul | `blue #0064D0`, `spark #1CB0F6` | Navegação, links, botões de contorno, informações |
+| Branco | `white #FFFFFF`, `paper #F6F4EE` | Fundo, superfícies, cards, leitura |
+| Vermelho-terroso | `clay #B85E46` (`clay-fill` / `danger` ajustado para contraste) | Crítico, erros, alertas, destaques quentes |
+
+Distribuição: cada item da sidebar, cada card de métricas, cada badge, cada anel/gráfico e a
+faixa de resumo do painel recebem um tom distinto (ver `chart-1..6` e o mapa de tons da navegação).
+
+### Design system aplicado de verdade
+
+- **`DESIGN.md`** criado na raiz como fonte oficial de verdade visual.
+- Componentes base refeitos no estilo "adesivo": contorno de 2 px, cantos de 12 px, cores
+  chapadas, borda inferior espessa e afundamento no clique.
+- **Removidos**: gradientes, sombras suaves, `backdrop-filter`, vidro e `blur` decorativo.
+- **Liquid Glass removido por completo**: componente, uso na interface, toggle de configuração
+  e dependência `liquid-glass-react` (lock atualizado).
+- Nova tela interna **Design System** (`/#/design`) com paleta, tipografia, botões, campos,
+  badges, cards, anéis, barras, modais e animações — referência para mudanças futuras.
+
+### Ícone oficial
+
+- O ícone anexado é agora a identidade única do aplicativo. Fonte: `build/icon-source.png`.
+- `npm run icons` reamostra a arte original (fidelidade total) e gera `build/icon.ico`
+  (16–256), PNGs de 512 px, ícones de bandeja com fundo removido, `public/icon.png` e a marca
+  em uso na interface (`assets/brand/cabra-mark.png`).
+- Aplicado no executável, instalador NSIS, atalhos, barra de tarefas, bandeja, favicon e splash.
+
+### Temas e acessibilidade
+
+- Dois conjuntos de tokens semânticos (não é inversão) + modo automático persistido.
+- Contraste revisado: amarelo cheio só em preenchimentos; texto usa `warning` legível.
+- Foco visível em azul, navegação por teclado, `aria-label`/tooltip, estado sempre com
+  cor + ícone + texto.
+
+### Preservação de dados
+
+- `appId` (`com.devluqeta.opencodecontrolcenter`) mantido para atualização in-place.
+- Banco SQLite, cofre DPAPI, histórico, configurações, mascotes e tema permanecem intactos
+  (migração transacional e não destrutiva em `lib/data-migration.ts`).
+
+### Verificação
+
+- `npm run typecheck`, `npm test`, `npm run scan:secrets`, `npm run build`, `npm run smoke`,
+  `npm run screenshots`, `npm run package:win`.
+- Instalador: `release/Cabra-3.1.0-Setup.exe`.
