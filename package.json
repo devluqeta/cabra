@@ -19,8 +19,8 @@
     "verify": "npm run typecheck && npm run scan:secrets && npm test",
     "icons": "node scripts/make-icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "package:dir": "npm run build && electron-builder --dir",
-    "package:win": "npm run build && electron-builder --win nsis"
+    "package:dir": "npm run build && electron-builder --dir --publish never",
+    "package:win": "npm run build && electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.10",
