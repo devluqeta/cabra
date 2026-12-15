@@ -60,7 +60,7 @@ export class ExportService {
         content: JSON.stringify(
           {
             exportedAt: new Date().toISOString(),
-            application: "OpenCode Control Center",
+            application: "Cabra",
             timezone: settings.timezone,
             range: { from: range.from.toISOString(), to: range.to.toISOString(), label: range.label },
             privacy: "Somente metadados de uso. Nenhum prompt, código ou resposta é armazenado ou exportado.",

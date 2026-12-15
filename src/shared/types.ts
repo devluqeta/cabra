@@ -1,5 +1,5 @@
 /**
- * Shared domain types for OpenCode Control Center.
+ * Shared domain types for Cabra (AI Control Center).
  * These types are used by the Electron main process and the renderer.
  * No secret material is ever part of these types.
  */

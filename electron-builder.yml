@@ -1,5 +1,5 @@
 appId: com.devluqeta.opencodecontrolcenter
-productName: OpenCode Control Center
+productName: Cabra
 copyright: Copyright © 2026 Lucas de Almeida
 directories:
   output: release
@@ -19,7 +19,7 @@ win:
       arch:
         - x64
   icon: build/icon.ico
-  artifactName: OpenCode-Control-Center-${version}-Setup.${ext}
+  artifactName: Cabra-${version}-Setup.${ext}
 nsis:
   oneClick: false
   perMachine: false
@@ -27,7 +27,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: OpenCode Control Center
-  uninstallDisplayName: OpenCode Control Center
+  shortcutName: Cabra
+  uninstallDisplayName: Cabra
   deleteAppDataOnUninstall: false
   runAfterFinish: true

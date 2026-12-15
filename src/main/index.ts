@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { AppContext, createDpapiCipher } from "./app-context";
 import { registerIpc } from "./ipc";
 import { safeErrorMessage } from "./lib/errors";
+import { migrateLegacyUserData } from "./lib/data-migration";
 
 const APP_ID = "com.devluqeta.opencodecontrolcenter";
 const isDevelopment = Boolean(process.env.VITE_DEV_SERVER_URL) || !app.isPackaged;
@@ -31,8 +32,8 @@ if (!gotLock) {
 }
 
 async function bootstrap(): Promise<void> {
-  nativeTheme.themeSource = "dark";
-  app.setName("OpenCode Control Center");
+  nativeTheme.themeSource = "system";
+  app.setName("Cabra");
   Menu.setApplicationMenu(null);
   configurePermissions();
   // Allow an isolated profile (clean-install tests). Never required for normal use.
@@ -44,6 +45,8 @@ async function bootstrap(): Promise<void> {
     } catch {
       // fall back to the default profile
     }
+  } else {
+    migrateUserData();
   }
   const dataDir = app.getPath("userData");
   const cipher = createDpapiCipher();
@@ -94,6 +97,26 @@ function configurePermissions(): void {
   });
 }
 
+/**
+ * Migração de identidade segura.
+ *
+ * Se o diretório de dados do Electron mudar por causa do novo nome do produto,
+ * copiamos o banco, o cofre DPAPI (blobs cifrados) e os logs do perfil anterior
+ * para o novo, sem apagar nada na origem. Se qualquer etapa falhar, o perfil
+ * antigo permanece intacto e o aplicativo continua utilizável.
+ */
+function migrateUserData(): void {
+  try {
+    const appData = app.getPath("appData");
+    const legacy = path.join(appData, "opencode-control-center");
+    const current = app.getPath("userData");
+    // Best-effort: nunca impede a inicialização e nunca apaga a origem.
+    migrateLegacyUserData(legacy, current);
+  } catch {
+    // ignora falhas de migração
+  }
+}
+
 function createWindow(): void {
   const iconPath = findResource("icon.png");
   mainWindow = new BrowserWindow({
@@ -102,14 +125,14 @@ function createWindow(): void {
     minWidth: 360,
     minHeight: 640,
     show: false,
-    backgroundColor: "#0a0b0f",
-    title: "OpenCode Control Center",
+    backgroundColor: "#04140d",
+    title: "Cabra",
     icon: iconPath ?? undefined,
     autoHideMenuBar: true,
     titleBarStyle: process.platform === "win32" ? "hidden" : "default",
     titleBarOverlay:
       process.platform === "win32"
-        ? { color: "#0a0b0f", symbolColor: "#d5d8e5", height: 46 }
+        ? { color: "#04140d", symbolColor: "#d7f2e2", height: 46 }
         : undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -166,7 +189,7 @@ function createWindow(): void {
     if (!fs.existsSync(file)) {
       void mainWindow.loadURL(
         `data:text/html;charset=utf-8,${encodeURIComponent(
-          "<body style='background:#0a0b0f;color:#e8eaf2;font-family:Segoe UI;padding:48px'><h1>OpenCode Control Center</h1><p>Build do renderer não encontrado. Execute <code>npm run build</code>.</p></body>",
+          "<body style='background:#04140d;color:#eef8f1;font-family:Nunito,Segoe UI;padding:48px'><h1>Cabra</h1><p>Build do renderer não encontrado. Execute <code>npm run build</code>.</p></body>",
         )}`,
       );
     } else {
@@ -179,7 +202,7 @@ function createTray(): void {
   const trayPath = findResource(process.platform === "win32" ? "tray.png" : "tray@2x.png") ?? findResource("tray.png");
   const image = trayPath ? nativeImage.createFromPath(trayPath) : nativeImage.createEmpty();
   tray = new Tray(image.resize({ width: 16, height: 16 }));
-  tray.setToolTip("OpenCode Control Center");
+  tray.setToolTip("Cabra");
   refreshTrayMenu();
   tray.on("double-click", () => showWindow());
 }
@@ -187,7 +210,7 @@ function createTray(): void {
 function refreshTrayMenu(): void {
   if (!tray || !context) return;
   const paused = context.monitor.isPaused();
-  tray.setToolTip(paused ? "OpenCode Control Center — monitoramento pausado" : "OpenCode Control Center");
+  tray.setToolTip(paused ? "Cabra — monitoramento pausado" : "Cabra");
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Abrir painel", click: () => showWindow() },
