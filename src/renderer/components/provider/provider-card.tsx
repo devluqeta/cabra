@@ -157,7 +157,7 @@ export function ProviderCard({
           <Link
             to={providerPath(provider.id)}
             aria-label={`Abrir ${provider.name}`}
-            className="grid h-7 w-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="grid h-7 w-7 place-items-center rounded-md text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
           >
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
@@ -169,7 +169,7 @@ export function ProviderCard({
 
 function Cell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-[#0b0d12] px-3 py-2">
+    <div className="bg-panel px-3 py-2">
       <div className="text-[8px] uppercase tracking-[0.09em] text-ink-faint">{label}</div>
       <div className="mt-0.5 truncate text-[11px] font-medium text-ink-soft tabular">{value}</div>
     </div>

@@ -125,7 +125,7 @@ export function ModelDetailPage() {
               <button
                 type="button"
                 onClick={() => void copyModelID()}
-                className="grid h-6 w-6 place-items-center rounded text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+                className="grid h-6 w-6 place-items-center rounded text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
                 aria-label="Copiar identificador do modelo"
               >
                 <Copy className="h-3 w-3" />
@@ -276,7 +276,7 @@ export function ModelDetailPage() {
                   <span className="text-right">Custo</span>
                 </div>
                 {model.sessions.slice(0, 40).map((session) => (
-                  <div key={session.id} className="grid grid-cols-2 items-center gap-3 rounded-lg px-2 py-1.5 text-[10px] hover:bg-white/[0.025] sm:grid-cols-[1fr_70px_100px_90px]">
+                  <div key={session.id} className="grid grid-cols-2 items-center gap-3 rounded-lg px-2 py-1.5 text-[10px] hover:bg-ink/[0.025] sm:grid-cols-[1fr_70px_100px_90px]">
                     <div className="col-span-2 min-w-0 sm:col-span-1">
                       <div className="truncate font-mono text-[10px] text-ink-muted">{session.id.slice(0, 14)}</div>
                       <div className="mt-0.5 text-[9px] text-ink-faint">
@@ -391,7 +391,7 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
 
 function Mini({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-line/70 bg-white/[0.015] px-2.5 py-1.5">
+    <div className="rounded-lg border border-line/70 bg-ink/[0.015] px-2.5 py-1.5">
       <div className="text-[9px] uppercase tracking-[0.08em] text-ink-faint">{label}</div>
       <div className="mt-0.5 truncate text-[11px] text-ink-soft tabular">{value}</div>
     </div>

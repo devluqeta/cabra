@@ -26,7 +26,7 @@ export function PeriodPicker({
     <div
       role="group"
       aria-label="Período"
-      className={cn("inline-flex h-8 items-center gap-0.5 rounded-[9px] border border-line bg-white/[0.025] p-0.5", className)}
+      className={cn("inline-flex h-9 items-center gap-0.5 rounded-xl border-2 border-line bg-panel p-0.5", className)}
     >
       {options.map((option) => (
         <button
@@ -35,10 +35,10 @@ export function PeriodPicker({
           onClick={() => onChange(option.value)}
           aria-pressed={value === option.value}
           className={cn(
-            "h-7 rounded-[7px] px-2.5 text-[11px] font-medium transition-colors",
+            "h-7 rounded-lg px-2.5 text-[11px] font-bold transition-colors",
             value === option.value
-              ? "bg-elevated text-ink shadow-sm"
-              : "text-ink-faint hover:bg-white/[0.04] hover:text-ink-soft",
+              ? "bg-surface text-ink ring-2 ring-inset ring-line-strong"
+              : "text-ink-muted hover:bg-surface hover:text-ink",
           )}
         >
           <span className="hidden sm:inline">{option.label}</span>

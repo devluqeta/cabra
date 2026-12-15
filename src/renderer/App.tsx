@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useOccEvents } from "@/hooks/use-occ-events";
 import { useBootstrap } from "@/hooks/use-api";
 import { errorMessage } from "@/lib/utils";
+import { CabraMark } from "@/components/brand/cabra-mark";
 import { DashboardPage } from "@/pages/dashboard";
 import { ProvidersPage } from "@/pages/providers";
 import { ProviderDetailPage } from "@/pages/provider-detail";
@@ -22,6 +23,7 @@ import { SettingsPage } from "@/pages/settings";
 import { DiagnosticsPage } from "@/pages/diagnostics";
 import { WorkspacePage } from "@/pages/workspace";
 import { MascotsPage } from "@/pages/mascots";
+import { DesignSystemPage } from "@/pages/design-system";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { CredentialNotice } from "@/components/onboarding/credential-notice";
 import { FloatingMascot } from "@/components/mascots/floating-mascot";
@@ -91,6 +93,7 @@ function ScrolledRoutes() {
         <Route path="/activity" element={<ActivityPage />} />
         <Route path="/workspace" element={<WorkspacePage />} />
         <Route path="/mascots" element={<MascotsPage />} />
+        <Route path="/design" element={<DesignSystemPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/diagnostics" element={<DiagnosticsPage />} />
@@ -104,16 +107,15 @@ function BootScreen() {
   return (
     <div className="grid h-screen place-items-center bg-canvas">
       <div className="flex flex-col items-center gap-4">
-        <div className="relative grid h-14 w-14 place-items-center rounded-2xl border border-line-strong bg-[#10131a] shadow-2xl">
-          <img src="./icon.png" alt="" className="h-9 w-9 rounded-lg" />
-          <span className="absolute -inset-3 -z-10 rounded-3xl bg-accent/10 blur-xl" />
+        <div className="grid h-[68px] w-[68px] place-items-center rounded-2xl border-2 border-line-strong bg-surface">
+          <CabraMark size={48} />
         </div>
         <div className="text-center">
-          <div className="font-display text-sm font-semibold text-ink">OpenCode Control Center</div>
+          <div className="font-display text-lg font-extrabold tracking-[-0.02em] text-ink">Cabra</div>
           <div className="mt-1 text-[11px] text-ink-faint">Descobrindo a instância local e carregando dados reais…</div>
         </div>
-        <div className="h-0.5 w-36 overflow-hidden rounded-full bg-white/[0.06]">
-          <div className="h-full w-1/2 animate-[shimmer_1.4s_ease-in-out_infinite] rounded-full bg-accent/70" />
+        <div className="h-1 w-36 overflow-hidden rounded-full bg-line">
+          <div className="h-full w-1/2 animate-[shimmer_1.4s_ease-in-out_infinite] rounded-full bg-accent" />
         </div>
       </div>
     </div>
@@ -124,10 +126,10 @@ function BootError({ message, onRetry }: { message: string; onRetry: () => void 
   return (
     <div className="grid h-screen place-items-center bg-canvas px-6">
       <div className="surface-card max-w-md p-6 text-center">
-        <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl border border-danger/25 bg-danger/10 text-danger">
+        <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border-2 border-clay-fill/50 bg-clay-fill/12 text-danger">
           <CircleAlert className="h-5 w-5" />
         </div>
-        <div className="font-display text-base font-semibold text-ink">Não foi possível iniciar o painel</div>
+        <div className="font-display text-base font-extrabold text-ink">Não foi possível iniciar o painel</div>
         <div className="mt-2 break-words text-xs leading-relaxed text-ink-muted">{message}</div>
         <Button className="mt-4" variant="secondary" onClick={onRetry}>
           <RefreshCw className="h-3.5 w-3.5" />
@@ -141,8 +143,8 @@ function BootError({ message, onRetry }: { message: string; onRetry: () => void 
 function NotFound() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="font-display text-5xl font-semibold text-ink-faint/40">404</div>
-      <div className="mt-2 text-sm text-ink-soft">Esta página não existe no Control Center.</div>
+      <div className="font-display text-5xl font-extrabold text-ink-faint/40">404</div>
+      <div className="mt-2 text-sm text-ink-soft">Esta página não existe no Cabra.</div>
       <Button asChild variant="secondary" className="mt-4">
         <Link to="/">Voltar ao painel</Link>
       </Button>

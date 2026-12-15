@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader, SectionHeading } from "@/components/common/page-header";
 import { Mascot, MASCOTS, mascotById, stateLabel } from "@/components/mascots/mascots";
+import { CabraMascot } from "@/components/brand/cabra-mark";
 import { useBootstrap, useWorkspace } from "@/hooks/use-api";
 import { useAsyncAction } from "@/hooks/use-action";
 import { api } from "@/lib/api";
@@ -53,7 +54,7 @@ export function MascotsPage() {
       <PageHeader
         eyebrow="Personagens originais"
         title="Mascotes"
-        subtitle="Escolha um companheiro para o Control Center. Os mascotes reagem ao estado real das suas sessões — trabalhando, pensando, ociosos ou em erro — sem consumir recursos pesados."
+        subtitle="Escolha um companheiro para o Cabra. Os mascotes reagem ao estado real das suas sessões — trabalhando, pensando, ociosos ou em erro — sem consumir recursos pesados."
         actions={
           <div className="flex items-center gap-2">
             <Badge variant={mascots.enabled ? "success" : "neutral"} dot>
@@ -66,6 +67,41 @@ export function MascotsPage() {
         }
       />
 
+      <Card className="overflow-hidden border-accent/25">
+        <CardContent className="grid gap-6 pt-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="relative grid place-items-center overflow-hidden rounded-2xl border-2 border-line bg-panel p-4">
+            <CabraMascot state={previewState} size={168} animate={mascots.animations} />
+          </div>
+          <div className="flex min-w-0 flex-col justify-center">
+            <div className="flex items-center gap-2">
+              <Badge variant="accent">Mascote oficial</Badge>
+              <span className="text-[11px] text-ink-faint">identidade do produto</span>
+            </div>
+            <h3 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.02em] text-ink">Cabra</h3>
+            <p className="mt-1.5 max-w-prose text-[12px] leading-relaxed text-ink-muted">
+              A cabra tecnológica que dá nome e rosto ao aplicativo: chifres estilizados, circuito no rosto e olhar
+              confiante. Ela aparece de forma contextual no onboarding, nos estados vazios e nas notificações importantes —
+              sempre reagindo a sinais reais, sem competir com os demais mascotes.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {STATE_PREVIEWS.map((state) => (
+                <button
+                  key={`cabra-${state}`}
+                  type="button"
+                  onClick={() => setPreviewState(state)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-[10px] transition-colors",
+                    previewState === state ? "border-accent/40 bg-accent/10 text-accent-soft" : "border-line text-ink-faint hover:text-ink-soft",
+                  )}
+                >
+                  {stateLabel(state)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
         <Card className="overflow-hidden">
           <CardHeader>
@@ -73,8 +109,7 @@ export function MascotsPage() {
             <Badge variant="accent">{primary.name}</Badge>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-white/[0.03] to-transparent p-6">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-accent/15 blur-3xl" />
+            <div className="relative overflow-hidden rounded-2xl border-2 border-line bg-panel p-6">
               <div className="flex flex-col items-center gap-3">
                 <Mascot id={mascots.primary} state={previewState} size={156} animate={mascots.animations} />
                 <div className="text-center">
@@ -146,7 +181,7 @@ export function MascotsPage() {
                 />
               </div>
               {mascots.floating ? (
-                <div className="flex items-center justify-between rounded-lg border border-line bg-white/[0.02] px-3 py-2 text-[10px] text-ink-faint">
+                <div className="flex items-center justify-between rounded-lg border border-line bg-ink/[0.02] px-3 py-2 text-[10px] text-ink-faint">
                   <span className="inline-flex items-center gap-1.5">
                     <MousePointer2 className="h-3 w-3" /> Arraste o mascote flutuante para reposicionar.
                   </span>
@@ -178,11 +213,11 @@ export function MascotsPage() {
                     key={definition.id}
                     className={cn(
                       "group relative rounded-xl border p-3 transition-colors",
-                      active ? "border-accent/40 bg-accent/[0.06]" : "border-line bg-white/[0.015] hover:border-line-strong",
+                      active ? "border-accent/40 bg-accent/[0.06]" : "border-line bg-ink/[0.015] hover:border-line-strong",
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-black/20">
+                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-ink/[0.06]">
                         <Mascot id={definition.id} size={58} animate={mascots.animations} state={active ? previewState : "idle"} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -212,7 +247,7 @@ export function MascotsPage() {
                                 `fav-${definition.id}`,
                               )
                             }
-                            className={cn("grid h-7 w-7 place-items-center rounded-md hover:bg-white/[0.05]", favorite ? "text-warning" : "text-ink-faint")}
+                            className={cn("grid h-7 w-7 place-items-center rounded-md hover:bg-ink/[0.05]", favorite ? "text-warning" : "text-ink-faint")}
                             aria-label={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
                           >
                             <Star className={cn("h-3.5 w-3.5", favorite && "fill-current")} />
@@ -240,7 +275,7 @@ export function MascotsPage() {
             return (
               <Card key={role.slug}>
                 <CardContent className="flex items-center gap-3 pt-4">
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-line bg-black/20">
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-line bg-ink/[0.06]">
                     <Mascot id={assigned ?? mascots.primary} size={46} animate={mascots.animations} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -259,7 +294,7 @@ export function MascotsPage() {
                           `role-${role.slug}`,
                         )
                       }
-                      className="mt-2 w-full rounded-md border border-line bg-[#0b0d12] px-2 py-1 text-[11px] text-ink-soft outline-none focus:border-accent/50"
+                      className="mt-2 w-full rounded-md border border-line bg-panel px-2 py-1 text-[11px] text-ink-soft outline-none focus:border-accent/50"
                       aria-label={`Mascote para ${role.label}`}
                     >
                       <option value="">Usar principal ({primary.name})</option>
@@ -291,7 +326,7 @@ export function MascotsPage() {
             { icon: EyeOff, label: "Dormindo", detail: "Monitoramento pausado pelo usuário." },
             { icon: Check, label: "Comemorando", detail: "Tarefa concluída no histórico observado." },
           ].map((item) => (
-            <div key={item.label} className="rounded-lg border border-line/70 bg-white/[0.015] px-3 py-2.5">
+            <div key={item.label} className="rounded-lg border border-line/70 bg-ink/[0.015] px-3 py-2.5">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-soft">
                 <item.icon className="h-3.5 w-3.5 text-accent-soft" /> {item.label}
               </div>
@@ -318,7 +353,7 @@ function Segmented({
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-[11px] text-ink-soft">{label}</span>
-      <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-white/[0.02] p-0.5">
+      <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-ink/[0.02] p-0.5">
         {options.map((option) => (
           <button
             key={option.value}
@@ -361,7 +396,7 @@ function Toggle({
         onClick={() => onChange(!checked)}
         className={cn(
           "relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition-colors",
-          checked ? "border-accent/40 bg-accent/30" : "border-line bg-white/[0.04]",
+          checked ? "border-accent/40 bg-accent/30" : "border-line bg-ink/[0.04]",
         )}
       >
         <span className={cn("absolute top-0.5 h-3.5 w-3.5 rounded-full bg-ink transition-all", checked ? "left-[18px]" : "left-0.5")} />

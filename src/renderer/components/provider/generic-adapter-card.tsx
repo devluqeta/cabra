@@ -231,7 +231,7 @@ export function GenericAdapterCard({ provider }: { provider: ProviderDetail }) {
 
       <div className="px-5 py-4">
         {config ? (
-          <div className="rounded-xl border border-line bg-white/[0.015] p-3">
+          <div className="rounded-xl border border-line bg-ink/[0.015] p-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[12px] font-medium text-ink-soft">{config.label}</span>
               <Badge variant="outline" className="px-1.5 py-0 text-[8px]">

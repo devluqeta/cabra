@@ -1,12 +1,19 @@
 import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
   ArrowUpRight,
   Bell,
+  Bot,
+  Brain,
   CircleAlert,
   CircleCheck,
   Clock3,
   Coins,
+  Cpu,
+  Database,
   Gauge,
   Layers,
+  Network,
   Pause,
   Radio,
   RefreshCw,
@@ -25,11 +32,12 @@ import { StatCard } from "@/components/common/stat-card";
 import { PeriodPicker } from "@/components/common/period-picker";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
+import { CabraMark } from "@/components/brand/cabra-mark";
 import { ReliabilityBadge, StateBadge, StatusDot } from "@/components/common/status";
 import { QuotaMeter } from "@/components/quota/quota-meter";
 import { ProviderRingsGrid } from "@/components/quota/provider-quota-rings";
 import { UsageAreaChart, type UsageMetric } from "@/components/charts/usage-chart";
-import { useDashboard } from "@/hooks/use-api";
+import { useDashboard, useWorkspace } from "@/hooks/use-api";
 import { useAsyncAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-now";
 import { useUiStore } from "@/store/ui";
@@ -63,6 +71,7 @@ export function DashboardPage() {
   const [metric, setMetric] = useState<UsageMetric>("tokens");
   const now = useNow(10_000);
   const { data, isLoading, isError, error, refetch } = useDashboard(period);
+  const workspace = useWorkspace();
   const { run, pendingKey } = useAsyncAction();
   const navigate = useNavigate();
 
@@ -98,6 +107,28 @@ export function DashboardPage() {
         subtitle="Uso observado do OpenCode, cotas declaradas por cada provedor e atividade da sua instância local. Nenhum percentual é inventado."
         actions={<PeriodPicker value={period} onChange={setPeriod} />}
       />
+
+      <div className="brand-band overflow-hidden p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          <div className="flex items-center gap-3">
+            <CabraMark size={44} />
+            <div>
+              <div className="text-[13px] font-extrabold">Resumo do seu ambiente</div>
+              <div className="text-[10px] font-medium text-white/70">
+                Dados reais do OpenCode local · gerado em {formatTime(data.generatedAt)}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <HeroStat icon={Network} tone="blue" label="Provedores" value={`${connected.length}/${data.counts.providers}`} />
+            <HeroStat icon={Cpu} tone="yellow" label="Modelos" value={formatNumber(data.counts.models)} />
+            <HeroStat icon={Radio} tone="green" label="Requisições" value={formatNumber(totals.requests)} />
+            <HeroStat icon={Zap} tone="green" label="Tokens" value={formatCompact(totals.totalTokens)} />
+            <HeroStat icon={Bot} tone="spark" label="Agentes" value={formatNumber(workspace.data?.counts.active ?? 0)} />
+            <HeroStat icon={Bell} tone="clay" label="Alertas" value={formatNumber(data.alertsUnread)} />
+          </div>
+        </div>
+      </div>
 
       {showDisconnected || data.monitoringPaused ? (
         <div
@@ -175,7 +206,7 @@ export function DashboardPage() {
           value={formatUsd(totals.costUsd)}
           hint="Informado pelo OpenCode"
           icon={Coins}
-          tone="success"
+          tone="warning"
           side={`7 dias: ${formatUsd(data.usage7d.costUsd)}`}
         />
         <StatCard
@@ -183,12 +214,75 @@ export function DashboardPage() {
           value={formatNumber(data.quota.total)}
           hint={`${data.quota.official} oficiais · ${data.quota.header} por cabeçalho`}
           icon={Gauge}
-          tone={data.quota.nearLimit > 0 ? "warning" : "neutral"}
+          tone={data.quota.nearLimit > 0 ? "danger" : "neutral"}
           side={
             data.quota.nearLimit > 0
               ? `${data.quota.nearLimit} em atenção${data.quota.exhausted ? ` · ${data.quota.exhausted} esgotada(s)` : ""}`
               : "Nenhuma cota em atenção"
           }
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard
+          label="Provedores conectados"
+          value={`${formatNumber(data.counts.connectedProviders)}/${formatNumber(data.counts.providers)}`}
+          hint="Instância local e credenciais"
+          icon={Network}
+          tone="info"
+          side={connected.length ? `${connected.length} com uso observado` : "Aguardando conexão"}
+        />
+        <StatCard
+          label="Modelos disponíveis"
+          value={formatNumber(data.counts.models)}
+          hint={`${formatNumber(data.counts.observedModels)} monitorados`}
+          icon={Cpu}
+          tone="warning"
+          side="Do catálogo real do OpenCode"
+        />
+        <StatCard
+          label="Agentes em atividade"
+          value={formatNumber(workspace.data?.counts.active ?? 0)}
+          hint={`${formatNumber(workspace.data?.counts.total ?? 0)} no total observado`}
+          icon={Bot}
+          tone="spark"
+          side="Sessões reais, nunca simuladas"
+        />
+        <StatCard
+          label="Alertas não lidos"
+          value={formatNumber(data.alertsUnread)}
+          hint={data.alertsUnread ? "Requer atenção" : "Tudo em dia"}
+          icon={Bell}
+          tone={data.alertsUnread ? "danger" : "neutral"}
+          side={`${data.quota.nearLimit} cota(s) em atenção`}
+        />
+        <StatCard
+          label="Tokens de entrada"
+          value={formatCompact(data.usageToday.inputTokens)}
+          hint="Prompt enviado ao modelo"
+          icon={ArrowDownToLine}
+          tone="info"
+        />
+        <StatCard
+          label="Tokens de saída"
+          value={formatCompact(data.usageToday.outputTokens)}
+          hint="Resposta gerada"
+          icon={ArrowUpFromLine}
+          tone="accent"
+        />
+        <StatCard
+          label="Tokens de raciocínio"
+          value={formatCompact(data.usageToday.reasoningTokens)}
+          hint="Modelos com cadeia de pensamento"
+          icon={Brain}
+          tone="success"
+        />
+        <StatCard
+          label="Consumo em cache"
+          value={formatCompact(data.usageToday.cacheReadTokens)}
+          hint="Leitura de cache do provedor"
+          icon={Database}
+          tone="neutral"
         />
       </div>
 
@@ -202,7 +296,7 @@ export function DashboardPage() {
                 {formatUsd(totals.costUsd)}
               </div>
             </div>
-            <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-white/[0.02] p-0.5">
+            <div className="flex items-center gap-0.5 rounded-xl border-2 border-line bg-panel p-0.5">
               {(
                 [
                   { key: "tokens", label: "Tokens" },
@@ -214,9 +308,10 @@ export function DashboardPage() {
                   key={option.key}
                   type="button"
                   onClick={() => setMetric(option.key)}
+                  aria-pressed={metric === option.key}
                   className={cn(
-                    "h-7 rounded-[6px] px-2.5 text-[10px] font-medium transition-colors",
-                    metric === option.key ? "bg-elevated text-ink" : "text-ink-faint hover:text-ink-soft",
+                    "h-7 rounded-lg px-2.5 text-[10px] font-bold transition-colors",
+                    metric === option.key ? "bg-surface text-ink ring-2 ring-inset ring-line-strong" : "text-ink-muted hover:text-ink",
                   )}
                 >
                   {option.label}
@@ -336,8 +431,8 @@ export function DashboardPage() {
             <CardContent className="grid grid-cols-2 gap-2 pt-4">
               <ReliabilityCount label="Oficial" value={data.quota.official} dot="bg-success" />
               <ReliabilityCount label="Cabeçalho" value={data.quota.header} dot="bg-info" />
-              <ReliabilityCount label="Estimado" value={data.quota.estimated} dot="bg-warning" />
-              <ReliabilityCount label="Manual" value={data.quota.manual} dot="bg-accent" />
+              <ReliabilityCount label="Estimado" value={data.quota.estimated} dot="bg-warning-fill" />
+              <ReliabilityCount label="Manual" value={data.quota.manual} dot="bg-spark" />
               <ReliabilityCount label="Indisponível" value={data.quota.unavailable} dot="bg-ink-faint" wide />
             </CardContent>
           </Card>
@@ -413,7 +508,7 @@ export function DashboardPage() {
                 <Link
                   key={provider.id}
                   to={providerPath(provider.id)}
-                  className="group flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-white/[0.035]"
+                  className="group flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-ink/[0.035]"
                 >
                   <ProviderAvatar providerID={provider.id} name={provider.name} />
                   <div className="min-w-0 flex-1">
@@ -464,7 +559,7 @@ export function DashboardPage() {
                   <Link
                     key={model.key}
                     to={modelPath(model.providerID, model.modelID)}
-                    className="group block rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.035]"
+                    className="group block rounded-lg px-2 py-1.5 transition-colors hover:bg-ink/[0.035]"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="w-4 text-right font-mono text-[10px] text-ink-faint">{index + 1}</span>
@@ -485,9 +580,9 @@ export function DashboardPage() {
                         <div className="text-[9px] text-ink-faint">{formatNumber(model.usage.requests)} req.</div>
                       </div>
                     </div>
-                    <div className="ml-[26px] mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.045]">
+                    <div className="ml-[26px] mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
                       <div
-                        className="h-full rounded-full bg-accent/70"
+                        className={cn("h-full rounded-full", MODEL_BAR[index % MODEL_BAR.length])}
                         style={{ width: `${Math.max(3, (model.usage.totalTokens / maxModelTokens) * 100)}%` }}
                       />
                     </div>
@@ -623,18 +718,52 @@ export function DashboardPage() {
   );
 }
 
+const MODEL_BAR = ["bg-chart-1", "bg-chart-3", "bg-chart-2", "bg-chart-4", "bg-chart-5"];
+
+const HERO_TONE = {
+  green: "border-success/70 bg-success/25 text-[#d7ffb8]",
+  blue: "border-info/70 bg-info/25 text-[#d6e9ff]",
+  yellow: "border-warning-fill/80 bg-warning-fill/30 text-white",
+  clay: "border-clay-fill/70 bg-clay-fill/30 text-[#ffd9cd]",
+  spark: "border-spark/70 bg-spark/25 text-[#d4f1ff]",
+} as const;
+
+function HeroStat({
+  icon: Icon,
+  tone,
+  label,
+  value,
+}: {
+  icon: typeof Network;
+  tone: keyof typeof HERO_TONE;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border-2 border-white/15 bg-white/[0.06] px-2.5 py-1.5">
+      <span className={cn("grid h-7 w-7 place-items-center rounded-lg border-2", HERO_TONE[tone])}>
+        <Icon className="h-3.5 w-3.5" />
+      </span>
+      <div className="leading-tight">
+        <div className="text-[13px] font-extrabold tabular text-white">{value}</div>
+        <div className="text-[9px] font-bold uppercase tracking-[0.08em] text-white/70">{label}</div>
+      </div>
+    </div>
+  );
+}
+
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-line/70 bg-white/[0.015] px-2.5 py-1.5">
-      <div className="text-[9px] uppercase tracking-[0.08em] text-ink-faint">{label}</div>
-      <div className="mt-0.5 text-[11px] text-ink-soft tabular">{value}</div>
+    <div className="rounded-lg border-2 border-line bg-panel px-2.5 py-1.5">
+      <div className="text-[9px] font-bold uppercase tracking-[0.08em] text-ink-faint">{label}</div>
+      <div className="mt-0.5 text-[11px] font-bold text-ink-soft tabular">{value}</div>
     </div>
   );
 }
 
 function ReliabilityCount({ label, value, dot, wide }: { label: string; value: number; dot: string; wide?: boolean }) {
   return (
-    <div className={cn("flex items-center gap-2 rounded-lg border border-line/70 bg-white/[0.015] px-2.5 py-2", wide && "col-span-2")}>
+    <div className={cn("flex items-center gap-2 rounded-lg border-2 border-line bg-panel px-2.5 py-2", wide && "col-span-2")}>
       <span className={cn("h-1.5 w-1.5 rounded-full", dot)} />
       <span className="flex-1 text-[10px] text-ink-muted">{label}</span>
       <span className="text-[11px] font-medium text-ink-soft tabular">{value}</span>

@@ -47,7 +47,7 @@ export function AlertList({
           )}
         >
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border border-current/20 bg-black/15">
+            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border border-current/20 bg-ink/[0.05]">
               <AlertIcon severity={alert.severity} />
             </span>
             <div className="min-w-0 flex-1">

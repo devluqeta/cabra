@@ -136,7 +136,7 @@ export function stateDot(state: QuotaState | undefined): string {
     case "healthy":
       return "bg-success";
     case "warning":
-      return "bg-warning";
+      return "bg-warning-fill";
     case "critical":
     case "exhausted":
       return "bg-danger";
@@ -148,15 +148,15 @@ export function stateDot(state: QuotaState | undefined): string {
 export function reliabilityTone(reliability: Reliability): string {
   switch (reliability) {
     case "official":
-      return "border-success/25 bg-success/8 text-success";
+      return "border-success/45 bg-success/12 text-success";
     case "header":
-      return "border-info/25 bg-info/8 text-info";
+      return "border-info/45 bg-info/12 text-info";
     case "estimated":
-      return "border-warning/25 bg-warning/8 text-warning";
+      return "border-warning-fill/70 bg-warning-fill/20 text-warning";
     case "manual":
-      return "border-accent/25 bg-accent/8 text-accent-soft";
+      return "border-spark/50 bg-spark/14 text-spark-ink";
     default:
-      return "border-line bg-white/[0.03] text-ink-faint";
+      return "border-line bg-panel text-ink-faint";
   }
 }
 
@@ -259,10 +259,10 @@ export function quotaUnavailableLabel(providerName?: string): string {
 }
 
 export function alertTone(severity: AlertRecord["severity"]): string {
-  if (severity === "error") return "border-danger/30 bg-danger/8 text-danger";
-  if (severity === "warning") return "border-warning/30 bg-warning/8 text-warning";
-  if (severity === "success") return "border-success/30 bg-success/8 text-success";
-  return "border-info/30 bg-info/8 text-info";
+  if (severity === "error") return "border-clay-fill/50 bg-clay-fill/16 text-danger";
+  if (severity === "warning") return "border-warning-fill/70 bg-warning-fill/20 text-warning";
+  if (severity === "success") return "border-success/45 bg-success/12 text-success";
+  return "border-info/45 bg-info/12 text-info";
 }
 
 export function severityText(severity: ActivityEvent["severity"]): string {
@@ -283,7 +283,7 @@ export function severityDot(severity: ActivityEvent["severity"]): string {
     case "success":
       return "bg-success";
     case "warning":
-      return "bg-warning";
+      return "bg-warning-fill";
     case "error":
       return "bg-danger";
     default:

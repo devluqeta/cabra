@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { CredentialScan, SyncSummary } from "@shared/types";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
+import { CabraMascot } from "@/components/brand/cabra-mark";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { cn, errorMessage } from "@/lib/utils";
@@ -97,19 +98,23 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
   const notImportable = (scan?.credentials.length ?? 0) - importable.length;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#040508]/85 p-4 backdrop-blur-md">
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-[22px] border border-line-strong bg-[#0a0c11] shadow-2xl">
-        <div className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
-        <div className="pointer-events-none absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-info/10 blur-3xl" />
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-night/75 p-4">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border-2 border-line-strong bg-surface">
+        <div className="flex h-1.5 w-full">
+          <span className="flex-1 bg-green" />
+          <span className="flex-1 bg-warning-fill" />
+          <span className="flex-1 bg-blue" />
+          <span className="flex-1 bg-clay-fill" />
+        </div>
 
         <div className="relative max-h-[88vh] overflow-y-auto scrollbar-thin p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="grid h-12 w-12 place-items-center rounded-2xl border border-accent/30 bg-accent/10 text-accent-soft">
-                <Sparkles className="h-6 w-6" />
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-accent/10">
+                <CabraMascot state="celebrating" size={40} animate />
               </div>
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent-soft/80">OpenCode Control Center</div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent-soft/80">Cabra · AI Control Center</div>
                 <h2 className="font-display text-[24px] font-semibold leading-tight tracking-[-0.03em] text-ink">
                   Bem-vindo ao seu centro de controle
                 </h2>
@@ -118,7 +123,7 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => void finish("later")}
-              className="grid h-8 w-8 place-items-center rounded-md text-ink-faint transition-colors hover:bg-white/[0.05] hover:text-ink"
+              className="grid h-8 w-8 place-items-center rounded-md text-ink-faint transition-colors hover:bg-ink/[0.05] hover:text-ink"
               aria-label="Configurar depois"
             >
               <X className="h-4 w-4" />
@@ -157,7 +162,7 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
                 <DetectionRow icon={BadgeCheck} label="Modelos disponíveis" value={String(scan.openCode.models)} tone="neutral" />
               </div>
 
-              <div className="mt-5 rounded-xl border border-line bg-white/[0.015] p-4">
+              <div className="mt-5 rounded-xl border border-line bg-ink/[0.015] p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">Fontes consultadas</div>
                   <div className="flex items-center gap-1.5">
@@ -199,7 +204,7 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {importable.slice(0, 8).map((credential) => (
-                      <div key={credential.id} className="flex items-center gap-2.5 rounded-lg border border-line bg-white/[0.02] px-3 py-2">
+                      <div key={credential.id} className="flex items-center gap-2.5 rounded-lg border border-line bg-ink/[0.02] px-3 py-2">
                         <ProviderAvatar providerID={credential.providerID} name={credential.providerName} size="sm" />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-[11px] font-medium text-ink-soft">{credential.providerName}</div>
@@ -298,7 +303,7 @@ function DetectionRow({
   tone: "success" | "warning" | "neutral";
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-line bg-white/[0.015] px-3 py-2.5">
+    <div className="flex items-center gap-2.5 rounded-xl border border-line bg-ink/[0.015] px-3 py-2.5">
       <span
         className={cn(
           "grid h-7 w-7 shrink-0 place-items-center rounded-lg border",
@@ -306,7 +311,7 @@ function DetectionRow({
             ? "border-success/25 bg-success/10 text-success"
             : tone === "warning"
               ? "border-warning/25 bg-warning/10 text-warning"
-              : "border-line bg-white/[0.03] text-ink-muted",
+              : "border-line bg-ink/[0.03] text-ink-muted",
         )}
       >
         <Icon className="h-3.5 w-3.5" />

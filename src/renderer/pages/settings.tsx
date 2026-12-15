@@ -15,11 +15,15 @@ import {
   HardDrive,
   KeyRound,
   Lock,
+  Monitor,
+  Moon,
+  Palette,
   Plug,
   RefreshCw,
   Rocket,
   Server,
   ShieldCheck,
+  Sun,
   Trash2,
   Unplug,
 } from "lucide-react";
@@ -38,6 +42,9 @@ import { useBootstrap, useImportedCredentials, usePluginStatus, useSettings } fr
 import { useAsyncAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-now";
 import { useUiStore } from "@/store/ui";
+import { useAppearanceStore } from "@/store/appearance";
+import { useTheme } from "@/themes/theme-provider";
+import { THEME_MODES, type ThemeMode } from "@/themes/theme";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { TIMEZONE, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
@@ -216,7 +223,7 @@ export function SettingsPage() {
       <div>
         <PageHeader
           title="Configurações"
-          subtitle="Preferências locais do Control Center, sem alterar o OpenCode."
+          subtitle="Preferências locais do Cabra, sem alterar o OpenCode."
         />
         <ErrorNotice message={errorMessage(error)} onRetry={() => void refetch()} />
       </div>
@@ -253,6 +260,7 @@ export function SettingsPage() {
       <nav className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5">
         {[
           { href: "#conexao", label: "Conexão", icon: Cable },
+          { href: "#aparencia", label: "Aparência", icon: Palette },
           { href: "#sincronizacao", label: "Sincronização", icon: RefreshCw },
           { href: "#alertas", label: "Alertas", icon: BellRing },
           { href: "#inicializacao", label: "Inicialização", icon: Rocket },
@@ -265,7 +273,7 @@ export function SettingsPage() {
             key={item.href}
             type="button"
             onClick={() => document.getElementById(item.href.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white/[0.02] px-2.5 text-[10px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink-soft"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line bg-ink/[0.02] px-2.5 text-[10px] font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink-soft"
           >
             <item.icon className="h-3 w-3" />
             {item.label}
@@ -275,6 +283,7 @@ export function SettingsPage() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
+          <AppearanceCard />
           <Card id="conexao" className="scroll-mt-20">
             <CardHeader>
               <div>
@@ -366,7 +375,7 @@ export function SettingsPage() {
                 onChange={(checked) => void patch({ opencode: { captureEvents: checked } }, "capture")}
               />
 
-              <div className="rounded-xl border border-line bg-white/[0.015] p-3.5">
+              <div className="rounded-xl border border-line bg-ink/[0.015] p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <KeyRound className="h-3.5 w-3.5 text-ink-faint" />
@@ -387,7 +396,7 @@ export function SettingsPage() {
                   </Tooltip>
                 </div>
                 <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint">
-                  Normalmente o Control Center usa a senha presente no arquivo de serviço do OpenCode. Preencha apenas se a
+                  Normalmente o Cabra usa a senha presente no arquivo de serviço do OpenCode. Preencha apenas se a
                   leitura automática não estiver disponível.
                 </p>
                 <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
@@ -406,7 +415,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => setShowPassword((value) => !value)}
                       aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                      className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-faint hover:bg-white/[0.06] hover:text-ink"
+                      className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-faint hover:bg-ink/[0.06] hover:text-ink"
                     >
                       {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     </button>
@@ -481,7 +490,7 @@ export function SettingsPage() {
                   disabled={disabled}
                   onChange={(value) => void patch({ sync: { staleAfterMs: value } }, "sync-stale")}
                 />
-                <div className="rounded-lg border border-line/70 bg-white/[0.015] px-3 py-2.5">
+                <div className="rounded-lg border border-line/70 bg-ink/[0.015] px-3 py-2.5">
                   <div className="text-[9px] font-semibold uppercase tracking-[0.09em] text-ink-faint">
                     Próxima consulta
                   </div>
@@ -567,7 +576,7 @@ export function SettingsPage() {
                               : threshold >= 70
                                 ? "border-warning/30 bg-warning/10 text-warning"
                                 : "border-accent/30 bg-accent/10 text-accent-soft"
-                            : "border-line bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink-soft",
+                            : "border-line bg-ink/[0.02] text-ink-faint hover:border-line-strong hover:text-ink-soft",
                         )}
                       >
                         {threshold}%
@@ -635,7 +644,7 @@ export function SettingsPage() {
             <CardContent className="space-y-3 pt-4">
               <ToggleRow
                 label="Iniciar com o Windows"
-                description="Abre o Control Center ao entrar na conta, iniciando oculto na bandeja."
+                description="Abre o Cabra ao entrar na conta, iniciando oculto na bandeja."
                 checked={draft.startup.launchAtLogin}
                 disabled={disabled}
                 onChange={(checked) => void patch({ startup: { launchAtLogin: checked } }, "startup-login")}
@@ -665,7 +674,7 @@ export function SettingsPage() {
                   Privacidade e retenção
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                  O Control Center armazena apenas metadados de telemetria: provedor, modelo, tokens, custo e horários.
+                  O Cabra armazena apenas metadados de telemetria: provedor, modelo, tokens, custo e horários.
                   Prompts, respostas, código e arquivos de projeto nunca são lidos nem gravados.
                 </p>
               </div>
@@ -698,13 +707,13 @@ export function SettingsPage() {
                 </div>
                 <div>
                   <Label>Fuso horário</Label>
-                  <div className="flex h-9 items-center gap-2 rounded-[9px] border border-line bg-white/[0.02] px-3 text-[12px] text-ink-muted">
+                  <div className="flex h-9 items-center gap-2 rounded-[9px] border border-line bg-ink/[0.02] px-3 text-[12px] text-ink-muted">
                     <Clock3 className="h-3.5 w-3.5 text-ink-faint" />
                     {TIMEZONE}
                   </div>
                 </div>
               </div>
-              <div className="flex items-start gap-2 rounded-lg border border-line/70 bg-white/[0.015] px-3 py-2.5">
+              <div className="flex items-start gap-2 rounded-lg border border-line/70 bg-ink/[0.015] px-3 py-2.5">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
                 <p className="text-[10px] leading-relaxed text-ink-faint">
                   Telemetria externa permanece <span className="text-ink-muted">desativada</span> e não configurável. Os
@@ -788,7 +797,7 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-line/70 bg-white/[0.015] p-3">
+              <div className="rounded-lg border border-line/70 bg-ink/[0.015] p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
                     Credenciais importadas ({imported.data?.length ?? 0})
@@ -878,7 +887,7 @@ export function SettingsPage() {
                 <div className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/[0.05] px-3 py-2">
                   <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
                   <p className="text-[10px] leading-relaxed text-warning/90">
-                    Reinicie o OpenCode Desktop para carregar a alteração de plugin. O Control Center não reinicia nem
+                    Reinicie o OpenCode Desktop para carregar a alteração de plugin. O Cabra não reinicia nem
                     interrompe o OpenCode automaticamente.
                   </p>
                 </div>
@@ -914,7 +923,7 @@ export function SettingsPage() {
                   Dados e histórico
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                  Banco SQLite local com migrações. Exportações e limpeza afetam apenas o banco do Control Center; o banco
+                  Banco SQLite local com migrações. Exportações e limpeza afetam apenas o banco do Cabra; o banco
                   do OpenCode é somente leitura.
                 </p>
               </div>
@@ -989,7 +998,7 @@ export function SettingsPage() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[11px] text-ink-muted transition-colors hover:bg-white/[0.035] hover:text-ink-soft"
+                  className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[11px] text-ink-muted transition-colors hover:bg-ink/[0.035] hover:text-ink-soft"
                 >
                   <item.icon className="h-3.5 w-3.5 text-ink-faint" />
                   <span className="flex-1">{item.label}</span>
@@ -999,7 +1008,7 @@ export function SettingsPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-line/70 bg-white/[0.015] px-3.5 py-3">
+          <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-3.5 py-3">
             <div className="flex items-center gap-1.5 text-[10px] font-medium text-ink-muted">
               <ShieldCheck className="h-3.5 w-3.5 text-success" />
               Sem conteúdo de conversa
@@ -1016,7 +1025,7 @@ export function SettingsPage() {
         open={confirmPluginInstall}
         onOpenChange={setConfirmPluginInstall}
         title="Instalar plugin de telemetria no OpenCode?"
-        description="O Control Center criará um backup do opencode.json antes de adicionar o plugin e um receptor local em 127.0.0.1 para receber apenas cabeçalhos de rate limit. Nenhum prompt ou resposta é transmitido. É necessário reiniciar o OpenCode Desktop depois."
+        description="O Cabra criará um backup do opencode.json antes de adicionar o plugin e um receptor local em 127.0.0.1 para receber apenas cabeçalhos de rate limit. Nenhum prompt ou resposta é transmitido. É necessário reiniciar o OpenCode Desktop depois."
         confirmLabel="Instalar plugin"
         tone="primary"
         loading={pendingKey === "plugin-install"}
@@ -1080,7 +1089,7 @@ function ToggleRow({
     <div
       className={cn(
         "flex items-start justify-between gap-3",
-        compact ? "rounded-lg border border-line/60 bg-white/[0.012] px-3 py-2.5" : "py-0.5",
+        compact ? "rounded-lg border border-line/60 bg-ink/[0.012] px-3 py-2.5" : "py-0.5",
       )}
     >
       <div className="min-w-0">
@@ -1134,7 +1143,7 @@ function SelectField({
 
 function PluginFact({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="min-w-0 rounded-lg border border-line/60 bg-white/[0.012] px-2.5 py-2">
+    <div className="min-w-0 rounded-lg border border-line/60 bg-ink/[0.012] px-2.5 py-2">
       <div className="text-[8px] font-semibold uppercase tracking-[0.09em] text-ink-faint">{label}</div>
       <div className={cn("mt-0.5 break-all text-[10px] leading-relaxed text-ink-muted", mono && "font-mono")}>{value}</div>
     </div>
@@ -1184,5 +1193,69 @@ function SettingsSkeleton() {
         </div>
       </div>
     </div>
+  );
+}
+const APPEARANCE_OPTIONS: Array<{ mode: ThemeMode; label: string; description: string; icon: typeof Sun }> = [
+  { mode: "light", label: "Claro", description: "Papel branco com verde, amarelo e azul.", icon: Sun },
+  { mode: "dark", label: "Escuro", description: "Tinta da noite com as cores brasileiras.", icon: Moon },
+  { mode: "system", label: "Automático", description: "Segue a preferência do Windows.", icon: Monitor },
+];
+
+function AppearanceCard() {
+  const { mode, setMode } = useTheme();
+  const mascotVisible = useAppearanceStore((state) => state.mascotVisible);
+  const setMascotVisible = useAppearanceStore((state) => state.setMascotVisible);
+
+  return (
+    <Card id="aparencia" className="scroll-mt-20">
+      <CardHeader>
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            <Palette className="h-4 w-4 text-accent-soft" />
+            Aparência
+          </CardTitle>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+            Tema claro, escuro ou automático com alternância instantânea e persistente. As preferências ficam salvas
+            apenas neste computador.
+          </p>
+        </div>
+        <Badge variant="accent">{mode === "system" ? "automático" : mode === "dark" ? "escuro" : "claro"}</Badge>
+      </CardHeader>
+      <CardContent className="space-y-4 pt-4">
+        <div role="radiogroup" aria-label="Tema" className="grid gap-2 sm:grid-cols-3">
+          {APPEARANCE_OPTIONS.map((option) => {
+            const active = mode === option.mode;
+            const Icon = option.icon;
+            return (
+              <button
+                key={option.mode}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setMode(option.mode)}
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-xl border px-3 py-3 text-left transition-colors",
+                  active ? "border-accent/45 bg-accent/[0.07]" : "border-line bg-ink/[0.015] hover:border-line-strong",
+                )}
+              >
+                <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-semibold", active ? "text-ink" : "text-ink-soft")}>
+                  <Icon className="h-3.5 w-3.5" /> {option.label}
+                </span>
+                <span className="text-[10px] leading-snug text-ink-faint">{option.description}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-start justify-between gap-3 border-t-2 border-line pt-3">
+          <div>
+            <div className="text-[12px] font-bold text-ink-soft">Mascote flutuante</div>
+            <div className="mt-0.5 text-[10px] leading-relaxed text-ink-faint">
+              Preferência local de visibilidade da sobreposição do mascote dentro da janela.
+            </div>
+          </div>
+          <Switch checked={mascotVisible} onCheckedChange={setMascotVisible} aria-label="Mascote flutuante visível" />
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -4,26 +4,34 @@ import { LoaderCircle } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Botão "adesivo": contorno de 2 px, borda inferior mais espessa e
+ * afundamento no clique — a linguagem física do design system.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-[13px] font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas select-none",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 text-[13px] font-bold tracking-[0.005em] transition-[transform,background-color,border-color,color] duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
   {
     variants: {
       variant: {
         primary:
-          "bg-accent text-[#0d0b18] shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_8px_24px_-12px_rgba(139,123,255,.75)] hover:bg-accent-soft active:translate-y-px",
+          "border-accent-dim border-b-4 bg-accent text-accent-ink hover:bg-accent-soft active:translate-y-[2px] active:border-b-2",
+        success:
+          "border-success-dim border-b-4 bg-success text-white hover:brightness-110 active:translate-y-[2px] active:border-b-2",
+        warning:
+          "border-[#d9b000] border-b-4 bg-warning-fill text-[#4a3a00] hover:brightness-105 active:translate-y-[2px] active:border-b-2",
         secondary:
-          "border border-line-strong bg-elevated text-ink-soft hover:border-white/20 hover:bg-raised hover:text-ink",
+          "border-line-strong border-b-4 bg-surface text-ink hover:bg-panel active:translate-y-[2px] active:border-b-2",
         outline:
-          "border border-line-strong bg-transparent text-ink-soft hover:border-white/20 hover:bg-white/[0.04] hover:text-ink",
-        ghost: "text-ink-muted hover:bg-white/[0.05] hover:text-ink",
-        subtle: "bg-white/[0.045] text-ink-soft hover:bg-white/[0.075] hover:text-ink",
-        danger: "border border-danger/30 bg-danger/10 text-danger hover:bg-danger/16",
-        success: "border border-success/25 bg-success/10 text-success hover:bg-success/16",
+          "border-info border-b-4 bg-surface text-info hover:bg-info/10 active:translate-y-[2px] active:border-b-2",
+        ghost: "border-transparent bg-transparent text-ink-muted hover:bg-panel hover:text-ink",
+        subtle: "border-line bg-panel text-ink-soft hover:bg-raised hover:text-ink",
+        danger:
+          "border-[#8f3a26] border-b-4 bg-clay-fill text-white hover:brightness-110 active:translate-y-[2px] active:border-b-2",
       },
       size: {
         sm: "h-8 px-3",
         md: "h-9 px-3.5",
-        lg: "h-10 px-4",
+        lg: "h-11 px-5 text-[14px]",
         icon: "h-9 w-9",
         "icon-sm": "h-8 w-8",
       },

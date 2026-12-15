@@ -5,10 +5,10 @@ import { useUiStore, type ToastItem } from "@/store/ui";
 import { cn } from "@/lib/utils";
 
 const TONE = {
-  info: { icon: Info, className: "border-info/25 text-info", bar: "bg-info" },
-  success: { icon: CircleCheck, className: "border-success/25 text-success", bar: "bg-success" },
-  warning: { icon: TriangleAlert, className: "border-warning/25 text-warning", bar: "bg-warning" },
-  error: { icon: CircleAlert, className: "border-danger/30 text-danger", bar: "bg-danger" },
+  info: { icon: Info, className: "border-info/45 text-info", bar: "bg-info" },
+  success: { icon: CircleCheck, className: "border-success/45 text-success", bar: "bg-success" },
+  warning: { icon: TriangleAlert, className: "border-warning-fill/70 text-warning", bar: "bg-warning-fill" },
+  error: { icon: CircleAlert, className: "border-clay-fill/50 text-danger", bar: "bg-clay-fill" },
 } as const;
 
 export function Toaster() {
@@ -42,14 +42,14 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 6, scale: 0.98 }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-auto relative overflow-hidden rounded-xl border border-line-strong bg-[#11141c]/95 shadow-[0_20px_60px_-20px_rgba(0,0,0,.9)] backdrop-blur-xl"
+      className="pointer-events-auto relative overflow-hidden rounded-2xl border-2 border-line-strong bg-elevated"
     >
       <div className="flex items-start gap-3 p-3.5 pr-9">
-        <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border bg-white/[0.02]", tone.className)}>
-          <Icon className="h-3.5 w-3.5" />
+        <span className={cn("mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border-2 bg-panel", tone.className)}>
+          <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[12px] font-medium leading-snug text-ink">{toast.title}</div>
+          <div className="text-[12px] font-bold leading-snug text-ink">{toast.title}</div>
           {toast.message ? <div className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">{toast.message}</div> : null}
         </div>
       </div>
@@ -57,7 +57,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         type="button"
         onClick={onDismiss}
         aria-label="Fechar notificação"
-        className="absolute right-2 top-2.5 grid h-6 w-6 place-items-center rounded-md text-ink-faint transition-colors hover:bg-white/[0.06] hover:text-ink"
+        className="absolute right-2 top-2.5 grid h-6 w-6 place-items-center rounded-md text-ink-faint transition-colors hover:bg-ink/[0.06] hover:text-ink"
       >
         <X className="h-3.5 w-3.5" />
       </button>

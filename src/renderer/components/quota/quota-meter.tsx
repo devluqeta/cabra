@@ -48,7 +48,7 @@ export function QuotaMeter({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-[13px] border border-line bg-[#0b0d12]/80 transition-colors hover:border-white/[0.13]",
+        "group relative overflow-hidden rounded-[13px] border border-line bg-panel/80 transition-colors hover:border-line-strong",
         compact ? "px-3.5 py-3" : "px-4 py-3.5",
         onSelect && "cursor-pointer",
         className,
@@ -116,7 +116,7 @@ export function QuotaMeter({
         {available ? (
           <Progress value={percent} tone={progressTone[limit.state]} />
         ) : (
-          <div className="pattern-stripes h-1.5 w-full rounded-full bg-white/[0.04]" aria-hidden />
+          <div className="pattern-stripes h-1.5 w-full rounded-full bg-ink/[0.04]" aria-hidden />
         )}
       </div>
 
@@ -165,9 +165,6 @@ export function QuotaMeter({
           }
         />
       </div>
-      {onSelect ? (
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-      ) : null}
     </div>
   );
 }
@@ -208,7 +205,7 @@ export function QuotaInspector({
               <Detail label="Período" value={limit.periodEnd ? `até ${formatDateTime(limit.periodEnd)}` : "Não informado"} />
               <Detail label="Reset" value={formatReset(limit.resetAt, limit.resetSource)} />
             </div>
-            <dl className="space-y-2 rounded-xl border border-line bg-white/[0.02] p-3 text-[11px]">
+            <dl className="space-y-2 rounded-xl border border-line bg-ink/[0.02] p-3 text-[11px]">
               <Row label="Tipo" value={`${LIMIT_TYPE_LABEL[limit.type]} — ${LIMIT_TYPE_DESCRIPTION[limit.type]}`} />
               <Row label="Unidade" value={UNIT_LABEL[limit.unit]} />
               <Row label="Escopo" value={limit.scope} />
@@ -223,7 +220,7 @@ export function QuotaInspector({
             {limit.raw && Object.keys(limit.raw).length ? (
               <div>
                 <div className="mb-1.5 text-[11px] font-medium text-ink-muted">Metadados brutos da fonte</div>
-                <pre className="max-h-52 overflow-auto rounded-xl border border-line bg-[#080a0e] p-3 font-mono text-[10px] leading-relaxed text-ink-faint">
+                <pre className="max-h-52 overflow-auto rounded-xl border border-line bg-surface p-3 font-mono text-[10px] leading-relaxed text-ink-faint">
                   {JSON.stringify(limit.raw, null, 2)}
                 </pre>
               </div>
@@ -234,7 +231,7 @@ export function QuotaInspector({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="h-9 rounded-[9px] border border-line-strong px-3.5 text-[13px] text-ink-soft hover:bg-white/[0.04]"
+            className="h-9 rounded-[9px] border border-line-strong px-3.5 text-[13px] text-ink-soft hover:bg-ink/[0.04]"
           >
             Fechar
           </button>
@@ -246,7 +243,7 @@ export function QuotaInspector({
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-line bg-white/[0.02] px-3 py-2.5">
+    <div className="rounded-xl border border-line bg-ink/[0.02] px-3 py-2.5">
       <div className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
       <div className="mt-1 text-[12px] text-ink-soft">{value}</div>
     </div>

@@ -88,7 +88,7 @@ export function CredentialNotice({
             type="button"
             aria-label="Fechar aviso"
             onClick={() => setHidden(true)}
-            className="grid h-7 w-7 place-items-center rounded-md text-ink-faint hover:bg-white/[0.05] hover:text-ink"
+            className="grid h-7 w-7 place-items-center rounded-md text-ink-faint hover:bg-ink/[0.05] hover:text-ink"
           >
             <X className="h-3.5 w-3.5" />
           </button>

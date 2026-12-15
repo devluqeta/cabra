@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/tooltip";
 import { StatusDot } from "@/components/common/status";
+import { CabraMark } from "@/components/brand/cabra-mark";
+import { ThemeToggle } from "@/themes/theme-provider";
 import { useAlerts, useBootstrap } from "@/hooks/use-api";
 import { useAsyncAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-now";
@@ -38,10 +40,11 @@ const TITLES: Array<{ match: (path: string) => boolean; title: string }> = [
   { match: (path) => path.startsWith("/alerts"), title: "Alertas" },
   { match: (path) => path.startsWith("/settings"), title: "Configurações" },
   { match: (path) => path.startsWith("/diagnostics"), title: "Diagnóstico" },
+  { match: (path) => path.startsWith("/design"), title: "Design System" },
 ];
 
 function pageTitle(path: string): string {
-  return TITLES.find((item) => item.match(path))?.title ?? "OpenCode Control Center";
+  return TITLES.find((item) => item.match(path))?.title ?? "Cabra";
 }
 
 export function TopBar() {
@@ -94,17 +97,20 @@ export function TopBar() {
 
   return (
     <header className="z-20 shrink-0">
-      <div className="drag-region flex h-[46px] items-center justify-between gap-4 border-b border-line/60 bg-[#080a0e]/80 px-3 pr-[148px] sm:px-4">
+      <div className="drag-region flex h-[52px] items-center justify-between gap-4 border-b-2 border-line bg-surface px-3 pr-[148px] sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Abrir menu"
-            className="no-drag grid h-7 w-7 place-items-center rounded-md text-ink-faint hover:bg-white/[0.05] hover:text-ink lg:hidden"
+            className="no-drag grid h-7 w-7 place-items-center rounded-md text-ink-faint hover:bg-ink/[0.05] hover:text-ink lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>
-          <span className="hidden text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint sm:inline">Central de controle</span>
+          <span className="lg:hidden">
+            <CabraMark size={18} />
+          </span>
+          <span className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-ink-faint sm:inline">Cabra</span>
           <span className="hidden text-ink-faint/40 sm:inline">/</span>
           <span className="truncate text-[11px] font-medium text-ink-soft">{pageTitle(location.pathname)}</span>
         </div>
@@ -115,7 +121,7 @@ export function TopBar() {
         </div>
       </div>
 
-      <div className="no-drag flex h-[50px] items-center justify-between gap-3 border-b border-line/70 bg-canvas/55 px-3 backdrop-blur-xl sm:px-4">
+      <div className="no-drag flex h-[54px] items-center justify-between gap-3 border-b-2 border-line bg-panel px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <Tooltip
             content={
@@ -135,12 +141,12 @@ export function TopBar() {
               type="button"
               onClick={() => navigate("/diagnostics")}
               className={cn(
-                "flex h-7 shrink-0 items-center gap-2 rounded-full border px-2.5 text-[10px] font-medium transition-colors",
+                "flex h-8 shrink-0 items-center gap-2 rounded-full border-2 px-3 text-[10px] font-bold transition-colors",
                 paused
-                  ? "border-warning/25 bg-warning/[0.07] text-warning hover:bg-warning/[0.12]"
+                  ? "border-warning-fill/70 bg-warning-fill/20 text-warning hover:bg-warning-fill/30"
                   : connected
-                    ? "border-success/20 bg-success/[0.06] text-success hover:bg-success/[0.1]"
-                    : "border-danger/25 bg-danger/[0.07] text-danger hover:bg-danger/[0.12]",
+                    ? "border-success/45 bg-success/14 text-success hover:bg-success/20"
+                    : "border-clay-fill/50 bg-clay-fill/16 text-danger hover:bg-clay-fill/24",
               )}
             >
               <StatusDot tone={paused ? "warning" : connected ? "success" : "danger"} pulse={!paused && connected} />
@@ -159,7 +165,7 @@ export function TopBar() {
           >
             <span
               className={cn(
-                "hidden h-7 items-center gap-1.5 rounded-full border border-line bg-white/[0.02] px-2.5 text-[10px] md:inline-flex",
+                "hidden h-8 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-[10px] font-bold md:inline-flex",
                 connection?.eventStream === "connected" ? "text-ink-muted" : "text-ink-faint",
               )}
             >
@@ -175,14 +181,14 @@ export function TopBar() {
           </Tooltip>
 
           {sync?.running ? (
-            <span className="hidden h-7 items-center gap-1.5 rounded-full border border-info/20 bg-info/[0.06] px-2.5 text-[10px] text-info lg:inline-flex">
+            <span className="hidden h-8 items-center gap-1.5 rounded-full border-2 border-info/45 bg-info/14 px-3 text-[10px] font-bold text-info lg:inline-flex">
               <RefreshCw className="h-3 w-3 animate-spin" />
               {sync.phase || "Sincronizando"}
             </span>
           ) : null}
           {sync?.lastError ? (
             <Tooltip content={sync.lastError}>
-              <span className="hidden h-7 items-center gap-1.5 rounded-full border border-danger/20 bg-danger/[0.06] px-2.5 text-[10px] text-danger lg:inline-flex">
+              <span className="hidden h-8 items-center gap-1.5 rounded-full border-2 border-clay-fill/50 bg-clay-fill/16 px-3 text-[10px] font-bold text-danger lg:inline-flex">
                 <ShieldAlert className="h-3 w-3" />
                 Falha na sincronização
               </span>
@@ -229,10 +235,12 @@ export function TopBar() {
             </Button>
           </Tooltip>
           <div className="mx-1 h-5 w-px bg-line" />
+          <ThemeToggle compact />
+          <div className="mx-1 h-5 w-px bg-line" />
           <Link
             to="/alerts"
             aria-label="Alertas"
-            className="relative grid h-8 w-8 place-items-center rounded-[8px] text-ink-muted transition-colors hover:bg-white/[0.05] hover:text-ink"
+            className="relative grid h-9 w-9 place-items-center rounded-xl border-2 border-transparent text-ink-muted transition-colors hover:border-line hover:bg-panel hover:text-ink"
           >
             <Bell className="h-4 w-4" />
             {alertsUnread > 0 ? (

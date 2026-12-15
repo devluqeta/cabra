@@ -33,7 +33,7 @@ export function ActivityTimeline({
               severityDot(event.severity),
             )}
           />
-          <div className="min-w-0 flex-1 rounded-lg border border-transparent px-2 py-1 transition-colors hover:border-line hover:bg-white/[0.02]">
+          <div className="min-w-0 flex-1 rounded-lg border border-transparent px-2 py-1 transition-colors hover:border-line hover:bg-ink/[0.02]">
             <div className="flex items-baseline justify-between gap-3">
               <div className="min-w-0 truncate text-[11px] font-medium text-ink-soft">{event.title}</div>
               <div className="flex shrink-0 items-center gap-2 text-[9px] text-ink-faint">
@@ -67,7 +67,7 @@ export function ActivityTimeline({
               {Object.entries(event.metadata ?? {})
                 .slice(0, 3)
                 .map(([key, value]) => (
-                  <span key={key} className="rounded border border-line bg-white/[0.02] px-1.5 py-px font-mono">
+                  <span key={key} className="rounded border border-line bg-ink/[0.02] px-1.5 py-px font-mono">
                     {key}={String(value)}
                   </span>
                 ))}

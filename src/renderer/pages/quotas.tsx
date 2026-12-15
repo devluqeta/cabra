@@ -34,11 +34,11 @@ const STATE_OPTIONS: Array<{ value: QuotaState; label: string }> = [
 ];
 
 const RELIABILITY_BADGE: Record<Reliability, string> = {
-  official: "border-success/25 bg-success/8 text-success",
-  header: "border-info/25 bg-info/8 text-info",
-  estimated: "border-warning/25 bg-warning/8 text-warning",
-  manual: "border-accent/25 bg-accent/8 text-accent-soft",
-  unavailable: "border-line bg-white/[0.03] text-ink-faint",
+  official: "border-success/45 bg-success/12 text-success",
+  header: "border-info/45 bg-info/12 text-info",
+  estimated: "border-warning-fill/70 bg-warning-fill/20 text-warning",
+  manual: "border-spark/50 bg-spark/14 text-spark-ink",
+  unavailable: "border-line bg-panel text-ink-faint",
 };
 
 export function QuotasPage() {
@@ -159,7 +159,7 @@ export function QuotasPage() {
           onClick={() => setParams({}, { replace: true })}
           className={cn(
             "h-7 rounded-full border px-3 text-[11px] font-medium transition-colors",
-            !reliability ? "border-accent/30 bg-accent/10 text-accent-soft" : "border-transparent text-ink-muted hover:bg-white/[0.04]",
+            !reliability ? "border-accent/30 bg-accent/10 text-accent-soft" : "border-transparent text-ink-muted hover:bg-ink/[0.04]",
           )}
         >
           Todas
@@ -173,7 +173,7 @@ export function QuotasPage() {
               "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
               reliability === option.value
                 ? "border-accent/30 bg-accent/10 text-accent-soft"
-                : "border-transparent text-ink-muted hover:bg-white/[0.04]",
+                : "border-transparent text-ink-muted hover:bg-ink/[0.04]",
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", option.value === "official" ? "bg-success" : option.value === "header" ? "bg-info" : option.value === "estimated" ? "bg-warning" : option.value === "manual" ? "bg-accent" : "bg-ink-faint")} />
@@ -340,7 +340,7 @@ export function QuotasPage() {
         </section>
       ) : null}
 
-      <div className="rounded-xl border border-line/70 bg-white/[0.015] px-4 py-3 text-[10px] leading-relaxed text-ink-faint">
+      <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-4 py-3 text-[10px] leading-relaxed text-ink-faint">
         <span className="font-medium text-ink-muted">Como ler esta página:</span> OFICIAL significa que o valor veio de um endpoint do provedor;
         CABEÇALHO, de cabeçalhos reais de resposta; ESTIMADO, de uso observado combinado a um limite informado; MANUAL, de um limite digitado por você;
         INDISPONÍVEL, quando não há fonte automática. Um medidor sem percentual nunca é tratado como 100% disponível.

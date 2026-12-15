@@ -1,13 +1,12 @@
-import { useId } from "react";
 import { cn } from "@/lib/utils";
 import type { QuotaState } from "@shared/types";
 
 const TONE_STROKE: Record<QuotaState, string> = {
-  healthy: "#42dda0",
-  warning: "#f2b45c",
-  critical: "#ff6f80",
-  exhausted: "#ff6f80",
-  unknown: "#4b5062",
+  healthy: "var(--color-success)",
+  warning: "var(--color-warning-fill)",
+  critical: "var(--color-clay-fill)",
+  exhausted: "var(--color-clay-fill)",
+  unknown: "var(--color-info)",
 };
 
 const TONE_TEXT: Record<QuotaState, string> = {
@@ -44,7 +43,6 @@ export function RadialGauge({
   onClick,
   title,
 }: RadialGaugeProps) {
-  const gradientId = useId().replace(/[:]/g, "");
   const stroke = TONE_STROKE[state ?? "unknown"];
   const known = value !== undefined && Number.isFinite(value);
   const clamped = known ? Math.max(0, Math.min(100, value)) : 0;
@@ -79,18 +77,12 @@ export function RadialGauge({
     >
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
-          <defs>
-            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={stroke} stopOpacity={0.95} />
-              <stop offset="100%" stopColor={stroke} stopOpacity={0.55} />
-            </linearGradient>
-          </defs>
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="rgba(255,255,255,0.06)"
+            stroke="color-mix(in srgb, var(--color-line-strong) 55%, transparent)"
             strokeWidth={thickness}
           />
           {known ? (
@@ -99,7 +91,7 @@ export function RadialGauge({
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke={`url(#${gradientId})`}
+              stroke={stroke}
               strokeWidth={thickness}
               strokeLinecap="round"
               strokeDasharray={`${dash} ${circumference}`}
@@ -111,7 +103,7 @@ export function RadialGauge({
               cy={size / 2}
               r={radius}
               fill="none"
-              stroke="rgba(255,255,255,0.09)"
+              stroke={stroke}
               strokeWidth={thickness}
               strokeDasharray="2 6"
               strokeLinecap="round"

@@ -84,7 +84,7 @@ export function CredentialCard({ provider }: { provider: ProviderDetail }) {
         ) : null}
 
         {credential.linked ? (
-          <div className="rounded-xl border border-line bg-white/[0.02] p-3">
+          <div className="rounded-xl border border-line bg-ink/[0.02] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export function CredentialCard({ provider }: { provider: ProviderDetail }) {
                     type="button"
                     onClick={() => setShowSecret((value) => !value)}
                     aria-label={showSecret ? "Ocultar chave" : "Mostrar chave"}
-                    className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-faint hover:bg-white/[0.06] hover:text-ink"
+                    className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-ink-faint hover:bg-ink/[0.06] hover:text-ink"
                   >
                     {showSecret ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
@@ -272,7 +272,7 @@ function ImportCredentialDialog({
             Importar credencial do OpenCode
           </DialogTitle>
           <DialogDescription>
-            O Control Center não lê credenciais do OpenCode sem a sua autorização. Selecione a credencial, confirme a autorização e o valor será copiado
+            O Cabra não lê credenciais do OpenCode sem a sua autorização. Selecione a credencial, confirme a autorização e o valor será copiado
             diretamente para o cofre criptografado do Windows — nunca para a interface ou logs.
           </DialogDescription>
         </DialogHeader>
@@ -300,7 +300,7 @@ function ImportCredentialDialog({
                   className={
                     selected === option.id
                       ? "flex cursor-pointer items-center gap-3 rounded-lg border border-accent/35 bg-accent/[0.07] px-3 py-2.5"
-                      : "flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-white/[0.015] px-3 py-2.5 hover:border-line-strong"
+                      : "flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-ink/[0.015] px-3 py-2.5 hover:border-line-strong"
                   }
                 >
                   <input
@@ -340,7 +340,7 @@ function ImportCredentialDialog({
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-line bg-white/[0.015] px-3 py-4 text-[11px] leading-relaxed text-ink-muted">
+            <div className="rounded-lg border border-line bg-ink/[0.015] px-3 py-4 text-[11px] leading-relaxed text-ink-muted">
               Nenhuma credencial utilizável foi encontrada no OpenCode para importação. Você ainda pode colar uma chave manualmente na tela anterior.
             </div>
           )}

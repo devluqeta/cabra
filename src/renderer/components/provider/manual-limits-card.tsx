@@ -162,7 +162,7 @@ export function ManualLimitsCard({ provider }: { provider: ProviderDetail }) {
         {limits.length ? (
           <div className="space-y-2">
             {limits.map((limit) => (
-              <div key={limit.id} className="flex items-center gap-3 rounded-lg border border-line bg-white/[0.015] px-3 py-2.5">
+              <div key={limit.id} className="flex items-center gap-3 rounded-lg border border-line bg-ink/[0.015] px-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[11px] font-medium text-ink-soft">

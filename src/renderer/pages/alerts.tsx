@@ -95,7 +95,7 @@ export function AlertsPage() {
                     "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
                     filter === item.key
                       ? "border-accent/30 bg-accent/10 text-accent-soft"
-                      : "border-transparent text-ink-muted hover:bg-white/[0.04]",
+                      : "border-transparent text-ink-muted hover:bg-ink/[0.04]",
                   )}
                 >
                   {item.label}
@@ -144,7 +144,7 @@ export function AlertsPage() {
                     key={threshold}
                     className={cn(
                       "rounded-md border px-2 py-1 text-[10px] font-semibold tabular",
-                      threshold >= 90 ? "border-danger/25 bg-danger/8 text-danger" : threshold >= 70 ? "border-warning/25 bg-warning/8 text-warning" : "border-line bg-white/[0.02] text-ink-muted",
+                      threshold >= 90 ? "border-danger/25 bg-danger/8 text-danger" : threshold >= 70 ? "border-warning/25 bg-warning/8 text-warning" : "border-line bg-ink/[0.02] text-ink-muted",
                     )}
                   >
                     {threshold}%
@@ -182,7 +182,7 @@ export function AlertsPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-line/70 bg-white/[0.015] px-3.5 py-3 text-[10px] leading-relaxed text-ink-faint">
+          <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-3.5 py-3 text-[10px] leading-relaxed text-ink-faint">
             Notificações do Windows são enviadas apenas quando o aplicativo está em execução em segundo plano e a opção nativa está ativa. Alertas
             duplicados são deduplicados pela chave de ocorrência e pelo patamar cruzado.
           </div>

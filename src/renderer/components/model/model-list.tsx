@@ -30,7 +30,7 @@ export function ModelList({
         <Link
           key={model.key}
           to={modelPath(model.providerID, model.modelID)}
-          className="group flex items-center gap-3 px-1 py-2.5 transition-colors hover:bg-white/[0.025]"
+          className="group flex items-center gap-3 px-1 py-2.5 transition-colors hover:bg-ink/[0.025]"
         >
           <ProviderAvatar providerID={model.providerID} name={model.providerName} size={showProvider ? "sm" : "md"} />
           <div className="min-w-0 flex-1">

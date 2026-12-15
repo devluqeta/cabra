@@ -80,7 +80,7 @@ export function WorkspacePage() {
         title="Agent Workspace"
         subtitle="Um escritório visual alimentado por sessões, modelos e eventos realmente observados. Nenhum agente é inventado quando não há atividade."
         actions={
-          <div className="flex items-center gap-0.5 rounded-[9px] border border-line bg-white/[0.02] p-0.5">
+          <div className="flex items-center gap-0.5 rounded-[9px] border border-line bg-ink/[0.02] p-0.5">
             {VIEWS.map((option) => {
               const Icon = option.icon;
               return (
@@ -180,8 +180,7 @@ function OfficeView({
           const meta = STATE_META[node.state];
           return (
             <Card key={`${node.source}-${node.sessionID}`} className="overflow-hidden">
-              <div className="relative overflow-hidden border-b border-line/60 bg-gradient-to-b from-white/[0.03] to-transparent px-4 pb-3 pt-4">
-                <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-accent/10 blur-2xl" />
+              <div className="relative overflow-hidden border-b-2 border-line bg-panel px-4 pb-3 pt-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={cn("h-2 w-2 rounded-full", meta.dot, node.state === "working" && "live-dot")} />
@@ -238,7 +237,7 @@ function KanbanView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node
       {columns.map((column) => {
         const items = nodes.filter((node) => column.states.includes(node.state));
         return (
-          <div key={column.key} className="rounded-xl border border-line bg-white/[0.012] p-2.5">
+          <div key={column.key} className="rounded-xl border border-line bg-ink/[0.012] p-2.5">
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">{column.label}</span>
               <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
@@ -250,7 +249,7 @@ function KanbanView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node
                 items.map((node) => {
                   const meta = STATE_META[node.state];
                   return (
-                    <div key={`${node.source}-${node.sessionID}`} className="rounded-lg border border-line bg-[#0b0d12] p-2.5">
+                    <div key={`${node.source}-${node.sessionID}`} className="rounded-lg border border-line bg-panel p-2.5">
                       <div className="flex items-center gap-2">
                         <Mascot id={mascotFor(node)} state={mascotStateFor(node.state)} size={34} animate={false} />
                         <div className="min-w-0 flex-1">
@@ -364,7 +363,7 @@ function TimelineView({ nodes, now }: { nodes: AgentNode[]; now: number }) {
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-line/70 bg-white/[0.015] px-2 py-1.5">
+    <div className="rounded-lg border border-line/70 bg-ink/[0.015] px-2 py-1.5">
       <div className="text-[8px] uppercase tracking-[0.08em] text-ink-faint">{label}</div>
       <div className="mt-0.5 text-[11px] text-ink-soft tabular">{value}</div>
     </div>

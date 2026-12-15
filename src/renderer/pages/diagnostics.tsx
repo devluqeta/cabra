@@ -179,7 +179,7 @@ export function DiagnosticsPage() {
       <PageHeader
         eyebrow="Ferramentas de suporte"
         title="Diagnóstico"
-        subtitle="Verificação somente leitura da instância local do OpenCode, do banco do Control Center e das fontes de cota. Nenhum segredo é exibido."
+        subtitle="Verificação somente leitura da instância local do OpenCode, do banco do Cabra e das fontes de cota. Nenhum segredo é exibido."
         actions={
           <>
             <Button variant="secondary" onClick={() => void copyReport()}>
@@ -301,7 +301,7 @@ export function DiagnosticsPage() {
             <CardContent className="space-y-2 pt-4">
               {diagnostics.connection.diagnostics.length ? (
                 diagnostics.connection.diagnostics.map((step) => (
-                  <div key={step.id} className="flex items-start gap-2.5 rounded-lg border border-line/60 bg-white/[0.012] px-3 py-2.5">
+                  <div key={step.id} className="flex items-start gap-2.5 rounded-lg border border-line/60 bg-ink/[0.012] px-3 py-2.5">
                     <StatusDot tone={stepTone(step.state)} className="mt-1.5" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
@@ -330,7 +330,7 @@ export function DiagnosticsPage() {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Database className="h-4 w-4 text-accent-soft" />
-                  Banco do Control Center
+                  Banco do Cabra
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
                   SQLite local com migrações versionadas e índices para consultas por período, provedor e modelo.
@@ -399,7 +399,7 @@ export function DiagnosticsPage() {
                   {diagnostics.quotaSources.map((source) => (
                     <div
                       key={source.providerID}
-                      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line/60 bg-white/[0.012] px-3 py-2"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line/60 bg-ink/[0.012] px-3 py-2"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -467,7 +467,7 @@ export function DiagnosticsPage() {
               <SideRow label="Diretório de dados" value={system?.dataDir ?? "—"} mono />
               <SideRow label="Telemetria externa" value="desativada" />
               <SideRow label="Conteúdo de conversa" value="nunca armazenado" />
-              <div className="mt-2 rounded-lg border border-line/60 bg-white/[0.012] px-2.5 py-2 text-[9px] leading-relaxed text-ink-faint">
+              <div className="mt-2 rounded-lg border border-line/60 bg-ink/[0.012] px-2.5 py-2 text-[9px] leading-relaxed text-ink-faint">
                 Credenciais são cifradas pelo sistema operacional. Nenhum valor completo é retornado para a interface,
                 enviado a logs ou gravado em texto puro.
               </div>
@@ -549,7 +549,7 @@ export function DiagnosticsPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-line/70 bg-white/[0.015] px-3.5 py-3">
+          <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-3.5 py-3">
             <div className="flex items-center gap-1.5 text-[10px] font-medium text-ink-muted">
               <KeyRound className="h-3.5 w-3.5 text-ink-faint" />
               Relatório seguro
@@ -577,7 +577,7 @@ export function DiagnosticsPage() {
         />
         <Note
           title="Cotas"
-          description="Provedor sem endpoint ou cabeçalho de cota aparece como INDISPONÍVEL. O Control Center nunca presume 100% de disponibilidade."
+          description="Provedor sem endpoint ou cabeçalho de cota aparece como INDISPONÍVEL. O Cabra nunca presume 100% de disponibilidade."
         />
         <Note
           title="Plugin"
@@ -619,7 +619,7 @@ function DiagStat({
 
 function Fact({ label, value, mono, wide }: { label: string; value: string; mono?: boolean; wide?: boolean }) {
   return (
-    <div className={cn("min-w-0 rounded-lg border border-line/60 bg-white/[0.012] px-2.5 py-2", wide && "sm:col-span-2")}>
+    <div className={cn("min-w-0 rounded-lg border border-line/60 bg-ink/[0.012] px-2.5 py-2", wide && "sm:col-span-2")}>
       <div className="text-[8px] font-semibold uppercase tracking-[0.09em] text-ink-faint">{label}</div>
       <div className={cn("mt-0.5 break-all text-[10px] leading-relaxed text-ink-muted", mono && "font-mono")}>{value}</div>
     </div>
@@ -637,7 +637,7 @@ function SideRow({ label, value, mono }: { label: string; value: string; mono?: 
 
 function PathRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
-    <div className="rounded-lg border border-line/60 bg-white/[0.012] px-2.5 py-2">
+    <div className="rounded-lg border border-line/60 bg-ink/[0.012] px-2.5 py-2">
       <div className="text-[8px] font-semibold uppercase tracking-[0.09em] text-ink-faint">{label}</div>
       <div className="mt-0.5 break-all font-mono text-[9px] leading-relaxed text-ink-muted">{value ?? "não detectado"}</div>
     </div>
@@ -646,7 +646,7 @@ function PathRow({ label, value }: { label: string; value: string | null | undef
 
 function Note({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-xl border border-line/70 bg-white/[0.015] px-3.5 py-3">
+    <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-3.5 py-3">
       <div className="text-[10px] font-medium text-ink-muted">{title}</div>
       <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">{description}</p>
     </div>

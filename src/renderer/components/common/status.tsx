@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 import { RELIABILITY_DESCRIPTION, RELIABILITY_LABEL, QUOTA_STATE_LABEL } from "@/lib/format";
 import type { QuotaState, Reliability } from "@shared/types";
 
-const reliabilityVariant: Record<Reliability, "success" | "info" | "warning" | "accent" | "neutral"> = {
+const reliabilityVariant: Record<Reliability, "success" | "info" | "warning" | "spark" | "neutral"> = {
   official: "success",
   header: "info",
   estimated: "warning",
-  manual: "accent",
+  manual: "spark",
   unavailable: "neutral",
 };
 
@@ -79,7 +79,7 @@ export function IconBadge({ icon: Icon, className }: { icon: LucideIcon; classNa
   return (
     <span
       className={cn(
-        "inline-grid h-8 w-8 place-items-center rounded-[9px] border border-line bg-white/[0.035] text-ink-muted",
+        "inline-grid h-9 w-9 place-items-center rounded-xl border-2 border-line bg-panel text-ink-muted",
         className,
       )}
     >

@@ -147,7 +147,7 @@ export function ProviderDetailPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex h-9 items-center gap-2 rounded-[9px] border border-line bg-white/[0.025] px-3 text-[11px] text-ink-muted">
+          <label className="flex h-9 items-center gap-2 rounded-[9px] border border-line bg-ink/[0.025] px-3 text-[11px] text-ink-muted">
             <span>Monitorar</span>
             <Switch
               checked={provider.monitoring}
@@ -263,7 +263,7 @@ export function ProviderDetailPage() {
               </CardHeader>
               <CardContent className="grid gap-2 pt-3 sm:grid-cols-2">
                 {provider.activeSessions.map((session) => (
-                  <div key={session.id} className="rounded-lg border border-line bg-white/[0.015] p-3">
+                  <div key={session.id} className="rounded-lg border border-line bg-ink/[0.015] p-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-[11px] font-medium text-ink-soft">{session.modelName}</span>
                       <span className="shrink-0 text-[9px] text-ink-faint">{formatRelative(session.startedAt, now)}</span>
@@ -455,7 +455,7 @@ export function ProviderDetailPage() {
               <SectionHeading title="Limites manuais" description="Referências configuradas por você, marcadas como MANUAL." />
               <div className="grid gap-3 md:grid-cols-2">
                 {provider.manualLimits.map((limit) => (
-                  <div key={limit.id} className="rounded-xl border border-line bg-white/[0.015] p-4">
+                  <div key={limit.id} className="rounded-xl border border-line bg-ink/[0.015] p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12px] font-medium text-ink-soft">{limit.type}</span>
                       <ReliabilityBadge reliability="manual" />
@@ -583,7 +583,7 @@ function InfoRow({ label, value, mono }: { label: string; value: string; mono?: 
 
 function AccountFactCard({ fact }: { fact: AccountFact }) {
   return (
-    <div className="rounded-xl border border-line bg-white/[0.015] p-3.5">
+    <div className="rounded-xl border border-line bg-ink/[0.015] p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="text-[9px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{fact.label}</div>
         <ReliabilityBadge reliability={fact.reliability} withTooltip={false} className="px-1.5 py-0 text-[8px]" />

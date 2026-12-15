@@ -104,7 +104,7 @@ export function ModelsPage() {
                   "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
                   filter === item.key
                     ? "border-accent/30 bg-accent/10 text-accent-soft"
-                    : "border-transparent text-ink-muted hover:bg-white/[0.04] hover:text-ink-soft",
+                    : "border-transparent text-ink-muted hover:bg-ink/[0.04] hover:text-ink-soft",
                 )}
               >
                 {item.key === "free" ? <Sparkles className="h-3 w-3" /> : null}

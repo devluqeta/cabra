@@ -1,4 +1,3 @@
-import { useId } from "react";
 import {
   Area,
   AreaChart,
@@ -46,11 +45,11 @@ function ChartTooltip({ active, payload, label, metric }: ChartTooltipProps) {
   const point = payload[0]?.payload;
   if (!point) return null;
   return (
-    <div className="min-w-[168px] rounded-[10px] border border-line-strong bg-[#141821]/95 px-3 py-2.5 shadow-2xl shadow-black/60 backdrop-blur">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
+    <div className="min-w-[168px] rounded-xl border-2 border-line-strong bg-elevated px-3 py-2.5">
+      <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
       <div className="mt-1.5 flex items-baseline justify-between gap-4">
         <span className="text-[11px] text-ink-muted">{METRIC_LABEL[metric]}</span>
-        <span className="text-[12px] font-semibold text-ink tabular">{formatMetric(metricValue(point, metric), metric)}</span>
+        <span className="text-[12px] font-bold text-ink tabular">{formatMetric(metricValue(point, metric), metric)}</span>
       </div>
       {metric !== "tokens" ? (
         <div className="mt-1 flex items-baseline justify-between gap-4 text-[10px]">
@@ -82,44 +81,41 @@ export function UsageAreaChart({
   height?: number;
   className?: string;
 }) {
-  const rawId = useId();
-  const id = `usage-gradient-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
-  const color = metric === "cost" ? "#42dda0" : metric === "requests" ? "#69a6ff" : "#8b7bff";
+  const color =
+    metric === "cost"
+      ? "var(--color-chart-2)"
+      : metric === "requests"
+        ? "var(--color-chart-3)"
+        : "var(--color-chart-1)";
   return (
     <div className={cn("w-full", className)} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 6, left: -14, bottom: 0 }}>
-          <defs>
-            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.32} />
-              <stop offset="55%" stopColor={color} stopOpacity={0.1} />
-              <stop offset="100%" stopColor={color} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="2 6" vertical={false} />
+          <CartesianGrid stroke="color-mix(in srgb, var(--color-ink) 9%, transparent)" strokeDasharray="2 6" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fill: "#686f82", fontSize: 10 }}
+            tick={{ fill: "var(--color-ink-faint)", fontSize: 10 }}
             tickLine={false}
-            axisLine={{ stroke: "rgba(255,255,255,0.06)" }}
+            axisLine={{ stroke: "color-mix(in srgb, var(--color-ink) 12%, transparent)" }}
             minTickGap={26}
             interval="preserveStartEnd"
           />
           <YAxis
-            tick={{ fill: "#686f82", fontSize: 10 }}
+            tick={{ fill: "var(--color-ink-faint)", fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             width={54}
             tickFormatter={(value: number) => (metric === "cost" ? formatUsd(value) : formatCompact(value))}
           />
-          <Tooltip content={<ChartTooltip metric={metric} />} cursor={{ stroke: "rgba(255,255,255,0.12)", strokeWidth: 1 }} />
+          <Tooltip content={<ChartTooltip metric={metric} />} cursor={{ stroke: "color-mix(in srgb, var(--color-ink) 22%, transparent)", strokeWidth: 1 }} />
           <Area
             type="monotone"
             dataKey={(point: UsageSeriesPoint) => metricValue(point, metric)}
             stroke={color}
-            strokeWidth={1.8}
-            fill={`url(#${id})`}
-            activeDot={{ r: 3.5, fill: color, stroke: "#0a0b0f", strokeWidth: 2 }}
+            strokeWidth={2.4}
+            fill={color}
+            fillOpacity={0.14}
+            activeDot={{ r: 4, fill: color, stroke: "var(--color-surface)", strokeWidth: 2 }}
             animationDuration={650}
           />
         </AreaChart>
@@ -143,27 +139,27 @@ export function UsageBarChart({
     <div className={cn("w-full", className)} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 6, left: -14, bottom: 0 }} barCategoryGap="28%">
-          <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="2 6" vertical={false} />
+          <CartesianGrid stroke="color-mix(in srgb, var(--color-ink) 9%, transparent)" strokeDasharray="2 6" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fill: "#686f82", fontSize: 10 }}
+            tick={{ fill: "var(--color-ink-faint)", fontSize: 10 }}
             tickLine={false}
-            axisLine={{ stroke: "rgba(255,255,255,0.06)" }}
+            axisLine={{ stroke: "color-mix(in srgb, var(--color-ink) 12%, transparent)" }}
             minTickGap={26}
             interval="preserveStartEnd"
           />
           <YAxis
-            tick={{ fill: "#686f82", fontSize: 10 }}
+            tick={{ fill: "var(--color-ink-faint)", fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             width={54}
             tickFormatter={(value: number) => (metric === "cost" ? formatUsd(value) : formatCompact(value))}
           />
-          <Tooltip content={<ChartTooltip metric={metric} />} cursor={{ fill: "rgba(255,255,255,0.035)" }} />
+          <Tooltip content={<ChartTooltip metric={metric} />} cursor={{ fill: "color-mix(in srgb, var(--color-ink) 7%, transparent)" }} />
           <Bar
             dataKey={(point: UsageSeriesPoint) => metricValue(point, metric)}
-            fill="rgba(139,123,255,0.62)"
-            radius={[3, 3, 0, 0]}
+            fill={metric === "cost" ? "var(--color-chart-2)" : metric === "requests" ? "var(--color-chart-3)" : "var(--color-chart-1)"}
+            radius={[4, 4, 0, 0]}
             maxBarSize={34}
             animationDuration={550}
           />
@@ -184,25 +180,18 @@ export function Sparkline({
   className?: string;
   height?: number;
 }) {
-  const rawId = useId();
-  const id = `spark-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
-  const color = metric === "cost" ? "#42dda0" : "#8b7bff";
+  const color = metric === "cost" ? "var(--color-chart-2)" : metric === "requests" ? "var(--color-chart-3)" : "var(--color-chart-1)";
   return (
     <div className={cn("w-full", className)} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={color} stopOpacity={0} />
-            </linearGradient>
-          </defs>
           <Area
             type="monotone"
             dataKey={(point: UsageSeriesPoint) => metricValue(point, metric)}
             stroke={color}
-            strokeWidth={1.4}
-            fill={`url(#${id})`}
+            strokeWidth={2}
+            fill={color}
+            fillOpacity={0.16}
             isAnimationActive={false}
             dot={false}
           />

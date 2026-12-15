@@ -7,7 +7,10 @@ import { useBootstrap, useWorkspace } from "@/hooks/use-api";
 import { useUiStore } from "@/store/ui";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/query";
+import { cn } from "@/lib/utils";
 import type { MascotState } from "@shared/types";
+
+import { useAppearanceStore } from "@/store/appearance";
 
 const SIZE_PX: Record<"sm" | "md" | "lg", number> = { sm: 64, md: 88, lg: 128 };
 
@@ -15,6 +18,7 @@ export function FloatingMascot() {
   const { data } = useBootstrap();
   const workspace = useWorkspace();
   const live = useUiStore((state) => state.liveUsage);
+  const appearanceVisible = useAppearanceStore((state) => state.mascotVisible);
   const queryClient = useQueryClient();
   const mascots = data?.settings.mascots;
   const [dragging, setDragging] = useState(false);
@@ -37,7 +41,7 @@ export function FloatingMascot() {
     [queryClient],
   );
 
-  if (!mascots || !mascots.enabled || !mascots.floating || mascots.hidden) return null;
+  if (!mascots || !mascots.enabled || !mascots.floating || mascots.hidden || !appearanceVisible) return null;
 
   const state = resolveState({
     liveRunning: live?.state === "running",
@@ -70,7 +74,7 @@ export function FloatingMascot() {
 
   return (
     <div
-      className="fixed z-[60] touch-none"
+      className="group fixed z-[60] touch-none"
       style={{ right: pos.x, bottom: pos.y, opacity: mascots.opacity / 100 }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -79,9 +83,10 @@ export function FloatingMascot() {
       aria-label="Mascote flutuante — arraste para mover"
     >
       <div
-        className={`group relative rounded-2xl border border-line/70 bg-[#0a0c11]/70 p-2 shadow-2xl backdrop-blur-md transition-colors ${
-          dragging ? "cursor-grabbing border-accent/40" : "cursor-grab hover:border-line-strong"
-        }`}
+        className={cn(
+          "rounded-2xl border-2 border-line bg-elevated p-2 transition-colors",
+          dragging ? "cursor-grabbing" : "cursor-grab",
+        )}
       >
         <Mascot id={mascots.primary} state={state} size={size} animate={mascots.animations} />
         <div
@@ -91,7 +96,7 @@ export function FloatingMascot() {
           <Link
             to="/mascots"
             onClick={(event) => event.stopPropagation()}
-            className="grid h-6 w-6 place-items-center rounded-full border border-line-strong bg-[#12151d] text-ink-muted hover:text-ink"
+            className="grid h-6 w-6 place-items-center rounded-full border border-line-strong bg-elevated text-ink-muted hover:text-ink"
             aria-label="Configurar mascote"
           >
             <Settings2 className="h-3 w-3" />
@@ -102,13 +107,13 @@ export function FloatingMascot() {
               event.stopPropagation();
               void api.updateSettings({ mascots: { hidden: true } }).then(() => queryClient.invalidateQueries({ queryKey: qk.bootstrap }));
             }}
-            className="grid h-6 w-6 place-items-center rounded-full border border-line-strong bg-[#12151d] text-ink-muted hover:text-danger"
+            className="grid h-6 w-6 place-items-center rounded-full border border-line-strong bg-elevated text-ink-muted hover:text-danger"
             aria-label="Ocultar mascote"
           >
             <X className="h-3 w-3" />
           </button>
         </div>
-        <span className="pointer-events-none absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border border-line bg-[#12151d] text-ink-faint opacity-0 transition-opacity group-hover:opacity-100">
+        <span className="pointer-events-none absolute -left-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border border-line bg-elevated text-ink-faint opacity-0 transition-opacity group-hover:opacity-100">
           <GripVertical className="h-2.5 w-2.5" />
         </span>
       </div>

@@ -1,31 +1,19 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+const fieldBase =
+  "w-full rounded-xl border-2 border-line-strong bg-surface text-[13px] text-ink placeholder:text-ink-faint transition-colors hover:border-info/60 focus:border-info focus:outline-none focus:ring-2 focus:ring-info/25 disabled:cursor-not-allowed disabled:opacity-50";
+
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, type = "text", ...props }, ref) => (
-    <input
-      ref={ref}
-      type={type}
-      className={cn(
-        "h-9 w-full rounded-[9px] border border-line-strong bg-[#0b0d12] px-3 text-[13px] text-ink placeholder:text-ink-faint transition-colors hover:border-white/[0.18] focus:border-accent/55 focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    />
+    <input ref={ref} type={type} className={cn(fieldBase, "h-10 px-3", className)} {...props} />
   ),
 );
 Input.displayName = "Input";
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
   ({ className, ...props }, ref) => (
-    <textarea
-      ref={ref}
-      className={cn(
-        "min-h-[88px] w-full resize-y rounded-[9px] border border-line-strong bg-[#0b0d12] px-3 py-2.5 text-[13px] leading-relaxed text-ink placeholder:text-ink-faint transition-colors hover:border-white/[0.18] focus:border-accent/55 focus:outline-none focus:ring-2 focus:ring-accent/15",
-        className,
-      )}
-      {...props}
-    />
+    <textarea ref={ref} className={cn(fieldBase, "min-h-[88px] resize-y px-3 py-2.5 leading-relaxed", className)} {...props} />
   ),
 );
 Textarea.displayName = "Textarea";
@@ -33,14 +21,7 @@ Textarea.displayName = "Textarea";
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...props }, ref) => (
     <div className="relative">
-      <select
-        ref={ref}
-        className={cn(
-          "h-9 w-full appearance-none rounded-[9px] border border-line-strong bg-[#0b0d12] pl-3 pr-9 text-[13px] text-ink transition-colors hover:border-white/[0.18] focus:border-accent/55 focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-50",
-          className,
-        )}
-        {...props}
-      >
+      <select ref={ref} className={cn(fieldBase, "h-10 appearance-none pl-3 pr-9", className)} {...props}>
         {children}
       </select>
       <svg
@@ -49,7 +30,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
         fill="none"
         aria-hidden
       >
-        <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </div>
   ),
@@ -57,7 +38,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
 Select.displayName = "Select";
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("mb-1.5 block text-[11px] font-medium uppercase tracking-[0.09em] text-ink-muted", className)} {...props} />;
+  return <label className={cn("mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted", className)} {...props} />;
 }
 
 export function Field({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

@@ -44,10 +44,10 @@ export function ErrorNotice({
   className?: string;
 }) {
   return (
-    <div className={cn("surface-card flex items-start gap-3 border-danger/20 p-4", className)}>
+    <div className={cn("surface-card flex items-start gap-3 border-clay-fill/40 p-4", className)}>
       <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-medium text-ink">{title}</div>
+        <div className="text-[13px] font-bold text-ink">{title}</div>
         {message ? <div className="mt-0.5 break-words text-xs leading-relaxed text-ink-muted">{message}</div> : null}
       </div>
       {onRetry ? (
@@ -75,10 +75,10 @@ export function EmptyStrip({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center px-5 py-9 text-center", className)}>
-      <div className="mb-3 grid h-9 w-9 place-items-center rounded-[10px] border border-line bg-white/[0.025] text-ink-faint">
-        <Icon className="h-4 w-4" />
+      <div className="mb-3 grid h-10 w-10 place-items-center rounded-xl border-2 border-line bg-panel text-ink-faint">
+        <Icon className="h-[18px] w-[18px]" />
       </div>
-      <div className="text-[13px] font-medium text-ink-soft">{title}</div>
+      <div className="text-[13px] font-bold text-ink-soft">{title}</div>
       {description ? <div className="mt-1 max-w-sm text-[11px] leading-relaxed text-ink-faint">{description}</div> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>
