@@ -1,3 +1,13 @@
+/**
+ * CABRA — geração oficial dos ícones do aplicativo.
+ *
+ * Fonte única da verdade: `build/icon-source.png` (ícone oficial anexado).
+ * O script NÃO redesenha a marca: decodifica a imagem original, reamostra com
+ * filtro de área (alta qualidade) e emite todos os formatos exigidos por
+ * Windows/Electron/NSIS, além da bandeja do sistema.
+ *
+ * Uso: npm run icons
+ */
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -5,9 +15,19 @@ import zlib from "node:zlib";
 const root = process.cwd();
 const resources = path.join(root, "resources");
 const build = path.join(root, "build");
-fs.mkdirSync(resources, { recursive: true });
-fs.mkdirSync(build, { recursive: true });
-fs.mkdirSync(path.join(root, "public"), { recursive: true });
+const publicDir = path.join(root, "public");
+const brandDir = path.join(root, "src", "renderer", "assets", "brand");
+for (const dir of [resources, build, publicDir, brandDir]) fs.mkdirSync(dir, { recursive: true });
+
+const sourcePath = path.join(build, "icon-source.png");
+if (!fs.existsSync(sourcePath)) {
+  throw new Error(
+    `Ícone oficial não encontrado em ${path.relative(root, sourcePath)}. ` +
+      "Coloque a imagem oficial da marca nesse caminho antes de gerar os ícones.",
+  );
+}
+
+/* ---------------- PNG encoder ---------------- */
 
 function crc32(buffer) {
   let crc = 0xffffffff;
@@ -29,122 +49,17 @@ function chunk(type, data) {
   return Buffer.concat([length, body, crc]);
 }
 
-function distanceToRoundedRect(x, y, left, top, right, bottom, radius) {
-  const cx = Math.max(left + radius, Math.min(x, right - radius));
-  const cy = Math.max(top + radius, Math.min(y, bottom - radius));
-  const dx = x - cx;
-  const dy = y - cy;
-  const inside = x >= left && x <= right && y >= top && y <= bottom;
-  if (inside) {
-    const qx = Math.max(left + radius - x, 0, x - (right - radius));
-    const qy = Math.max(top + radius - y, 0, y - (bottom - radius));
-    return Math.sqrt(qx * qx + qy * qy) - radius;
-  }
-  return Math.sqrt(dx * dx + dy * dy);
-}
-
-function render(size, options = {}) {
-  const pixels = Buffer.alloc(size * size * 4, 0);
-  const scale = size / 512;
-  const bgTop = [24, 26, 33];
-  const bgBottom = [10, 11, 15];
-  const accentA = [124, 92, 255];
-  const accentB = [79, 125, 255];
-  const accentC = [56, 208, 170];
-  const inset = size * 0.055;
-  const radius = size * 0.235;
-  const panelTop = size * 0.292;
-  const panelBottom = size * 0.708;
-  const panelLeft = size * 0.212;
-  const panelRight = size * 0.788;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const idx = (y * size + x) * 4;
-      const d = distanceToRoundedRect(x + 0.5, y + 0.5, inset, inset, size - inset, size - inset, radius);
-      const alpha = Math.max(0, Math.min(1, 0.5 - d));
-      if (alpha <= 0) continue;
-      const v = y / size;
-      const breathe = 0.86 + 0.14 * Math.sin((x / size) * Math.PI);
-      const bg = [
-        Math.round((bgTop[0] * (1 - v) + bgBottom[0] * v) * breathe),
-        Math.round((bgTop[1] * (1 - v) + bgBottom[1] * v) * breathe),
-        Math.round((bgTop[2] * (1 - v) + bgBottom[2] * v) * breathe),
-      ];
-      let color = bg;
-      const panelD = distanceToRoundedRect(x + 0.5, y + 0.5, panelLeft, panelTop, panelRight, panelBottom, size * 0.085);
-      if (panelD < 0) {
-        const glow = 0.9 + 0.1 * Math.sin(((x + y) / size) * Math.PI * 2);
-        color = [Math.round(18 * glow), Math.round(20 * glow), Math.round(27 * glow)];
-      }
-      const barHeight = size * 0.052;
-      const barX = panelLeft + size * 0.068;
-      const barWidth = size * 0.355;
-      const bars = [
-        { y: panelTop + size * 0.108, fraction: 0.72, color: accentA },
-        { y: panelTop + size * 0.203, fraction: 0.5, color: accentB },
-        { y: panelTop + size * 0.298, fraction: 0.86, color: accentC },
-      ];
-      for (const bar of bars) {
-        const bd = distanceToRoundedRect(
-          x + 0.5,
-          y + 0.5,
-          barX,
-          bar.y,
-          barX + barWidth,
-          bar.y + barHeight,
-          barHeight / 2,
-        );
-        if (bd < 0) {
-          const t = Math.max(0, Math.min(1, (x - barX) / (barWidth * bar.fraction)));
-          const start = [37, 39, 50];
-          color = [
-            Math.round(start[0] * (1 - t) + bar.color[0] * t),
-            Math.round(start[1] * (1 - t) + bar.color[1] * t),
-            Math.round(start[2] * (1 - t) + bar.color[2] * t),
-          ];
-        }
-      }
-      const dotX = panelRight - size * 0.105;
-      for (const [i, bar] of bars.entries()) {
-        const dotY = bar.y + barHeight / 2;
-        const dotR = size * (i === 2 ? 0.033 : 0.026);
-        const dx = x + 0.5 - dotX;
-        const dy = y + 0.5 - dotY;
-        const dd = Math.sqrt(dx * dx + dy * dy) - dotR;
-        if (dd < 0) color = bar.color;
-      }
-      const sheen = Math.max(0, (1 - y / size) * 0.05);
-      pixels[idx] = Math.min(255, Math.round(color[0] + sheen * 255));
-      pixels[idx + 1] = Math.min(255, Math.round(color[1] + sheen * 255));
-      pixels[idx + 2] = Math.min(255, Math.round(color[2] + sheen * 255));
-      pixels[idx + 3] = Math.round(alpha * 255);
-    }
-  }
-  if (options.monochrome) {
-    for (let i = 0; i < size * size; i++) {
-      const idx = i * 4;
-      const lum = (pixels[idx] + pixels[idx + 1] + pixels[idx + 2]) / 3;
-      pixels[idx] = 255;
-      pixels[idx + 1] = 255;
-      pixels[idx + 2] = 255;
-      pixels[idx + 3] = Math.round((pixels[idx + 3] / 255) * Math.max(0, Math.min(255, (lum - 8) * 2.2)));
-    }
-  }
-  return pixels;
-}
-
-function png(size, options) {
-  const pixels = render(size, options);
-  const raw = Buffer.alloc(size * (size * 4 + 1));
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0;
-    pixels.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+function encodePng(rgba, width, height) {
+  const raw = Buffer.alloc(height * (width * 4 + 1));
+  for (let y = 0; y < height; y++) {
+    raw[y * (width * 4 + 1)] = 0; // filtro "none"
+    rgba.copy(raw, y * (width * 4 + 1) + 1, y * width * 4, (y + 1) * width * 4);
   }
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
@@ -153,31 +68,209 @@ function png(size, options) {
   ]);
 }
 
-function ico(pngBuffer, size) {
+/* ---------------- PNG decoder (8-bit, não entrelaçado) ---------------- */
+
+function decodePng(buf) {
+  if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error("Arquivo não é um PNG válido.");
+  let pos = 8;
+  let header = null;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const type = buf.toString("ascii", pos + 4, pos + 8);
+    const data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === "IHDR") {
+      header = {
+        width: data.readUInt32BE(0),
+        height: data.readUInt32BE(4),
+        bitDepth: data[8],
+        colorType: data[9],
+        interlace: data[12],
+      };
+    } else if (type === "IDAT") {
+      idat.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    pos += 12 + len;
+  }
+  if (!header) throw new Error("PNG sem cabeçalho IHDR.");
+  if (header.bitDepth !== 8 || header.interlace !== 0 || (header.colorType !== 2 && header.colorType !== 6)) {
+    throw new Error(
+      `PNG não suportado (bitDepth=${header.bitDepth}, colorType=${header.colorType}, interlace=${header.interlace}). ` +
+        "Use um PNG RGBA/RGB de 8 bits não entrelaçado.",
+    );
+  }
+  const { width, height, colorType } = header;
+  const channels = colorType === 6 ? 4 : 3;
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const out = Buffer.alloc(width * height * 4);
+  let prev = Buffer.alloc(stride);
+  let p = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[p++];
+    const line = Buffer.from(raw.subarray(p, p + stride));
+    p += stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? line[x - channels] : 0;
+      const b = prev[x];
+      const c = x >= channels ? prev[x - channels] : 0;
+      let v = line[x];
+      if (filter === 1) v = (v + a) & 255;
+      else if (filter === 2) v = (v + b) & 255;
+      else if (filter === 3) v = (v + ((a + b) >> 1)) & 255;
+      else if (filter === 4) {
+        const pa = Math.abs(b - c);
+        const pb = Math.abs(a - c);
+        const pc = Math.abs(a + b - 2 * c);
+        const pr = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        v = (v + pr) & 255;
+      } else if (filter !== 0) {
+        throw new Error(`Filtro PNG desconhecido: ${filter}`);
+      }
+      line[x] = v;
+    }
+    for (let x = 0; x < width; x++) {
+      const si = x * channels;
+      const di = (y * width + x) * 4;
+      out[di] = line[si];
+      out[di + 1] = line[si + 1];
+      out[di + 2] = line[si + 2];
+      out[di + 3] = channels === 4 ? line[si + 3] : 255;
+    }
+    prev = line;
+  }
+  return { width, height, rgba: out };
+}
+
+/* ---------------- Reamostragem por média de área ---------------- */
+
+function resizeArea(src, sw, sh, dw, dh) {
+  const out = Buffer.alloc(dw * dh * 4);
+  const xr = sw / dw;
+  const yr = sh / dh;
+  for (let dy = 0; dy < dh; dy++) {
+    const y0 = Math.floor(dy * yr);
+    const y1 = Math.min(sh, Math.max(y0 + 1, Math.ceil((dy + 1) * yr)));
+    for (let dx = 0; dx < dw; dx++) {
+      const x0 = Math.floor(dx * xr);
+      const x1 = Math.min(sw, Math.max(x0 + 1, Math.ceil((dx + 1) * xr)));
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let a = 0;
+      let n = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = (y * sw + x) * 4;
+          const al = src[i + 3] / 255;
+          r += src[i] * al;
+          g += src[i + 1] * al;
+          b += src[i + 2] * al;
+          a += src[i + 3];
+          n++;
+        }
+      }
+      const di = (dy * dw + dx) * 4;
+      if (!n || !a) {
+        out[di] = 0;
+        out[di + 1] = 0;
+        out[di + 2] = 0;
+        out[di + 3] = 0;
+        continue;
+      }
+      const weight = a / 255;
+      out[di] = Math.round(r / weight);
+      out[di + 1] = Math.round(g / weight);
+      out[di + 2] = Math.round(b / weight);
+      out[di + 3] = Math.round(a / n);
+    }
+  }
+  return out;
+}
+
+/* ---------------- Remoção do fundo branco (para a bandeja) ---------------- */
+
+function clearWhiteBackground(rgba, width, height, threshold = 242) {
+  const out = Buffer.from(rgba);
+  const visited = new Uint8Array(width * height);
+  const isWhite = (i) => out[i] >= threshold && out[i + 1] >= threshold && out[i + 2] >= threshold;
+  const stack = [];
+  for (let x = 0; x < width; x++) {
+    stack.push(x, 0, x, height - 1);
+  }
+  for (let y = 0; y < height; y++) {
+    stack.push(0, y, width - 1, y);
+  }
+  while (stack.length) {
+    const y = stack.pop();
+    const x = stack.pop();
+    if (x < 0 || y < 0 || x >= width || y >= height) continue;
+    const p = y * width + x;
+    if (visited[p]) continue;
+    visited[p] = 1;
+    const i = p * 4;
+    if (!isWhite(i)) continue;
+    out[i + 3] = 0;
+    stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+  }
+  return out;
+}
+
+/* ---------------- Montagem do .ico (entradas PNG) ---------------- */
+
+function ico(pngBuffers) {
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0);
   header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(1, 4);
-  const entry = Buffer.alloc(16);
-  entry[0] = size >= 256 ? 0 : size;
-  entry[1] = size >= 256 ? 0 : size;
-  entry[2] = 0;
-  entry[3] = 0;
-  entry.writeUInt16LE(1, 4);
-  entry.writeUInt16LE(32, 6);
-  entry.writeUInt32LE(pngBuffer.length, 8);
-  entry.writeUInt32LE(22, 12);
-  return Buffer.concat([header, entry, pngBuffer]);
+  header.writeUInt16LE(pngBuffers.length, 4);
+  const entries = [];
+  let offset = 6 + 16 * pngBuffers.length;
+  for (const { size, buffer } of pngBuffers) {
+    const entry = Buffer.alloc(16);
+    entry[0] = size >= 256 ? 0 : size;
+    entry[1] = size >= 256 ? 0 : size;
+    entry[2] = 0;
+    entry[3] = 0;
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(buffer.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += buffer.length;
+    entries.push(entry);
+  }
+  return Buffer.concat([header, ...entries, ...pngBuffers.map((item) => item.buffer)]);
 }
 
-const icon512 = png(512);
-const icon256 = png(256);
-const tray = png(32, { monochrome: true });
-const trayLarge = png(64, { monochrome: true });
+/* ---------------- Geração ---------------- */
+
+const source = decodePng(fs.readFileSync(sourcePath));
+console.log(`Ícone oficial: ${source.width}x${source.height}px`);
+
+const at = (size) => resizeArea(source.rgba, source.width, source.height, size, size);
+const pngAt = (size) => encodePng(at(size), size, size);
+
+const icon512 = pngAt(512);
+const icoSizes = [16, 24, 32, 48, 64, 128, 256];
+const icoBuffer = ico(icoSizes.map((size) => ({ size, buffer: pngAt(size) })));
+
+// Bandeja: mesma arte, com o fundo branco externo removido para integrar-se à
+// barra de tarefas; o desenho original é preservado integralmente.
+const tray32 = encodePng(clearWhiteBackground(at(32), 32, 32), 32, 32);
+const tray64 = encodePng(clearWhiteBackground(at(64), 64, 64), 64, 64);
+
 fs.writeFileSync(path.join(resources, "icon.png"), icon512);
-fs.writeFileSync(path.join(resources, "tray.png"), tray);
-fs.writeFileSync(path.join(resources, "tray@2x.png"), trayLarge);
+fs.writeFileSync(path.join(resources, "tray.png"), tray32);
+fs.writeFileSync(path.join(resources, "tray@2x.png"), tray64);
 fs.writeFileSync(path.join(build, "icon.png"), icon512);
-fs.writeFileSync(path.join(build, "icon.ico"), ico(icon256, 256));
-fs.writeFileSync(path.join(root, "public", "icon.png"), icon512);
-console.log("Ícones gerados em resources/, build/ e public/.");
+fs.writeFileSync(path.join(build, "icon.ico"), icoBuffer);
+fs.writeFileSync(path.join(publicDir, "icon.png"), icon512);
+fs.writeFileSync(path.join(brandDir, "cabra-icon.png"), icon512);
+
+// Marca em uso na interface: mesma arte, sem o fundo branco externo, para
+// integrar-se aos temas claro e escuro sem "caixa" branca.
+const mark256 = encodePng(clearWhiteBackground(at(256), 256, 256), 256, 256);
+fs.writeFileSync(path.join(brandDir, "cabra-mark.png"), mark256);
+
+console.log("Ícones oficiais gerados em resources/, build/, public/ e assets/brand/.");
