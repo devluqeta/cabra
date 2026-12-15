@@ -1,0 +1,224 @@
+# OpenCode Control Center — Relatório técnico
+
+Aplicativo desktop para Windows 11 que monitora, em tempo real, o uso e as cotas reais dos provedores de IA usados pelo OpenCode Desktop. Não usa dados simulados, percentuais inventados nem presunções de disponibilidade.
+
+---
+
+## 1. Visão geral
+
+- **Nome:** OpenCode Control Center
+- **Versão:** 2.0.0
+- **Plataforma:** Windows 11 x64
+- **Base:** Electron 39.8.10 (Chromium + Node.js 22) com `safeStorage` (DPAPI), notificações nativas e bandeja do sistema
+- **Interface:** React 19 + TypeScript estrito + Vite + Tailwind CSS 4 + Radix + TanStack Query + Zustand + Recharts + Lucide
+- **Idioma:** Português (Brasil), fuso padrão `America/Sao_Paulo`
+- **Persistência:** SQLite local (`node:sqlite`) com migrações, índices e histórico
+- **Instalador:** `npm run package:win` → `release/OpenCode-Control-Center-<versão>-Setup.exe` (NSIS x64)
+
+### Por que Electron, e não Tauri
+
+Não há toolchain Rust/cargo instalada na máquina. O Electron oferece exatamente os recursos exigidos sem dependências adicionais: DPAPI via `safeStorage`, notificações nativas, bandeja, SSE/HTTP direto no processo principal e empacotamento NSIS. O renderer roda isolado (`contextIsolation`, `sandbox`, sem `nodeIntegration`) e conversa apenas por IPC validado.
+
+---
+
+## 2. Arquitetura
+
+```
+src/
+  shared/            tipos e matemática de cota (usados por main e renderer)
+  main/
+    lib/             logger, erros, HTTP, caminhos, database (SQLite)
+    services/        settings, vault, discovery, opencode-client, catalog,
+                     opencode-importer, quota-service, adapters, alerts,
+                     usage-service, monitor, plugin-manager, exporter
+    index.ts         janela, bandeja, autostart, ciclo de vida
+    ipc.ts           canais IPC validados
+    preload.ts       ponte `window.occ` (nunca expõe segredos)
+  renderer/
+    components/      kit próprio (Radix), layout, cotas, gráficos, listas
+    pages/           Painel, Provedores, Modelos, Cotas, Uso, Atividade,
+                     Alertas, Configurações, Diagnóstico
+    hooks/           consultas TanStack Query e eventos em tempo real
+```
+
+- **Main process:** descoberta do OpenCode, coleta (SSE + importador SQLite somente leitura), adaptadores de cota, avaliação de alertas, SQLite, cofre DPAPI.
+- **Renderer:** somente apresentação. Nenhuma credencial, nenhum acesso a arquivos e nenhuma requisição externa.
+- **IPC:** cada canal valida tipo/tamanho; mensagens de erro não incluem segredos.
+
+### Fluxo de dados
+
+1. `discovery` localiza a API local do OpenCode (arquivo `service.json`, processos, portas em uso, último endpoint e override manual). Nenhuma porta fixa é presumida.
+2. `opencode-client` autentica com HTTP Basic (`opencode:<senha do service.json>` ou senha manual no cofre).
+3. `catalog` carrega provedores e modelos reais da API local.
+4. `opencode-importer` lê **somente metadados** de mensagens assistentes/compactação do SQLite do OpenCode (tokens, custo, modelo, horário) e faz upsert idempotente por ID de mensagem.
+5. `adapters` consultam endpoints oficiais de cota por provedor.
+6. `usage-service` agrega por provedor, modelo, período e sessão.
+7. `alerts` avalia patamares independentes e deduplica por chave de ocorrência.
+8. Eventos SSE atualizam o painel em tempo real; o renderer invalida as consultas.
+
+---
+
+## 3. Integrações reais
+
+| Provedor | Fonte real | Observações |
+| --- | --- | --- |
+| **OpenCode (desktop)** | `GET /api/info`, `/api/provider`, `/api/model`, `/api/session/active`, `/api/experimental/usage/limits`, `/api/event` (SSE) | Basic auth; workspace/orçamentos quando declarados |
+| **OpenRouter** | `GET https://openrouter.ai/api/v1/key` | `usage*`, `is_free_tier`, `free_model_daily_requests`; cota gratuita compartilhada; envio de `rate_limit` |
+| **Token Harbor** | `GET https://tokenharbor.ai/api/cli/free-tier` | `used_pct`, `exhausted`, `models`, período; cache respeitado (`max-age`) |
+| **Groq** | Cabeçalhos reais `x-ratelimit-*` de respostas do OpenCode | Não dispara requisições artificiais; sem plugin permanece indisponível |
+| **Google AI Studio** | Uso observado + limites manuais + erros HTTP 429 reais | Não existe endpoint de cota restante; estimativas rotuladas localmente |
+| **Genérico** | Endpoint HTTPS/loopback configurado pelo usuário | Mapeamento por caminho JSON; usado para provedores futuros |
+| **Observados** | Nenhum endpoint | Aparecem apenas com uso real, marcados como `INDISPONÍVEL` |
+
+### Exemplo de leitura real da OpenRouter
+
+```json
+{ "data": { "is_free_tier": true, "usage_monthly": 0.00150345,
+  "free_model_daily_requests": { "used": 0, "limit": 50, "remaining": 50 } } }
+```
+
+### Exemplo real do Token Harbor
+
+`used_pct: 100`, `exhausted: false`, 4 modelos gratuitos e período explícito em UTC — todos exibidos exatamente como retornados.
+
+---
+
+## 4. Mecanismo de eventos
+
+- Conexão SSE em `GET /api/event` com reconexão exponencial (1 s → 30 s), watchdog de heartbeat de 45 s e cancelamento.
+- Tipos tratados: `server.connected`, `session.usage.updated`, `session.usage.recorded`, `session.step.started`, `session.step.ended`, `session.step.first-token`, `session.model.selected`, `session.created`, `session.deleted`, `session.idle`, `session.error`, `session.execution.*`, `session.compacted`, `provider.updated`.
+- Cada frame real tem o formato `{ id, created, type, data }`; tokens por mensagem chegam em `session.step.ended` e o acumulado da sessão em `session.usage.updated`.
+- O app mantém a coleta ao pausar apenas a exibição e reconcilia eventos com o importador ao reconectar.
+
+### Plugin opcional
+
+Para provedores que só expõem cota em cabeçalhos (Groq/Google), um plugin local pode ser instalado com autorização. Ele:
+
+- roda um receptor em `127.0.0.1:41917` com token;
+- retém apenas status e cabeçalhos `x-ratelimit-*` / `retry-after`;
+- cria backup do `opencode.json` antes de qualquer alteração;
+- nunca lê prompts, respostas ou código;
+- exige reinício do OpenCode para entrar em vigor, sem reinício automático.
+
+---
+
+## 5. Cotas e confiabilidade
+
+Cada limite é um **medidor independente** (RPM, RPH, RPD, TPM, TPD, ITPM, OTPM, janelas semanais/mensais, créditos, plano, compartilhado). Percentuais nunca são combinados entre provedores nem presumidos.
+
+| Selo | Significado |
+| --- | --- |
+| **OFICIAL** | Valor retornado por endpoint oficial do provedor |
+| **CABEÇALHO** | Valor extraído de cabeçalhos reais de resposta |
+| **ESTIMADO** | Uso observado combinado a um limite informado |
+| **MANUAL** | Limite digitado pelo usuário |
+| **INDISPONÍVEL** | Sem fonte automática — exibido como tal, nunca como 100% |
+
+Quando não há percentual, a interface mostra “Quota não disponível para consulta automática”. Reset só aparece quando a fonte informa; nunca se assume meia-noite.
+
+Alertas em 50/70/80/90/95/100%, desativáveis, com notificação nativa do Windows e deduplicação por provedor + medidor + patamar + período.
+
+---
+
+## 6. Credenciais e privacidade
+
+- Criptografia via `safeStorage` do Windows (DPAPI); o banco guarda apenas blob cifrado (`credentials.cipher BLOB`).
+- A interface recebe somente pré-visualização mascarada.
+- O valor completo nunca vai para logs, renderer, localStorage ou JSON.
+- Credenciais do OpenCode só são copiadas após autorização explícita na interface.
+- Histórico contém apenas telemetria: provedor, modelo, tokens, custo, horários e (opcionalmente) IDs de sessão. Não há prompts, respostas, código, arquivos de projeto, senhas ou tokens no banco.
+- Telemetria externa permanece fixa em desativada.
+- Todos os dados ficam no computador, exceto as consultas HTTPS feitas diretamente aos provedores.
+
+---
+
+## 7. Instalação
+
+### Instalador
+
+1. Execute `release/OpenCode-Control-Center-1.0.0-Setup.exe`.
+2. Escolha a pasta de instalação (por usuário, sem elevação obrigatória).
+3. Abra o OpenCode Desktop e depois o Control Center; a descoberta é automática.
+4. Para cotas da OpenRouter/Token Harbor, abra o provedor → **Configuração** → **Importar do OpenCode** (autorização explícita) ou cole a chave.
+
+### Desenvolvimento
+
+```powershell
+npm install
+npm run dev       # Vite + Electron em modo desenvolvimento
+npm test          # testes unitários e de integração
+npm run build     # typecheck + renderer + main
+npm run smoke     # abre o app, percorre todas as telas e gera screenshots
+npm run package:win
+```
+
+Requisitos: Node.js 22+ e Windows 10/11.
+
+---
+
+## 8. Testes e verificação
+
+- **`npm run typecheck`:** sem erros nos projetos `node` e `web`.
+- **`npm test`:** 77 testes em 9 arquivos — todos aprovados.
+  - `quota.test.ts` (17): matemática, ausência de percentual, janelas independentes, fusos/buckets, durações Go.
+  - `adapters.test.ts` (9): OpenRouter, Token Harbor, Groq e Google com `fetch` mockado, incluindo provas de que nenhuma requisição artificial é feita e de que cotas ausentes continuam indisponíveis.
+  - `opencode-client.test.ts` (3): servidor HTTP real em loopback, Basic auth, respostas embrulhadas e parsing SSE de `session.step.ended`.
+  - `database.test.ts` (9): migrações, índices, upsert idempotente, agregados por provedor/modelo/sessão, dedupe de alertas, snapshots e cabeçalhos.
+  - `alerts.test.ts` (8): patamares, esgotamento, deduplicação, notificação nativa e alertas de sistema.
+  - `security.test.ts` (12): poluição de protótipo, normalização de configurações, remoção de cabeçalhos sensíveis, bloqueio de HTTP externo/URLs com credenciais, cofre DPAPI simulado, ausência de colunas de conversa e de texto puro em disco.
+  - `catalog.test.ts` (3): deduplicação de modelos (bug real de IDs repetidos), normalização e recarga persistida.
+  - `credential-import.test.ts` (9): detecção por API e auth.json, mascaramento, importação DPAPI, deduplicação, rotação/atualização, provedor sem adaptador, remoção segura, cofre indisponível e ausência de texto puro.
+  - `workspace.test.ts` (7): sessões reais, estados ao vivo, papéis derivados, falhas por atividade, integrações honestas e normalização de mascotes/notificações.
+- **`npm run smoke`:** abre o app Electron real, valida Painel, Provedores, Modelos, Cotas, Uso, Atividade, Alertas, Configurações, Diagnóstico, detalhe de provedor (aba Configuração), detalhe de modelo e layout móvel em 420 px sem overflow horizontal. Gera screenshots em `artifacts/`.
+- **Integração real observada em execução:** OpenCode v2.5.1 descoberto em `127.0.0.1:28894`, SSE ao vivo, catálogo com centenas de modelos, histórico importado com tokens/custo reais e cotas de provider consultadas quando há credencial.
+
+---
+
+## 9. Limitações conhecidas
+
+- **OpenRouter:** a cota gratuita diária é informada sem data absoluta de reset; o reset aparece como não informado.
+- **Token Harbor:** `used_pct: 100` com `exhausted: false` é exibido literalmente; o app não infere disponibilidade.
+- **Groq:** sem endpoint de cota restante. Sem o plugin de cabeçalhos, a cota fica como `INDISPONÍVEL`; o app não faz requisições artificiais.
+- **Google AI Studio:** não há endpoint de cota restante; percentuais derivam de limites manuais e uso observado, rotulados como estimativa local.
+- **Sem credencial vinculada**, provedores com adaptador oficial aparecem sem medidores; o uso observado continua visível.
+- **Assinatura de código:** o instalador não é assinado (`no code signing certificate`), então o SmartScreen pode avisar.
+- **Auditoria npm:** 17 avisos (12 moderados, 3 altos, 2 críticos) em dependências transitivas de empacotamento; nenhum afeta o runtime do renderer, que não tem acesso a Node.
+- **Fuso:** cotas com reset definido por regra usam `America/Sao_Paulo`; valores de API em UTC são convertidos para exibição local.
+
+---
+
+## 10. Atualização 2.0.0
+
+### Funcionalidades adicionadas
+
+- **Assistente de primeiro uso** com detecção de instalação, API local, provedores, modelos e credenciais; botões *Importar minhas credenciais* e *Configurar depois*.
+- **Importação automática** a partir de `/api/credential` e `auth.json` do CLI, associada por `integrationID`/prefixo e gravada no cofre DPAPI.
+- **Botão global "Atualizar e importar"** na barra superior, com resumo por provedor.
+- **Detecção de novas credenciais** com polling configurável, aviso no aplicativo, opção "não mostrar novamente" e importação manual sempre disponível.
+- **Anéis circulares de cota** por provedor no painel, com cotas compartilhadas como anel único, cores contextuais, percentual real e estado indisponível honesto.
+- **Agent Workspace** com quatro visões (escritório, quadro, lista, linha do tempo) a partir de sessões reais, papéis derivados e integrações declaradas.
+- **Biblioteca de oito mascotes originais** (robô, gato, raposa, onça, alien, minimalista, humanoide, abstrato) com estados animados, mascote principal, associação por agente, favoritos e modo flutuante arrastável.
+- **Nova central de credenciais** em Configurações (importação automática, notificações, intervalo, lista mascarada, reabrir assistente).
+- **Perfil isolado para testes** via `OCC_DATA_DIR`, usado no smoke para validar instalação limpa.
+
+### Preservado
+
+- Descoberta do OpenCode, cliente HTTP/SSE, catálogo, importador SQLite somente leitura, sete adaptadores, cofre DPAPI, alertas, exportação, 61 testes originais e instalador NSIS.
+
+### Segurança da importação
+
+- Segredos nunca vão ao renderer, logs, localStorage ou JSON de configuração.
+- Impressões digitais SHA-256 (uso interno, não exibidas) comparam origem e cópia segura.
+- Falha de leitura não apaga credencial válida; remoção na origem é apenas reportada.
+- Nenhuma configuração do OpenCode é alterada.
+
+### Testes e verificação
+
+- `npm run typecheck`: sem erros.
+- `npm test`: **77 testes em 9 arquivos**.
+- `npm run smoke`: onboarding, 12 telas (incluindo Workspace e Mascotes), detalhes de provedor/modelo e layout móvel em 420 px.
+- `npm run scan:secrets`: nenhum segredo nos arquivos versionados.
+
+### Publicação
+
+- Repositório preparado com `.gitignore`, `README.md` (PT/EN), `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.editorconfig`, `.github/workflows/ci.yml`, `.github/workflows/release.yml` e Dependabot. Screenshots privados não são versionados.

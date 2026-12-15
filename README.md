@@ -1,0 +1,149 @@
+# OpenCode Control Center
+
+> **ALL PROVIDERS. ALL MODELS. ALL AGENTS. ONE CONTROL CENTER.**
+
+![License: MIT](https://img.shields.io/badge/License-MIT-8b7bff.svg)
+![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-69a6ff.svg)
+![Electron](https://img.shields.io/badge/Electron-39-42dda0.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
+
+Aplicativo desktop para Windows que transforma o OpenCode em um centro de controle completo: provedores, modelos, cotas, consumo, agentes, tarefas e mascotes animados em uma única interface local, segura e orientada por dados reais.
+
+Desktop app for Windows that turns OpenCode into a complete control center: providers, models, quotas, usage, agents, tasks and animated mascots in a single local, secure, real-data interface.
+
+---
+
+## Português
+
+### O que é
+
+O **OpenCode Control Center** conecta-se à instalação local do OpenCode Desktop, lê o catálogo real de provedores e modelos, importa o histórico de uso em modo somente leitura e exibe as cotas que cada provedor realmente informa — sem inventar percentuais e sem enviar credenciais para servidores externos do aplicativo.
+
+### Destaques
+
+- **Assistente de primeiro uso**: detecta a instalação do OpenCode, a API local, provedores, modelos e credenciais disponíveis, e oferece importação com autorização explícita.
+- **Importação automática segura**: lê a API local (`/api/credential`) e o `auth.json` do CLI, associa cada credencial ao adaptador correto e grava no cofre **DPAPI** do Windows. O segredo nunca é exibido, registrado ou enviado ao renderer.
+- **Detecção de novas credenciais**: verificação periódica configurável, com aviso no aplicativo, opção "não mostrar novamente" e importação manual sempre disponível.
+- **Dashboard com anéis de cota**: gauges circulares por limite independente, cotas compartilhadas como um único anel, origem da informação (OFICIAL / CABEÇALHO / ESTIMADO / MANUAL / INDISPONÍVEL) e contagem regressiva de reset.
+- **Agent Workspace**: escritório visual, quadro Kanban, lista e linha do tempo montados **somente** a partir de sessões e eventos reais do OpenCode.
+- **Mascotes originais**: oito personagens vetoriais com estados animados, mascote principal, associação por agente e modo flutuante arrastável.
+- **Atividade em tempo real** via SSE com reconexão e reconciliação com o histórico.
+- **Privacidade por padrão**: telemetria externa desativada e nenhum armazenamento de prompts, respostas ou código.
+
+### Tecnologias
+
+Electron 39 · React 19 · TypeScript estrito · Vite 7 · Tailwind CSS 4 · Radix UI · TanStack Query · Zustand · Recharts · Lucide · SQLite (`node:sqlite`) · `safeStorage` (DPAPI).
+
+### Requisitos
+
+- Windows 10/11 x64.
+- Node.js 22+ (apenas para desenvolvimento/compilação).
+- OpenCode Desktop instalado e, de preferência, em execução.
+
+### Instalação
+
+1. Baixe o instalador da seção **Releases** (quando publicado) ou compile localmente.
+2. Execute o instalador NSIS e abra o aplicativo.
+3. No primeiro uso, o assistente procura o OpenCode. Escolha **Importar minhas credenciais** ou **Configurar depois**.
+
+> O instalador não é assinado com certificado de código, então o Windows SmartScreen pode exibir um aviso.
+
+### Desenvolvimento
+
+```powershell
+npm install
+npm run dev          # Vite + Electron em modo desenvolvimento
+npm run typecheck    # verificação de tipos (main + renderer)
+npm test             # suíte de testes (Vitest)
+npm run scan:secrets # varredura de segredos
+npm run verify       # typecheck + segredos + testes
+npm run build        # build do renderer + processo principal
+npm run smoke        # abre o app real, percorre as telas e gera screenshots
+npm run package:win  # instalador NSIS em release/
+```
+
+### Segurança e credenciais
+
+- Chaves são cifradas com **DPAPI** via `safeStorage`; o banco guarda apenas o blob cifrado.
+- O renderer recebe somente pré-visualizações mascaradas.
+- A importação exige autorização; recusar não impede importações futuras.
+- Nenhuma configuração do OpenCode é alterada.
+- O histórico contém apenas telemetria (provedor, modelo, tokens, custo, horários).
+- Consulte [SECURITY.md](SECURITY.md) para reportar vulnerabilidades.
+
+### Arquitetura
+
+```
+src/
+  shared/   tipos e matemática de cota
+  main/     descoberta, importação, SQLite, cofre, adaptadores, alertas, IPC
+  renderer/ React, páginas, gráficos radiais, workspace, mascotes
+tests/      unitários + integração (importação, workspace, segurança)
+scripts/    build, smoke, ícones, varredura de segredos
+```
+
+Detalhes em [RELATORIO.md](RELATORIO.md).
+
+### Provedores suportados
+
+| Provedor | Fonte de cota | Confiabilidade |
+| --- | --- | --- |
+| OpenRouter | `GET /api/v1/key` | OFICIAL |
+| Token Harbor | `GET /api/cli/free-tier` | OFICIAL |
+| Groq | cabeçalhos `x-ratelimit-*` reais | CABEÇALHO |
+| Google AI Studio | uso observado + limites manuais | ESTIMADO/MANUAL |
+| OpenCode | `/api/experimental/usage/limits` | OFICIAL |
+| Genérico | endpoint HTTPS/loopback configurado | MANUAL |
+| Observados | nenhum endpoint | INDISPONÍVEL |
+
+### Limitações conhecidas
+
+- Groq não expõe endpoint de cota restante; sem o plugin de cabeçalhos a cota fica `INDISPONÍVEL`.
+- Google AI Studio não fornece cota restante; percentuais derivam de limites informados.
+- OpenRouter informa cota gratuita diária sem data absoluta de reset.
+- Mascote flutuante é uma sobreposição dentro da janela do aplicativo (não uma janela sempre-no-topo do sistema).
+- Sem certificado de assinatura de código.
+
+### Contribuindo
+
+Leia [CONTRIBUTING.md](CONTRIBUTING.md) e [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Pull requests são bem-vindos.
+
+### Licença
+
+MIT — veja [LICENSE](LICENSE).
+
+---
+
+## English
+
+### What it is
+
+**OpenCode Control Center** connects to your local OpenCode Desktop installation, reads the real provider/model catalog, imports usage history in read-only mode and displays the quotas each provider actually reports — no fabricated percentages, no credential uploads.
+
+### Highlights
+
+- **First-run wizard** that detects OpenCode, the local API, providers, models and available credentials.
+- **Secure automatic import** from `/api/credential` and the CLI `auth.json`, stored in the Windows **DPAPI** vault.
+- **New-credential detection** with configurable polling, in-app notices and manual import at any time.
+- **Circular quota gauges** per independent limit, shared quotas as a single ring, with reliability labels and reset countdowns.
+- **Agent Workspace** built strictly from real OpenCode sessions and events.
+- **Eight original mascots** with animated states, per-agent assignment and a draggable floating mode.
+- **Real-time activity** over SSE with reconnection and history reconciliation.
+
+### Development
+
+```powershell
+npm install
+npm run dev
+npm run verify       # typecheck + secret scan + tests
+npm run smoke
+npm run package:win
+```
+
+### Security
+
+Keys are encrypted with DPAPI and never exposed to the renderer or logs. See [SECURITY.md](SECURITY.md).
+
+### License
+
+MIT — see [LICENSE](LICENSE).

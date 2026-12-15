@@ -1,0 +1,101 @@
+import { contextBridge, ipcRenderer } from "electron";
+import type {
+  ActivityQuery,
+  ActionResult,
+  ActivityEvent,
+  AlertRecord,
+  AppDiagnostics,
+  AppEvent,
+  AppSettings,
+  BootstrapData,
+  ConnectionStatus,
+  CredentialTestResult,
+  DashboardData,
+  DeepPartial,
+  ExportResult,
+  GenericAdapterInput,
+  HistoryQuery,
+  ManualLimitInput,
+  ModelDetail,
+  ModelListQuery,
+  ModelSummary,
+  OccApi,
+  OpenCodeCredentialOption,
+  Period,
+  PluginStatus,
+  ProviderDetail,
+  ProviderDetailQuery,
+  ProviderSummary,
+  QuotaLimit,
+  UsageQuery,
+  UsageQueryResult,
+  OnboardingData,
+  CredentialScan,
+  SyncSummary,
+  NewCredentialNotice,
+  ImportedCredentialSummary,
+  WorkspaceData,
+} from "../shared/types";
+
+const invoke = <T>(method: string, ...args: unknown[]): Promise<T> =>
+  ipcRenderer.invoke("occ:request", method, args) as Promise<T>;
+
+const api: OccApi = {
+  getBootstrap: () => invoke<BootstrapData>("bootstrap"),
+  getDashboard: (period: Period) => invoke<DashboardData>("dashboard", period),
+  listProviders: () => invoke<ProviderSummary[]>("providers"),
+  getProvider: (query: ProviderDetailQuery) => invoke<ProviderDetail>("provider", query.providerID, query.period),
+  listModels: (query: ModelListQuery = {}) => invoke<ModelSummary[]>("models", query),
+  getModel: (providerID: string, modelID: string, period: Period = "7d") =>
+    invoke<ModelDetail>("model", providerID, modelID, period),
+  listQuotas: () => invoke<QuotaLimit[]>("quotas"),
+  getUsage: (query: UsageQuery) => invoke<UsageQueryResult>("usage", query),
+  listActivity: (query: ActivityQuery) => invoke<ActivityEvent[]>("activity", query),
+  listAlerts: () => invoke<AlertRecord[]>("alerts"),
+  getSettings: () => invoke<AppSettings>("settings"),
+  updateSettings: (patch: DeepPartial<AppSettings>) => invoke<AppSettings>("settings.update", patch),
+  rediscover: () => invoke<ConnectionStatus>("rediscover"),
+  syncNow: () => invoke<ActionResult>("sync.now"),
+  setMonitoringPaused: (paused: boolean) => invoke<ActionResult>("monitoring.pause", paused),
+  saveOpenCodePassword: (password: string) => invoke<ActionResult>("opencode.password", password),
+  testCredential: (providerID: string) => invoke<CredentialTestResult>("credential.test", providerID),
+  listOpenCodeCredentials: () => invoke<OpenCodeCredentialOption[]>("credential.opencode.list"),
+  linkOpenCodeCredential: (providerID: string, credentialID: string) =>
+    invoke<ActionResult>("credential.opencode.link", providerID, credentialID),
+  saveCredential: (providerID: string, key: string, label?: string) =>
+    invoke<ActionResult>("credential.save", providerID, key, label),
+  removeCredential: (providerID: string) => invoke<ActionResult>("credential.remove", providerID),
+  setProviderMonitoring: (providerID: string, enabled: boolean) =>
+    invoke<ActionResult>("provider.monitoring", providerID, enabled),
+  saveManualLimit: (input: ManualLimitInput) => invoke<ActionResult>("manual.save", input),
+  deleteManualLimit: (id: string) => invoke<ActionResult>("manual.delete", id),
+  saveGenericAdapter: (input: GenericAdapterInput) => invoke<ActionResult>("generic.save", input),
+  deleteGenericAdapter: (id: string) => invoke<ActionResult>("generic.delete", id),
+  testGenericAdapter: (input: GenericAdapterInput) => invoke<CredentialTestResult>("generic.test", input),
+  getPluginStatus: () => invoke<PluginStatus>("plugin.status"),
+  installPlugin: () => invoke<ActionResult>("plugin.install"),
+  removePlugin: () => invoke<ActionResult>("plugin.remove"),
+  markAlertsRead: (ids?: string[]) => invoke<ActionResult>("alerts.read", ids),
+  clearAlerts: () => invoke<ActionResult>("alerts.clear"),
+  exportHistory: (query: HistoryQuery) => invoke<ExportResult>("history.export", query),
+  clearHistory: () => invoke<ActionResult>("history.clear"),
+  getDiagnostics: () => invoke<AppDiagnostics>("diagnostics"),
+  openExternal: (url: string) => invoke<void>("openExternal", url),
+  quitApp: () => invoke<void>("quit"),
+  getOnboarding: () => invoke<OnboardingData>("onboarding.get"),
+  completeOnboarding: (action: "import" | "later") => invoke<SyncSummary>("onboarding.complete", action),
+  scanCredentials: () => invoke<CredentialScan>("credentials.scan"),
+  importCredentials: (ids?: string[]) => invoke<SyncSummary>("credentials.import", ids),
+  syncFromOpenCode: () => invoke<SyncSummary>("credentials.sync"),
+  checkNewCredentials: () => invoke<NewCredentialNotice>("credentials.check"),
+  listImportedCredentials: () => invoke<ImportedCredentialSummary[]>("credentials.imported"),
+  dismissCredentialNotice: (dismissed: boolean) => invoke<AppSettings>("credentials.dismiss", dismissed),
+  getWorkspace: () => invoke<WorkspaceData>("workspace"),
+  onEvent: (callback: (event: AppEvent) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, payload: AppEvent) => callback(payload);
+    ipcRenderer.on("occ:event", listener);
+    return () => ipcRenderer.removeListener("occ:event", listener);
+  },
+};
+
+contextBridge.exposeInMainWorld("occ", api);
