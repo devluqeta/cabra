@@ -31,23 +31,23 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.error) {
       return (
-        <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#05061c", color: "#eef0ff", padding: 24 }}>
+        <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#090909", color: "#f5f5f5", padding: 24 }}>
           <div style={{ maxWidth: 520, textAlign: "center" }}>
-            <div style={{ fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "#e88a6f" }}>Erro de interface</div>
+            <div style={{ fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase", color: "#ff5269" }}>Erro de interface</div>
             <h1 style={{ fontFamily: "Nunito, Segoe UI, sans-serif", fontSize: 22, margin: "10px 0" }}>
               O Cabra encontrou um problema ao renderizar.
             </h1>
-            <p style={{ color: "#a4aad4", fontSize: 13, lineHeight: 1.6 }}>
+            <p style={{ color: "#b8b8b8", fontSize: 13, lineHeight: 1.6 }}>
               Nenhum dado de credencial é exibido nesta tela. Recarregue o aplicativo para tentar novamente.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              style={{ marginTop: 16, background: "#58cc02", color: "#06210a", border: "2px solid #3d8f00", borderRadius: 12, padding: "9px 16px", fontWeight: 700, cursor: "pointer" }}
+              style={{ marginTop: 16, background: "#ff1738", color: "#090909", border: "2px solid #b80020", borderRadius: 12, padding: "9px 16px", fontWeight: 700, cursor: "pointer" }}
             >
               Recarregar
             </button>
-            <pre style={{ marginTop: 20, color: "#7c82ad", fontSize: 10, whiteSpace: "pre-wrap", textAlign: "left" }}>
+            <pre style={{ marginTop: 20, color: "#8a8a8a", fontSize: 10, whiteSpace: "pre-wrap", textAlign: "left" }}>
               {this.state.error.message}
             </pre>
           </div>

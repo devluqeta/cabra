@@ -72,7 +72,7 @@ const OPTIONS: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> = [
 
 /**
  * Seletor de tema em três estados (claro · escuro · automático).
- * Controle segmentado no estilo "adesivo" do design system — sem vidro.
+ * Controle segmentado com destaque vermelho neon no estado ativo.
  */
 export function ThemeToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
   const { mode, setMode } = useTheme();
@@ -80,7 +80,7 @@ export function ThemeToggle({ className, compact = false }: { className?: string
     <div
       role="group"
       aria-label="Aparência"
-      className={cn("inline-flex items-center gap-0.5 rounded-full border-2 border-line bg-panel p-[3px]", className)}
+      className={cn("inline-flex items-center gap-0.5 rounded-full border border-line bg-panel p-[3px]", className)}
     >
       {OPTIONS.map(({ mode: option, label, icon: Icon }) => {
         const active = mode === option;
@@ -92,10 +92,10 @@ export function ThemeToggle({ className, compact = false }: { className?: string
               aria-pressed={active}
               aria-label={label}
               className={cn(
-                "relative grid place-items-center rounded-full transition-colors",
+                "relative grid place-items-center rounded-full transition-all",
                 compact ? "h-7 w-7" : "h-8 w-8",
                 active
-                  ? "bg-accent text-accent-ink ring-2 ring-inset ring-accent-dim"
+                  ? "bg-accent text-accent-ink shadow-[0_0_0_3px_var(--cabra-glow)]"
                   : "text-ink-muted hover:bg-surface hover:text-ink",
               )}
             >

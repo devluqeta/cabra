@@ -37,7 +37,7 @@ export function applyTheme(resolved: ResolvedTheme, animate = false): void {
   root.classList.toggle("dark", resolved === "dark");
   root.dataset.theme = resolved;
   root.style.colorScheme = resolved;
-  const themeColor = resolved === "dark" ? "#05061c" : "#ffffff";
+  const themeColor = resolved === "dark" ? "#090909" : "#ffffff";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
   if (animate) {
     root.classList.add("theme-transition");

@@ -4,11 +4,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ================================================================== */
-/* CABRA — Design System (Cabra 3.1)                                  */
-/* Identidade brasileira equilibrada: verde, amarelo, azul, branco e   */
-/* vermelho-terroso com o mesmo peso visual. Estilo "adesivo": bordas  */
-/* de 2 px, cantos de 12 px, cores chapadas, sem sombras, gradientes,  */
-/* vidro ou desfoque. Fonte da verdade: DESIGN.md                      */
+/* CABRA — Design System (Cabra 3.2)                                  */
+/* Identidade RED NEON: preto, branco e vermelho.                     */
+/* Fundos brancos e pretos, superfícies neutras, elementos vermelhos, */
+/* gráficos vermelhos e detalhes de vermelho neon. Fonte da verdade:  */
+/* DESIGN.md. Nenhum hex solto em componente: sempre um token.        */
 /* ================================================================== */
 @theme {
   --font-sans: "Nunito", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -16,129 +16,158 @@
   --font-mono: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* ------------------------------------------------------------------ */
-  /* Paleta brasileira oficial (fixa nos dois temas)                     */
+  /* Escala vermelha oficial (fixa nos dois temas)                      */
   /* ------------------------------------------------------------------ */
-  --color-green: #00a859; /* Verde brasileiro — identidade e progresso */
-  --color-anxious: #58cc02; /* Verde ansioso — botão principal          */
-  --color-light-green: #d7ffb8; /* Verde claro — conquistas             */
-  --color-leaf: #a5ed6e; /* Verde folha — detalhes e ilustrações       */
-  --color-sun: #ffd400; /* Amarelo brasileiro — destaque e dados      */
-  --color-blue: #0064d0; /* Azul brasileiro — navegação e links        */
-  --color-spark: #1cb0f6; /* Azul faísca — links e contornos           */
-  --color-paper: #f6f4ee; /* Papel quente — fundo secundário           */
-  --color-clay: #b85e46; /* Vermelho-terroso — estados críticos        */
-  --color-night: #000437; /* Tinta da noite — painéis de ênfase        */
-  --color-pencil: #777777; /* Cinza lápis — textos secundários         */
-  --color-charcoal: #4b4b4b; /* Cinza principal — texto principal      */
-  --color-outline: #afafaf; /* Contorno — bordas fortes e 2 px        */
-  --color-white: #ffffff;
-  --color-white-soft: #f7fbff;
-
-  /* Aliases de marca legados (mantidos para classes existentes) */
-  --color-brand-forest: #00a859;
-  --color-brand-green: #00a859;
-  --color-brand-flag: #00a859;
-  --color-brand-sun: #ffd400;
-  --color-brand-sky: #0064d0;
-  --color-brand-sand: #f6f4ee;
-  --color-brand-deep: #000437;
-  --color-brand-emerald: #58cc02;
-  --color-brand-mint: #d7ffb8;
-  --color-brand-clay: #b85e46;
+  --color-red-neon: #ff1738; /* Vermelho neon — destaque principal      */
+  --color-red-primary: #e5092f; /* Vermelho primário — botões e links    */
+  --color-red-deep: #b80020; /* Vermelho profundo — pressionado          */
+  --color-red-dark: #780014; /* Vermelho escuro — detalhes               */
+  --color-red-soft: #ff5269; /* Vermelho suave — indicadores secundários */
+  --color-red-pale: #ffe3e8; /* Vermelho pálido — fundo suave no claro   */
+  --color-red-glow: #ff1738; /* Vermelho glow — realces luminosos        */
+  --color-red-300: #ff7a93; /* Tinta clara — texto vermelho no escuro    */
+  --color-red-700: #c50e28; /* Vermelho de leitura sobre branco          */
 
   /* ------------------------------------------------------------------ */
-  /* Tokens semânticos — padrão = TEMA CLARO (sobrescrito em .dark)      */
+  /* Neutros oficiais                                                    */
+  /* ------------------------------------------------------------------ */
+  --color-pure-black: #000000;
+  --color-night: #090909; /* Fundo escuro — overlays e painéis          */
+  --color-dark-surface: #121212;
+  --color-dark-elevated: #1b1b1b;
+  --color-graphite: #262626;
+  --color-gray: #777777;
+  --color-silver: #b8b8b8;
+  --color-soft-white: #f5f5f5;
+  --color-pure-white: #ffffff;
+
+  /* ------------------------------------------------------------------ */
+  /* Tokens semânticos — padrão = TEMA CLARO (sobrescrito em .dark)     */
   /* ------------------------------------------------------------------ */
   --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-panel: #f6f4ee;
+  --color-panel: #f5f5f5;
   --color-elevated: #ffffff;
-  --color-raised: #f6f4ee;
-  --color-line: #e6e4de;
-  --color-line-strong: #afafaf;
-  --color-ink: #4b4b4b;
-  --color-ink-soft: #4b4b4b;
+  --color-raised: #f5f5f5;
+  --color-line: #e7e7e7;
+  --color-line-strong: #b8b8b8;
+  --color-ink: #000000;
+  --color-ink-soft: #262626;
   --color-ink-muted: #777777;
-  --color-ink-faint: #9a978f;
-  --color-accent: #58cc02; /* botão principal */
-  --color-accent-soft: #00a859; /* identidade verde */
-  --color-accent-dim: #46a302; /* aresta/borda inferior do botão */
+  --color-ink-faint: #a3a3a3;
+  --color-accent: #e5092f;
+  --color-accent-soft: #ff1738;
+  --color-accent-dim: #b80020;
   --color-accent-ink: #ffffff;
-  --color-success: #00a859;
-  --color-success-dim: #00874a;
-  --color-info: #0064d0;
-  --color-spark-ink: #1a9fe0; /* azul faísca legível sobre branco */
-  --color-warning: #9a6b00; /* amarelo legível (texto/ícone) */
-  --color-warning-fill: #ffd400; /* amarelo cheio (fill/gráfico) */
-  --color-danger: #a94a32; /* vermelho-terroso legível */
-  --color-clay-fill: #b85e46;
+  --color-focus: #ff1738;
+  --color-success: #b80020;
+  --color-success-dim: #780014;
+  --color-info: #777777;
+  --color-spark: #ff5269;
+  --color-spark-ink: #c50e28;
+  --color-warning: #c50e28;
+  --color-warning-fill: #ff1738;
+  --color-danger: #780014;
+  --color-clay-fill: #b80020;
+  --color-on-danger: #ffffff;
   --color-header: #ffffff;
 
-  /* Paleta de gráficos — séries sempre distinguíveis */
-  --color-chart-1: #00a859;
-  --color-chart-2: #ffd400;
-  --color-chart-3: #0064d0;
-  --color-chart-4: #b85e46;
-  --color-chart-5: #1cb0f6;
-  --color-chart-6: #a5ed6e;
+  /* Sidebar — preta nos dois temas, é a base da identidade. */
+  --color-sidebar: #000000;
+  --color-sidebar-line: #262626;
+  --color-sidebar-ink: #ffffff;
+  --color-sidebar-muted: #b8b8b8;
+  --color-sidebar-faint: #777777;
+  --color-sidebar-hover: #1b1b1b;
+  --color-sidebar-active: #ff1738;
 
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
-  --radius-2xl: 18px;
-  --radius-3xl: 22px;
+  /* Paleta de gráficos — séries vermelhas e neutras. */
+  --color-chart-1: #ff1738;
+  --color-chart-2: #b80020;
+  --color-chart-3: #777777;
+  --color-chart-4: #ff5269;
+  --color-chart-5: #780014;
+  --color-chart-6: #b8b8b8;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 6px 20px -8px rgba(229, 9, 47, 0.28);
+  --shadow-glow: 0 0 0 3px rgba(255, 23, 56, 0.16);
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
 }
 
 .dark {
-  --color-canvas: #05061c;
-  --color-surface: #0c1030;
-  --color-panel: #111641;
-  --color-elevated: #141a4a;
-  --color-raised: #1b2258;
-  --color-line: #2b3166;
-  --color-line-strong: #4a5192;
-  --color-ink: #eef0ff;
-  --color-ink-soft: #d7dbf5;
-  --color-ink-muted: #a4aad4;
-  --color-ink-faint: #7c82ad;
-  --color-accent: #58cc02;
-  --color-accent-soft: #6ee01a;
-  --color-accent-dim: #3d8f00;
-  --color-accent-ink: #06210a;
-  --color-success: #2fd06b;
-  --color-success-dim: #1fa855;
-  --color-info: #4c9bff;
-  --color-spark-ink: #6ec6ff;
-  --color-warning: #ffd400;
-  --color-warning-fill: #ffd400;
-  --color-danger: #e88a6f;
-  --color-clay-fill: #d07257;
-  --color-header: #05061c;
+  --color-canvas: #090909;
+  --color-surface: #121212;
+  --color-panel: #1b1b1b;
+  --color-elevated: #1b1b1b;
+  --color-raised: #262626;
+  --color-line: #262626;
+  --color-line-strong: #3d3d3d;
+  --color-ink: #ffffff;
+  --color-ink-soft: #f5f5f5;
+  --color-ink-muted: #b8b8b8;
+  --color-ink-faint: #8a8a8a;
+  --color-accent: #ff1738;
+  --color-accent-soft: #ff5269;
+  --color-accent-dim: #b80020;
+  --color-accent-ink: #090909;
+  --color-focus: #ff5269;
+  --color-success: #ff5269;
+  --color-success-dim: #b80020;
+  --color-info: #b8b8b8;
+  --color-spark: #ff5269;
+  --color-spark-ink: #ff7a93;
+  --color-warning: #ff5269;
+  --color-warning-fill: #ff1738;
+  --color-danger: #ff7a93;
+  --color-clay-fill: #ff5269;
+  --color-on-danger: #090909;
+  --color-header: #090909;
 
-  --color-chart-1: #58cc02;
-  --color-chart-2: #ffd400;
-  --color-chart-3: #4c9bff;
-  --color-chart-4: #e88a6f;
-  --color-chart-5: #1cb0f6;
-  --color-chart-6: #a5ed6e;
+  --color-sidebar: #000000;
+  --color-sidebar-line: #262626;
+  --color-sidebar-ink: #ffffff;
+  --color-sidebar-muted: #b8b8b8;
+  --color-sidebar-faint: #777777;
+  --color-sidebar-hover: #1b1b1b;
+  --color-sidebar-active: #ff1738;
+
+  --color-chart-1: #ff1738;
+  --color-chart-2: #ff5269;
+  --color-chart-3: #b8b8b8;
+  --color-chart-4: #b80020;
+  --color-chart-5: #ff7a93;
+  --color-chart-6: #777777;
+
+  --shadow-card: none;
+  --shadow-card-hover: 0 8px 24px -10px rgba(255, 23, 56, 0.4);
+  --shadow-glow: 0 0 0 3px rgba(255, 23, 56, 0.24);
 }
 
-/* Cores da mascote oficial — reagem ao tema. */
+/* Cores da mascote oficial — cabra branca, contorno preto, fundo vermelho. */
 :root {
-  --cabra-face: #f6f4ee;
-  --cabra-feature: #00a859;
-  --cabra-horn: #4b4b4b;
-  --cabra-accent: #58cc02;
-  --cabra-glow: rgba(88, 204, 2, 0.16);
+  --cabra-fur: #ffffff;
+  --cabra-outline: #000000;
+  --cabra-backdrop: #e5092f;
+  --cabra-backdrop-deep: #b80020;
+  --cabra-feature: #ff1738;
+  --cabra-collapse: #e5092f;
+  --cabra-glow: rgba(255, 23, 56, 0.18);
 }
 .dark {
-  --cabra-face: #1b2258;
-  --cabra-feature: #a5ed6e;
-  --cabra-horn: #eef0ff;
-  --cabra-accent: #58cc02;
-  --cabra-glow: rgba(88, 204, 2, 0.24);
+  --cabra-fur: #ffffff;
+  --cabra-outline: #000000;
+  --cabra-backdrop: #e5092f;
+  --cabra-backdrop-deep: #780014;
+  --cabra-feature: #ff1738;
+  --cabra-glow: rgba(255, 23, 56, 0.32);
 }
 
 @layer base {
@@ -189,11 +218,11 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-accent) 34%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 26%, transparent);
     color: var(--color-ink);
   }
 
@@ -205,24 +234,29 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-ink) 20%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 18%, transparent);
     border-radius: 999px;
     border: 3px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-ink) 34%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 55%, transparent);
     border: 3px solid transparent;
     background-clip: content-box;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-info);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
   input[type="number"] {
     font-variant-numeric: tabular-nums;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
   }
 }
 
@@ -235,31 +269,31 @@
     -webkit-app-region: no-drag;
   }
 
-  /* Cartão padrão do design system: chapado, contorno de 2 px, 12 px. */
+  /* Cartão padrão: superfície neutra, contorno fino, sombra discreta. */
   .surface-card {
     background: var(--color-surface);
-    border: 2px solid var(--color-line);
-    border-radius: var(--radius-md);
-    box-shadow: none;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-card);
   }
 
   .surface-card-hover {
-    transition: border-color 140ms ease, background-color 140ms ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
   }
   .surface-card-hover:hover {
-    border-color: var(--color-line-strong);
-    background-color: var(--color-panel);
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+    box-shadow: var(--shadow-card-hover);
   }
 
-  /* Aliases legados — mantidos como superfícies chapadas (sem vidro). */
+  /* Alias legado — superfície elevada, sem vidro. */
   .glass-panel {
     background: var(--color-elevated);
-    border: 2px solid var(--color-line);
+    border: 1px solid var(--color-line);
     border-radius: inherit;
   }
 
   .hairline {
-    height: 2px;
+    height: 1px;
     background: var(--color-line);
   }
 
@@ -274,9 +308,9 @@
   .pattern-stripes {
     background-image: repeating-linear-gradient(
       -45deg,
-      color-mix(in srgb, var(--color-ink) 12%, transparent) 0,
-      color-mix(in srgb, var(--color-ink) 12%, transparent) 4px,
-      transparent 4px,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 0,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 3px,
+      transparent 3px,
       transparent 8px
     );
   }
@@ -285,25 +319,31 @@
     mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
   }
 
-  /* Selo "adesivo" — borda inferior mais espessa cria a fisicalidade. */
-  .sticker {
-    border-width: 2px;
-    border-style: solid;
-    border-radius: var(--radius-md);
+  /* Brilho neon discreto — apenas em elementos ativos. */
+  .neon-glow {
+    box-shadow: var(--shadow-glow);
   }
-  .sticker-lg {
-    border-width: 2px;
-    border-style: solid;
-    border-bottom-width: 4px;
-    border-radius: var(--radius-md);
+  .neon-text {
+    color: var(--color-accent-soft);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--color-red-glow) 45%, transparent);
   }
-  .sticker-lg:active:not(:disabled) {
-    border-bottom-width: 2px;
-    transform: translateY(2px);
+  .neon-rule {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-red-neon) 18%,
+      var(--color-red-neon) 82%,
+      transparent
+    );
+  }
+
+  /* Indicador animado da navegação lateral. */
+  .nav-indicator {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
   }
 
   .page-enter {
-    animation: page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .shimmer {
@@ -315,12 +355,12 @@
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-ink) 8%, transparent), transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent);
     animation: shimmer 1.9s ease-in-out infinite;
   }
 
   .live-dot {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 50%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 55%, transparent);
     animation: live-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
@@ -335,35 +375,44 @@
     scrollbar-width: thin;
   }
 
-  /* Chip de logotipo de provedor — cor da marca adaptada ao tema. */
+  /* Chip de logotipo de provedor — cor oficial da marca (exceção à paleta). */
   .brand-chip {
     --brand: var(--color-ink);
-    background: color-mix(in srgb, var(--brand) 12%, var(--color-surface));
-    border: 2px solid color-mix(in srgb, var(--brand) 30%, transparent);
+    background: color-mix(in srgb, var(--brand) 10%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--brand) 28%, transparent);
     color: color-mix(in srgb, var(--brand) 92%, var(--color-ink));
   }
   .dark .brand-chip {
-    background: color-mix(in srgb, var(--brand) 20%, var(--color-surface));
-    border: 2px solid color-mix(in srgb, var(--brand) 42%, transparent);
+    background: color-mix(in srgb, var(--brand) 18%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
     color: color-mix(in srgb, var(--brand) 78%, #ffffff);
   }
 
-  /* Faixa de destaque (equivalente às faixas do design system). */
+  /* Faixa de destaque — preto com detalhe vermelho. */
   .brand-band {
     background: var(--color-night);
     color: #ffffff;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-graphite);
   }
   .dark .brand-band {
     background: var(--color-panel);
-    border: 2px solid var(--color-line-strong);
+    border: 1px solid var(--color-line-strong);
+  }
+
+  /* Painel hero do painel — preto com neon vermelho. */
+  .hero-band {
+    background: linear-gradient(120deg, #000000 0%, #12000380 55%, color-mix(in srgb, var(--color-accent) 26%, #000000) 100%);
+    color: #ffffff;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    border-radius: var(--radius-3xl);
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -379,10 +428,10 @@
 
 @keyframes live-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 45%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 50%, transparent);
   }
   70% {
-    box-shadow: 0 0 0 8px transparent;
+    box-shadow: 0 0 0 7px transparent;
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
@@ -401,35 +450,35 @@
   }
 }
 
-/* Conquista — pequeno pulo alegre, não infantil. */
+/* Conquista — pulo discreto. */
 @keyframes celebrate-pop {
   0% {
-    transform: scale(0.9);
+    transform: scale(0.94);
   }
   55% {
-    transform: scale(1.06);
+    transform: scale(1.04);
   }
   100% {
     transform: scale(1);
   }
 }
 .celebrate-pop {
-  animation: celebrate-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: celebrate-pop 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Ilustrações balançando levemente. */
 @keyframes sway {
   0%,
   100% {
-    transform: rotate(-2deg);
+    transform: rotate(-1.5deg);
   }
   50% {
-    transform: rotate(2deg);
+    transform: rotate(1.5deg);
   }
 }
 .sway {
   transform-origin: 50% 100%;
-  animation: sway 4s ease-in-out infinite;
+  animation: sway 4.6s ease-in-out infinite;
 }
 
 /* Feedback de erro — balanço curto. */
