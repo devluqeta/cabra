@@ -48,7 +48,9 @@ import { THEME_MODES, type ThemeMode } from "@/themes/theme";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { TIMEZONE, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
+import { badgeVariantForTone } from "@/lib/tone";
 import { cn, errorMessage } from "@/lib/utils";
+import { connectionView, eventStreamView } from "@shared/semantics";
 import type { AppSettings, BootstrapData, DeepPartial } from "@shared/types";
 
 const THRESHOLD_OPTIONS = [50, 60, 70, 80, 90, 95, 100];
@@ -108,20 +110,6 @@ function applyPatch(base: AppSettings, patch: DeepPartial<AppSettings>): AppSett
   return result as unknown as AppSettings;
 }
 
-const CONNECTION_STATE_LABEL: Record<string, string> = {
-  connected: "conectado",
-  connecting: "conectando",
-  disconnected: "desconectado",
-  error: "erro",
-};
-
-const EVENT_STREAM_LABEL: Record<string, string> = {
-  connected: "ao vivo",
-  reconnecting: "reconectando",
-  disconnected: "desconectado",
-  disabled: "desativado",
-};
-
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
@@ -153,14 +141,8 @@ export function SettingsPage() {
   const connection = bootstrap?.connection;
   const system = bootstrap?.system;
   const sync = bootstrap?.sync;
-
-  const connectionTone = useMemo(() => {
-    if (!connection) return "neutral" as const;
-    if (connection.state === "connected") return "success" as const;
-    if (connection.state === "error") return "danger" as const;
-    if (connection.state === "connecting") return "warning" as const;
-    return "neutral" as const;
-  }, [connection]);
+  const connectionState = connectionView(connection, bootstrap?.monitoringPaused);
+  const stream = eventStreamView(connection?.eventStream);
 
   async function patch(value: DeepPartial<AppSettings>, key: string) {
     if (!draft) return;
@@ -296,8 +278,8 @@ export function SettingsPage() {
                   último endpoint válido. O modo manual serve como alternativa.
                 </p>
               </div>
-              <Badge variant={connection?.state === "connected" ? "success" : "neutral"} dot>
-                {connection ? CONNECTION_STATE_LABEL[connection.state] ?? connection.state : "desconhecido"}
+              <Badge variant={badgeVariantForTone(connectionState.tone)} dot>
+                {connectionState.label}
               </Badge>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
@@ -967,13 +949,13 @@ export function SettingsPage() {
                 <Server className="h-4 w-4 text-ink-faint" />
                 Estado agora
               </CardTitle>
-              <StatusDot tone={connectionTone} pulse={connection?.state === "connected"} />
+              <StatusDot tone={connectionState.tone} pulse={connectionState.pulse} />
             </CardHeader>
             <CardContent className="space-y-2.5 pt-4 text-[11px]">
-              <SideRow label="OpenCode" value={connection?.state === "connected" ? "conectado" : connection?.state ?? "desconhecido"} />
+              <SideRow label="OpenCode" value={connectionState.label} />
               <SideRow label="Endpoint" value={connection?.url ?? "não descoberto"} mono />
               <SideRow label="Versão" value={connection?.version ?? "—"} />
-              <SideRow label="Eventos SSE" value={connection?.eventStream ? EVENT_STREAM_LABEL[connection.eventStream] ?? connection.eventStream : "—"} />
+              <SideRow label="Eventos SSE" value={stream.label} />
               <SideRow
                 label="Último evento"
                 value={connection?.lastEventAt ? formatRelative(connection.lastEventAt, now) : "—"}

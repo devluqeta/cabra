@@ -40,17 +40,17 @@ import { useNow } from "@/hooks/use-now";
 import { useUiStore } from "@/store/ui";
 import { api } from "@/lib/api";
 import {
-  CONNECTION_LABEL,
   TIMEZONE,
   formatCompact,
   formatDateTime,
   formatNumber,
   formatRelative,
   formatUsd,
-  reliabilityTone,
   sumSeries,
 } from "@/lib/format";
+import { badgeVariantForTone, chipToneClass } from "@/lib/tone";
 import { cn, errorMessage } from "@/lib/utils";
+import { PROVIDER_CONNECTION_META, RELIABILITY_TONE, providerConnectionTone } from "@shared/semantics";
 import type { AccountFact, QuotaLimit } from "@shared/types";
 
 const TABS = [
@@ -111,7 +111,7 @@ export function ProviderDetailPage() {
   }
 
   const totals = sumSeries(provider.series);
-  const connected = provider.connection === "connected" || provider.connection === "observed";
+  const providerTone = providerConnectionTone(provider.connection);
 
   return (
     <div className="space-y-5">
@@ -131,8 +131,8 @@ export function ProviderDetailPage() {
             <h1 className="mt-0.5 truncate font-display text-[26px] font-semibold tracking-[-0.03em] text-ink">{provider.name}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{provider.adapterName}</Badge>
-              <Badge variant={connected ? "success" : provider.connection === "error" ? "danger" : "neutral"} dot>
-                {CONNECTION_LABEL[provider.connection]}
+              <Badge variant={badgeVariantForTone(providerTone)} dot>
+                {PROVIDER_CONNECTION_META[provider.connection].label}
               </Badge>
               {provider.observedOnly ? <Badge variant="info">somente observado</Badge> : null}
               {provider.sharedQuota ? (
@@ -224,8 +224,8 @@ export function ProviderDetailPage() {
                 </div>
                 <Tooltip content={provider.baseURL ?? "Endereço não declarado"}>
                   <StatusDot
-                    tone={connected ? "success" : provider.connection === "error" ? "danger" : "neutral"}
-                    pulse={connected}
+                    tone={providerTone}
+                    pulse={provider.connection === "connected"}
                   />
                 </Tooltip>
               </CardHeader>
@@ -430,7 +430,7 @@ export function ProviderDetailPage() {
           <div className="flex flex-wrap items-center gap-2 text-[10px] text-ink-faint">
             <span>Confiabilidade:</span>
             {(["official", "header", "estimated", "manual", "unavailable"] as const).map((reliability) => (
-              <span key={reliability} className={cn("rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide", reliabilityTone(reliability))}>
+              <span key={reliability} className={cn("rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide", chipToneClass[RELIABILITY_TONE[reliability]])}>
                 {reliability === "official" ? "Oficial" : reliability === "header" ? "Cabeçalho" : reliability === "estimated" ? "Estimado" : reliability === "manual" ? "Manual" : "Indisponível"}
               </span>
             ))}

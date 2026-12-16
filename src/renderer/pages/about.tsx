@@ -32,7 +32,7 @@ const IDENTITY = [
 
 export function AboutPage() {
   const { data } = useBootstrap();
-  const version = data?.system?.appVersion ?? "3.2.0";
+  const version = data?.system?.appVersion ?? "3.3.0";
 
   return (
     <div className="space-y-6">

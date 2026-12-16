@@ -4,6 +4,7 @@ import type {
   AgentState,
   UsageTotals,
   WorkspaceData,
+  WorkspaceEntity,
   WorkspaceIntegration,
 } from "../../shared/types";
 import type { AppDatabase } from "../lib/database";
@@ -19,15 +20,11 @@ export interface WorkspaceDeps {
   now?: () => Date;
 }
 
-const ACTIVE_STATE: Record<string, AgentState> = {
-  running: "working",
-  idle: "waiting",
-};
-
 /**
  * Builds the Agent Workspace view strictly from observed OpenCode sessions.
- * No agent is invented: entries come from /api/session/active or from the
- * imported usage history of this machine.
+ * A session is a task, not an agent. An agent/subagent is only claimed when
+ * OpenCode reports an explicit agent identifier (and, for subagents, a parent
+ * session). Without that evidence the role is "Agente não identificado".
  */
 export class WorkspaceService {
   constructor(private readonly deps: WorkspaceDeps) {}
@@ -35,80 +32,98 @@ export class WorkspaceService {
   getWorkspace(): WorkspaceData {
     const now = this.deps.now?.() ?? new Date();
     const active = this.deps.getActiveSessions();
-    const activeIDs = new Set(active.map((session) => session.id));
+    const nodes = new Map<string, AgentNode>();
+    const activeIDs = new Set<string>();
 
-    const activeNodes: AgentNode[] = active.map((session) => {
+    for (const session of active) {
+      if (!session?.id || activeIDs.has(session.id)) continue;
+      activeIDs.add(session.id);
       const live = this.deps.getSessionLiveState(session.id);
-      const state = ACTIVE_STATE[live ?? "running"] ?? "working";
+      const state = live === "idle" ? "waiting" : "working";
       const started = Date.parse(session.startedAt);
-      return {
+      const identity = identityFor(session);
+      nodes.set(activeNodeID(session.id), {
+        id: activeNodeID(session.id),
         sessionID: session.id,
+        parentSessionID: session.parentID ?? null,
+        agentID: session.agentID ?? null,
+        entity: identity.entity,
         title: session.title ?? null,
         providerID: session.providerID,
         providerName: session.providerName,
         modelID: session.modelID,
         modelName: session.modelName,
-        role: roleFor(session.title, session.modelName).role,
-        roleSlug: roleFor(session.title, session.modelName).slug,
+        role: identity.role,
+        roleSlug: identity.roleSlug,
+        roleEvidence: identity.evidence,
         state,
         startedAt: session.startedAt,
         updatedAt: now.toISOString(),
         durationMs: Number.isFinite(started) ? Math.max(0, now.getTime() - started) : 0,
         tokens: session.tokens,
         source: "active",
-      };
-    });
-
-    const recentNodes: AgentNode[] = this.deps.db
-      .listRecentSessions(40)
-      .filter((row) => !activeIDs.has(row.session_id))
-      .slice(0, 24)
-      .map((row) => {
-        const tokens: UsageTotals = {
-          requests: row.requests,
-          inputTokens: row.input_tokens,
-          outputTokens: row.output_tokens,
-          reasoningTokens: row.reasoning_tokens,
-          cacheReadTokens: row.cache_read_tokens,
-          cacheWriteTokens: row.cache_write_tokens,
-          totalTokens: row.total_tokens,
-          costUsd: row.cost_usd,
-          lastUsedAt: row.last_used_at,
-        };
-        const { role, slug } = roleFor(null, row.model_id);
-        const first = Date.parse(row.first_used_at);
-        const last = Date.parse(row.last_used_at);
-        return {
-          sessionID: row.session_id,
-          title: null,
-          providerID: row.provider_id,
-          providerName: this.deps.catalog.getProviderName(row.provider_id),
-          modelID: row.model_id,
-          modelName: this.deps.catalog.getModelName(row.provider_id, row.model_id),
-          role,
-          roleSlug: slug,
-          state: "done" as AgentState,
-          startedAt: row.first_used_at,
-          updatedAt: row.last_used_at,
-          durationMs: Number.isFinite(first) && Number.isFinite(last) ? Math.max(0, last - first) : 0,
-          tokens,
-          source: "history" as const,
-        };
       });
+    }
 
-    // Apply observed failure signals from the activity log.
+    const recentNodes: AgentNode[] = [];
+    for (const row of this.deps.db.listRecentSessions(40)) {
+      // One real card per session: active sessions already own the card and
+      // must not be duplicated by historical usage rows.
+      if (!row.session_id || activeIDs.has(row.session_id)) continue;
+      if (nodes.has(activeNodeID(row.session_id))) continue;
+      const tokens: UsageTotals = {
+        requests: row.requests,
+        inputTokens: row.input_tokens,
+        outputTokens: row.output_tokens,
+        reasoningTokens: row.reasoning_tokens,
+        cacheReadTokens: row.cache_read_tokens,
+        cacheWriteTokens: row.cache_write_tokens,
+        totalTokens: row.total_tokens,
+        costUsd: row.cost_usd,
+        lastUsedAt: row.last_used_at,
+      };
+      const first = Date.parse(row.first_used_at);
+      const last = Date.parse(row.last_used_at);
+      const node: AgentNode = {
+        id: activeNodeID(row.session_id),
+        sessionID: row.session_id,
+        parentSessionID: null,
+        agentID: null,
+        entity: "session",
+        title: null,
+        providerID: row.provider_id,
+        providerName: this.deps.catalog.getProviderName(row.provider_id),
+        modelID: row.model_id,
+        modelName: this.deps.catalog.getModelName(row.provider_id, row.model_id),
+        role: "Agente não identificado",
+        roleSlug: "unknown",
+        roleEvidence: "Histórico de uso não informa o agente desta sessão.",
+        state: "done" as AgentState,
+        startedAt: row.first_used_at,
+        updatedAt: row.last_used_at,
+        durationMs: Number.isFinite(first) && Number.isFinite(last) ? Math.max(0, last - first) : 0,
+        tokens,
+        source: "history",
+      };
+      nodes.set(node.id, node);
+      recentNodes.push(node);
+      if (recentNodes.length >= 24) break;
+    }
+
+    // Apply observed failure signals from the activity log once per session.
     const failures = this.failureSessions();
-    for (const node of [...activeNodes, ...recentNodes]) {
+    for (const node of nodes.values()) {
       if (failures.has(node.sessionID) && node.state !== "working") {
         node.state = "failed";
       }
     }
 
-    const all = [...activeNodes, ...recentNodes];
+    const activeNodes = [...nodes.values()].filter((node) => node.source === "active");
+    const all = [...nodes.values()];
     const counts = {
       active: activeNodes.filter((node) => node.state === "working").length,
-      idle: activeNodes.filter((node) => node.state !== "working").length + recentNodes.filter((node) => node.state === "done").length,
-      completed: recentNodes.filter((node) => node.state === "done").length,
+      idle: activeNodes.filter((node) => node.state === "waiting").length,
+      completed: all.filter((node) => node.state === "done").length,
       failed: all.filter((node) => node.state === "failed").length,
       interrupted: all.filter((node) => node.state === "interrupted").length,
       total: all.length,
@@ -141,7 +156,7 @@ export class WorkspaceService {
         available: openCodeAvailable,
         telemetry: openCodeAvailable ? "full" : "none",
         detail: openCodeAvailable
-          ? "Sessões ativas via /api/session/active, eventos SSE e histórico SQLite somente leitura."
+          ? "Sessões e tarefas via /api/session/active, eventos SSE e histórico SQLite somente leitura. Subagentes aparecem apenas quando há parentID real."
           : "OpenCode não conectado. Nenhuma sessão é exibida sem dados reais.",
       },
       {
@@ -162,20 +177,55 @@ export class WorkspaceService {
   }
 }
 
-function roleFor(title: string | null | undefined, modelName: string): { role: string; slug: string } {
-  const haystack = `${title ?? ""} ${modelName}`.toLowerCase();
-  const rules: Array<{ slug: string; role: string; match: RegExp }> = [
-    { slug: "frontend", role: "Agente Frontend", match: /\b(front|ui|css|react|interface)\b/ },
-    { slug: "backend", role: "Agente Backend", match: /\b(back|api|server|banco|database|sql)\b/ },
-    { slug: "tests", role: "Agente de Testes", match: /\b(test|teste|qa|spec|coverage)\b/ },
-    { slug: "research", role: "Agente de Pesquisa", match: /\b(pesquis|research|search|investig)\b/ },
-    { slug: "review", role: "Agente de Revisão", match: /\b(review|revis|audit|auditor)\b/ },
-    { slug: "docs", role: "Agente de Documentação", match: /\b(doc|document|readme|wiki)\b/ },
-    { slug: "analysis", role: "Agente Analista", match: /\b(anal|metric|relat|dados)\b/ },
-    { slug: "main", role: "Agente Principal", match: /\b(main|principal|lead|orquest|coord)\b/ },
-  ];
-  for (const rule of rules) {
-    if (rule.match.test(haystack)) return { role: rule.role, slug: rule.slug };
+function activeNodeID(sessionID: string): string {
+  return `session:${sessionID}`;
+}
+
+function identityFor(session: ActiveSessionInfo): {
+  entity: WorkspaceEntity;
+  role: string;
+  roleSlug: string;
+  evidence: string | null;
+} {
+  const agentID = typeof session.agentID === "string" ? session.agentID.trim() : "";
+  const parentID = typeof session.parentID === "string" ? session.parentID.trim() : "";
+  if (agentID) {
+    return {
+      entity: parentID ? "subagent" : "agent",
+      role: agentID,
+      roleSlug: slugify(agentID),
+      evidence: parentID
+        ? `agentID e parentID informados pelo OpenCode (${shortID(parentID)}).`
+        : "agentID informado pelo OpenCode.",
+    };
   }
-  return { role: "Agente de código", slug: "code" };
+  if (parentID) {
+    return {
+      entity: "subagent",
+      role: "Agente não identificado",
+      roleSlug: "unknown",
+      evidence: `Sessão filha com parentID observado (${shortID(parentID)}), sem agentID informado.`,
+    };
+  }
+  return {
+    entity: "session",
+    role: "Agente não identificado",
+    roleSlug: "unknown",
+    evidence: "Sessão observada sem agentID; o modelo ou o título não identificam um agente.",
+  };
+}
+
+function slugify(value: string): string {
+  const slug = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return slug || "agent";
+}
+
+function shortID(value: string): string {
+  return value.length > 10 ? `${value.slice(0, 10)}…` : value;
 }

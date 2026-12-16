@@ -4,6 +4,7 @@ import { Bell, BellRing, CheckCheck, Settings2, ShieldAlert, Trash2 } from "luci
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
@@ -14,27 +15,44 @@ import { useAlerts, useSettings } from "@/hooks/use-api";
 import { useAsyncAction } from "@/hooks/use-action";
 import { api } from "@/lib/api";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { badgeVariantForTone } from "@/lib/tone";
 import { cn, errorMessage } from "@/lib/utils";
+import {
+  ALERT_CATEGORY_META,
+  ALERT_SOURCE_META,
+  alertCategory,
+  alertSource,
+  type AlertSource,
+} from "@shared/semantics";
 import type { AlertRecord } from "@shared/types";
 
-type Filter = "all" | "unread" | "quota" | "system";
+type Filter = "all" | "unread" | AlertRecord["severity"];
 
 const FILTERS: Array<{ key: Filter; label: string }> = [
   { key: "all", label: "Todos" },
   { key: "unread", label: "Não lidos" },
-  { key: "quota", label: "Cotas" },
-  { key: "system", label: "Sistema" },
+  { key: "success", label: "Sucesso" },
+  { key: "info", label: "Informação" },
+  { key: "warning", label: "Atenção" },
+  { key: "error", label: "Erro" },
 ];
 
-function isQuotaAlert(alert: AlertRecord): boolean {
-  return alert.kind === "quota.threshold" || alert.kind === "quota.exhausted" || alert.kind === "quota.reset" || alert.kind === "limit.changed";
-}
+const SOURCES: Array<{ key: AlertSource | "all"; label: string }> = [
+  { key: "all", label: "Todas as fontes" },
+  { key: "quota", label: "Cotas" },
+  { key: "provider", label: "Provedores" },
+  { key: "credential", label: "Credenciais" },
+  { key: "sync", label: "Sincronização" },
+  { key: "plugin", label: "Plugin" },
+  { key: "system", label: "Sistema" },
+];
 
 export function AlertsPage() {
   const { data, isLoading, isError, error, refetch } = useAlerts();
   const { data: settings } = useSettings();
   const { run, pendingKey } = useAsyncAction();
   const [filter, setFilter] = useState<Filter>("all");
+  const [source, setSource] = useState<AlertSource | "all">("all");
   const [confirmClear, setConfirmClear] = useState(false);
 
   const alerts = data ?? [];
@@ -43,11 +61,21 @@ export function AlertsPage() {
     () =>
       alerts.filter((alert) => {
         if (filter === "unread" && (alert.read || alert.dismissed)) return false;
-        if (filter === "quota" && !isQuotaAlert(alert)) return false;
-        if (filter === "system" && isQuotaAlert(alert)) return false;
+        if (filter !== "all" && filter !== "unread" && alert.severity !== filter) return false;
+        if (source !== "all" && alertSource(alert.kind) !== source) return false;
         return true;
       }),
-    [alerts, filter],
+    [alerts, filter, source],
+  );
+
+  const counts = useMemo(
+    () => ({
+      success: alerts.filter((alert) => alert.severity === "success").length,
+      info: alerts.filter((alert) => alert.severity === "info").length,
+      warning: alerts.filter((alert) => alert.severity === "warning").length,
+      error: alerts.filter((alert) => alert.severity === "error").length,
+    }),
+    [alerts],
   );
 
   const alertSettings = settings?.alerts;
@@ -57,7 +85,7 @@ export function AlertsPage() {
       <PageHeader
         eyebrow="Central de notificações"
         title="Alertas"
-        subtitle="Alertas gerados somente por dados reais: limites que cruzam patamares, cotas esgotadas, falhas de sincronização e desconexões. Notificações nativas do Windows respeitam suas configurações."
+        subtitle="Histórico persistente por categoria — sucesso, informação, atenção e erro. Cada alerta nasce de dados reais, tem uma chave de ocorrência e leva à tela de origem. Reconexões não geram spam."
         actions={
           <>
             {unread.length ? (
@@ -78,43 +106,58 @@ export function AlertsPage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Não lidos" value={formatNumber(unread.length)} tone={unread.length ? "warning" : "neutral"} icon={BellRing} />
-        <StatCard label="Cotas" value={formatNumber(alerts.filter(isQuotaAlert).length)} tone="accent" icon={ShieldAlert} />
-        <StatCard label="Sistema" value={formatNumber(alerts.filter((alert) => !isQuotaAlert(alert)).length)} tone="info" icon={Bell} />
-        <StatCard
-          label="Notificações nativas"
-          value={alertSettings?.native ? "ativas" : "desativadas"}
-          tone={alertSettings?.native ? "success" : "neutral"}
-          icon={BellRing}
-        />
+        <StatCard label="Sucesso" value={formatNumber(counts.success)} tone="success" icon={Bell} />
+        <StatCard label="Atenção" value={formatNumber(counts.warning)} tone={counts.warning ? "warning" : "neutral"} icon={ShieldAlert} />
+        <StatCard label="Erros" value={formatNumber(counts.error)} tone={counts.error ? "danger" : "neutral"} icon={BellRing} />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <CardHeader className="flex-wrap gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              {FILTERS.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setFilter(item.key)}
-                  className={cn(
-                    "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
-                    filter === item.key
-                      ? "border-accent/30 bg-accent/12 text-accent"
-                      : "border-transparent text-ink-muted hover:bg-panel hover:text-ink-soft",
-                  )}
-                >
-                  {item.label}
-                  {item.key === "unread" && unread.length ? (
-                    <span className="text-[9px] text-danger">{unread.length}</span>
-                  ) : null}
-                </button>
-              ))}
+              {FILTERS.map((item) => {
+                const count =
+                  item.key === "unread"
+                    ? unread.length
+                    : item.key === "all"
+                      ? alerts.length
+                      : counts[item.key];
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setFilter(item.key)}
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
+                      filter === item.key
+                        ? "border-accent/30 bg-accent/12 text-accent"
+                        : "border-transparent text-ink-muted hover:bg-panel hover:text-ink-soft",
+                    )}
+                  >
+                    {item.label}
+                    {count ? <span className="text-[9px] tabular text-ink-faint">{count}</span> : null}
+                  </button>
+                );
+              })}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setConfirmClear(true)} disabled={!alerts.length}>
-              <Trash2 className="h-3.5 w-3.5 text-danger" />
-              Limpar
-            </Button>
+            <div className="flex items-center gap-2">
+              <Select
+                value={source}
+                onChange={(event) => setSource(event.target.value as AlertSource | "all")}
+                aria-label="Filtrar por fonte"
+                className="h-8 w-[150px] text-[11px]"
+              >
+                {SOURCES.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+              <Button variant="ghost" size="sm" onClick={() => setConfirmClear(true)} disabled={!alerts.length}>
+                <Trash2 className="h-3.5 w-3.5 text-danger" />
+                Limpar
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="pt-1">
             {isError && !data ? (
@@ -178,7 +221,15 @@ export function AlertsPage() {
             <CardContent className="pt-3">
               {alerts[0] ? (
                 <div className="text-[11px]">
-                  <div className="text-ink-soft">{alerts[0].title}</div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={badgeVariantForTone(ALERT_CATEGORY_META[alertCategory(alerts[0].severity)].tone)} className="px-1.5 py-0 text-[8px]">
+                      {ALERT_CATEGORY_META[alertCategory(alerts[0].severity)].label}
+                    </Badge>
+                    <span className="text-[9px] uppercase tracking-[0.08em] text-ink-faint">
+                      {ALERT_SOURCE_META[alertSource(alerts[0].kind)].label}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-ink-soft">{alerts[0].title}</div>
                   <div className="mt-1 line-clamp-3 text-[10px] leading-relaxed text-ink-muted">{alerts[0].message}</div>
                   <div className="mt-2 text-[9px] text-ink-faint">{formatDateTime(alerts[0].createdAt)}</div>
                 </div>
@@ -189,8 +240,9 @@ export function AlertsPage() {
           </Card>
 
           <div className="rounded-xl border border-line/70 bg-panel px-3.5 py-3 text-[10px] leading-relaxed text-ink-faint">
-            Notificações do Windows são enviadas apenas quando o aplicativo está em execução em segundo plano e a opção nativa está ativa. Alertas
-            duplicados são deduplicados pela chave de ocorrência e pelo patamar cruzado.
+            O histórico é persistente e categorizado. Notificações do Windows são enviadas apenas quando o aplicativo está em execução em segundo
+            plano e a opção nativa está ativa. Alertas duplicados são deduplicados pela chave de ocorrência; uma desconexão contínua gera um único
+            alerta e a reconexão gera um alerta de sucesso distinto.
           </div>
         </div>
       </div>

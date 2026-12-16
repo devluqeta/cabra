@@ -8,6 +8,7 @@ import {
   Coins,
   Columns3,
   Cpu,
+  Layers,
   LayoutGrid,
   ListTree,
   Pause,
@@ -20,6 +21,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Tooltip } from "@/components/ui/tooltip";
 import { PageHeader, SectionHeading } from "@/components/common/page-header";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
@@ -28,8 +30,10 @@ import { Mascot } from "@/components/mascots/mascots";
 import { useBootstrap, useWorkspace } from "@/hooks/use-api";
 import { useNow } from "@/hooks/use-now";
 import { formatCompact, formatRelative, formatUsd, modelPath, providerPath } from "@/lib/format";
+import { badgeVariantForTone, dotToneClass } from "@/lib/tone";
 import { errorMessage, cn } from "@/lib/utils";
-import type { AgentNode, AgentState, MascotId } from "@shared/types";
+import { AGENT_STATE_META, type SemanticTone } from "@shared/semantics";
+import type { AgentNode, AgentState, MascotId, WorkspaceEntity } from "@shared/types";
 
 type View = "office" | "list" | "kanban" | "timeline";
 
@@ -40,16 +44,25 @@ const VIEWS: Array<{ key: View; label: string; icon: typeof LayoutGrid }> = [
   { key: "timeline", label: "Linha do tempo", icon: Waves },
 ];
 
-const STATE_META: Record<AgentState, { label: string; variant: "success" | "warning" | "danger" | "info" | "accent" | "neutral"; dot: string }> = {
-  idle: { label: "Ocioso", variant: "neutral", dot: "bg-ink-faint" },
-  working: { label: "Trabalhando", variant: "success", dot: "bg-success" },
-  analyzing: { label: "Analisando", variant: "accent", dot: "bg-accent" },
-  tools: { label: "Executando ferramentas", variant: "accent", dot: "bg-accent" },
-  waiting: { label: "Aguardando", variant: "warning", dot: "bg-warning" },
-  done: { label: "Concluído", variant: "info", dot: "bg-info" },
-  failed: { label: "Falhou", variant: "danger", dot: "bg-danger" },
-  interrupted: { label: "Interrompido", variant: "warning", dot: "bg-warning" },
+const ENTITY_META: Record<WorkspaceEntity, { label: string; detail: string; tone: SemanticTone }> = {
+  agent: {
+    label: "Agente",
+    detail: "OpenCode informou um agentID para esta sessão.",
+    tone: "info",
+  },
+  subagent: {
+    label: "Subagente",
+    detail: "Sessão filha observada com parentID informado pelo OpenCode.",
+    tone: "warning",
+  },
+  session: {
+    label: "Sessão",
+    detail: "Registro de sessão/tarefa; sem evidência de agente.",
+    tone: "neutral",
+  },
 };
+
+const UNKNOWN_ROLE = "Agente não identificado";
 
 export function WorkspacePage() {
   const { data, isLoading, isError, error, refetch } = useWorkspace();
@@ -58,10 +71,26 @@ export function WorkspacePage() {
   const [view, setView] = useState<View>("office");
   const mascots = bootstrap.data?.settings.mascots;
 
-  const nodes = useMemo(() => (data ? [...data.active, ...data.recent] : []), [data]);
+  // Reconciliation is by real identity: the service already dedupes by
+  // session, but the view defensively enforces one card per node id so a
+  // re-fetch or an SSE update can never stack duplicates.
+  const nodes = useMemo(() => {
+    if (!data) return [];
+    const seen = new Set<string>();
+    const merged: AgentNode[] = [];
+    for (const node of [...data.active, ...data.recent]) {
+      if (seen.has(node.id)) continue;
+      seen.add(node.id);
+      merged.push(node);
+    }
+    return merged;
+  }, [data]);
+
+  const identified = nodes.filter((node) => node.roleSlug !== "unknown").length;
+  const unidentified = nodes.length - identified;
 
   function mascotFor(node: AgentNode): MascotId {
-    const assigned = mascots?.roleAssignments?.[node.roleSlug];
+    const assigned = node.roleSlug !== "unknown" ? mascots?.roleAssignments?.[node.roleSlug] : undefined;
     return assigned ?? mascots?.primary ?? "robot";
   }
 
@@ -79,7 +108,7 @@ export function WorkspacePage() {
       <PageHeader
         eyebrow="Sessões reais do OpenCode"
         title="Agent Workspace"
-        subtitle="Um escritório visual alimentado por sessões, modelos e eventos realmente observados. Nenhum agente é inventado quando não há atividade."
+        subtitle="Sessões, tarefas e subagentes realmente observados. Uma sessão só é chamada de agente quando o OpenCode informa um agentID; sem essa evidência o cartão mostra “Agente não identificado”."
         actions={
           <div className="flex items-center gap-0.5 rounded-[9px] border border-line bg-panel p-0.5">
             {VIEWS.map((option) => {
@@ -107,15 +136,25 @@ export function WorkspacePage() {
       {data?.monitoringPaused ? (
         <div className="flex items-center gap-2 rounded-xl border border-warning/25 bg-warning/[0.06] px-4 py-3 text-[12px] text-warning">
           <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          O monitoramento está pausado. Os agentes exibidos refletem o histórico observado, sem atualizações ao vivo.
+          O monitoramento está pausado. Os registros exibidos refletem o histórico observado, sem atualizações ao vivo.
         </div>
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard label="Agentes ativos" value={String(data?.counts.active ?? 0)} icon={Radio} tone="success" hint="Sessões em execução" />
-        <StatCard label="Aguardando" value={String(data?.counts.idle ?? 0)} icon={Timer} tone="warning" hint="Sessões ociosas ou recentes" />
-        <StatCard label="Concluídos" value={String(data?.counts.completed ?? 0)} icon={Activity} tone="info" hint="Histórico observado" />
+        <StatCard label="Sessões ativas" value={String(data?.counts.active ?? 0)} icon={Radio} tone="success" hint="Sessões em execução" />
+        <StatCard label="Aguardando" value={String(data?.counts.idle ?? 0)} icon={Timer} tone="warning" hint="Sessões ociosas" />
+        <StatCard label="Concluídas" value={String(data?.counts.completed ?? 0)} icon={Activity} tone="info" hint="Histórico observado" />
         <StatCard label="Falhas" value={String(data?.counts.failed ?? 0)} icon={Zap} tone={data?.counts.failed ? "danger" : "neutral"} hint="Erros registrados por sessão" />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-line/70 bg-panel px-3.5 py-2.5 text-[10px] text-ink-faint">
+        <span className="inline-flex items-center gap-1.5">
+          <Layers className="h-3 w-3" />
+          {nodes.length} registro{nodes.length === 1 ? "" : "s"} · {data?.counts.total ?? nodes.length} no total
+        </span>
+        <span>identificados: {identified}</span>
+        <span>sem evidência de agente: {unidentified}</span>
+        <span className="hidden sm:inline">chave de reconciliação: sessionID / parentID / agentID</span>
       </div>
 
       {isLoading && !data ? (
@@ -166,6 +205,38 @@ export function WorkspacePage() {
   );
 }
 
+function EntityBadge({ node }: { node: AgentNode }) {
+  const entity = ENTITY_META[node.entity];
+  const evidence = node.roleEvidence ?? entity.detail;
+  return (
+    <Tooltip content={evidence}>
+      <span className="inline-flex cursor-help">
+        <Badge variant={badgeVariantForTone(entity.tone)} className="px-1.5 py-0 text-[8px] tracking-normal">
+          {entity.label}
+        </Badge>
+      </span>
+    </Tooltip>
+  );
+}
+
+function StateBadge({ state }: { state: AgentState }) {
+  const meta = AGENT_STATE_META[state];
+  return (
+    <Badge variant={badgeVariantForTone(meta.tone)} dot>
+      {meta.label}
+    </Badge>
+  );
+}
+
+function RoleLine({ node }: { node: AgentNode }) {
+  const unknown = node.roleSlug === "unknown";
+  return (
+    <span className={cn("truncate text-[11px] font-medium", unknown ? "text-ink-muted italic" : "text-ink")} title={node.roleEvidence ?? undefined}>
+      {node.role}
+    </span>
+  );
+}
+
 function OfficeView({
   nodes,
   mascotFor,
@@ -180,18 +251,19 @@ function OfficeView({
       <SectionHeading title="Escritório principal" description="Cada mesa representa uma sessão real acompanhada em tempo real." />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {nodes.map((node) => {
-          const meta = STATE_META[node.state];
+          const meta = AGENT_STATE_META[node.state];
           return (
-            <Card key={`${node.source}-${node.sessionID}`} className={cn("overflow-hidden", node.state === "working" && "border-accent/40")}>
+            <Card key={node.id} className={cn("overflow-hidden", node.state === "working" && "border-success/40")}>
               <div className="relative overflow-hidden border-b border-line bg-panel px-4 pb-3 pt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className={cn("h-2 w-2 rounded-full", meta.dot, node.state === "working" && "live-dot")} />
-                    <span className="text-[11px] font-medium text-ink">{node.role}</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className={cn("h-2 w-2 shrink-0 rounded-full", dotToneClass[meta.tone], node.state === "working" && "live-dot")} />
+                    <RoleLine node={node} />
                   </div>
-                  <Badge variant={meta.variant} dot>
-                    {meta.label}
-                  </Badge>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <EntityBadge node={node} />
+                    <StateBadge state={node.state} />
+                  </div>
                 </div>
                 <div className="mt-3 flex items-end gap-3">
                   <Mascot id={mascotFor(node)} state={mascotStateFor(node.state)} size={92} animate={animations} />
@@ -229,11 +301,11 @@ function OfficeView({
 }
 
 function KanbanView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node: AgentNode) => MascotId }) {
-  const columns: Array<{ key: string; label: string; states: AgentState[] }> = [
-    { key: "active", label: "Em execução", states: ["working", "analyzing", "tools"] },
-    { key: "waiting", label: "Aguardando", states: ["waiting", "idle"] },
-    { key: "done", label: "Concluídos", states: ["done"] },
-    { key: "issues", label: "Falhas", states: ["failed", "interrupted"] },
+  const columns: Array<{ key: string; label: string; states: AgentState[]; tone: SemanticTone }> = [
+    { key: "active", label: "Em execução", states: ["working", "analyzing", "tools"], tone: "success" },
+    { key: "waiting", label: "Aguardando", states: ["waiting", "idle"], tone: "warning" },
+    { key: "done", label: "Concluídos", states: ["done"], tone: "info" },
+    { key: "issues", label: "Falhas", states: ["failed", "interrupted"], tone: "danger" },
   ];
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -244,36 +316,42 @@ function KanbanView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node
             key={column.key}
             className={cn(
               "rounded-xl border p-2.5",
-              column.key === "active" ? "border-accent/30 bg-accent/[0.03]" : "border-line bg-panel",
+              column.key === "active" ? "border-success/30 bg-success/[0.03]" : "border-line bg-panel",
             )}
           >
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">{column.label}</span>
-              <Badge variant={column.key === "active" ? "accent" : "outline"} className="px-1.5 py-0 text-[9px]">
+              <Badge
+                variant={badgeVariantForTone(column.tone)}
+                className="px-1.5 py-0 text-[9px]"
+              >
                 {items.length}
               </Badge>
             </div>
             <div className="space-y-2">
               {items.length ? (
                 items.map((node) => {
-                  const meta = STATE_META[node.state];
+                  const meta = AGENT_STATE_META[node.state];
                   const running = node.state === "working" || node.state === "analyzing" || node.state === "tools";
                   return (
                     <div
-                      key={`${node.source}-${node.sessionID}`}
-                      className={cn("rounded-lg border bg-surface p-2.5", running ? "border-accent/40" : "border-line")}
+                      key={node.id}
+                      className={cn("rounded-lg border bg-surface p-2.5", running ? "border-success/40" : "border-line")}
                     >
                       <div className="flex items-center gap-2">
                         <Mascot id={mascotFor(node)} state={mascotStateFor(node.state)} size={34} animate={false} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[11px] font-medium text-ink-soft">{node.role}</div>
+                          <RoleLine node={node} />
                           <div className="truncate text-[9px] text-ink-faint">{node.modelName}</div>
                         </div>
                       </div>
-                      <div className="mt-2 flex items-center justify-between">
-                        <Badge variant={meta.variant} dot className="px-1.5 py-0 text-[8px]">
-                          {meta.label}
-                        </Badge>
+                      <div className="mt-2 flex items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1">
+                          <EntityBadge node={node} />
+                          <Badge variant={badgeVariantForTone(meta.tone)} dot className="px-1.5 py-0 text-[8px]">
+                            {meta.label}
+                          </Badge>
+                        </div>
                         <span className="text-[9px] text-ink-faint tabular">{formatCompact(node.tokens.totalTokens)} tok</span>
                       </div>
                     </div>
@@ -294,18 +372,19 @@ function ListView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node: 
   return (
     <Card>
       <CardHeader>
-        <span className="text-[12px] font-medium text-ink">Agentes observados</span>
+        <span className="text-[12px] font-medium text-ink">Sessões e agentes observados</span>
       </CardHeader>
       <CardContent className="divide-y divide-line/60 pt-0">
         {nodes.map((node) => {
-          const meta = STATE_META[node.state];
+          const meta = AGENT_STATE_META[node.state];
           return (
-            <div key={`${node.source}-${node.sessionID}`} className="flex items-center gap-3 py-2.5">
+            <div key={node.id} className="flex items-center gap-3 py-2.5">
               <Mascot id={mascotFor(node)} state={mascotStateFor(node.state)} size={36} animate={false} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-[12px] text-ink-soft">{node.role}</span>
-                  <Badge variant={meta.variant} dot className="px-1.5 py-0 text-[8px]">
+                  <RoleLine node={node} />
+                  <EntityBadge node={node} />
+                  <Badge variant={badgeVariantForTone(meta.tone)} dot className="px-1.5 py-0 text-[8px]">
                     {meta.label}
                   </Badge>
                 </div>
@@ -338,18 +417,21 @@ function TimelineView({ nodes, now }: { nodes: AgentNode[]; now: number }) {
       <CardContent className="pt-4">
         <div className="space-y-0">
           {ordered.map((node, index) => {
-            const meta = STATE_META[node.state];
+            const meta = AGENT_STATE_META[node.state];
             return (
-              <div key={`${node.source}-${node.sessionID}`} className="relative flex gap-3 pb-4 last:pb-0">
+              <div key={node.id} className="relative flex gap-3 pb-4 last:pb-0">
                 {index < ordered.length - 1 ? <span className="absolute left-[5px] top-4 h-full w-px bg-line" aria-hidden /> : null}
-                <span className={cn("relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-[3px] border-canvas", meta.dot)} />
+                <span className={cn("relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-[3px] border-canvas", dotToneClass[meta.tone])} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-[11px] font-medium text-ink-soft">{node.role}</span>
+                    <span className="flex items-center gap-2">
+                      <RoleLine node={node} />
+                      <EntityBadge node={node} />
+                    </span>
                     <span className="text-[9px] text-ink-faint">{formatRelative(node.updatedAt, now)}</span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-ink-faint">
-                    <span className={cn("inline-flex items-center gap-1", meta.dot.replace("bg-", "text-"))}>{meta.label}</span>
+                    <span className="inline-flex items-center gap-1">{meta.label}</span>
                     <span>·</span>
                     <span>{node.providerName}</span>
                     <span>·</span>
@@ -362,6 +444,9 @@ function TimelineView({ nodes, now }: { nodes: AgentNode[]; now: number }) {
                       <span className="inline-flex items-center gap-1">
                         <Coins className="h-2.5 w-2.5" /> {formatUsd(node.tokens.costUsd)}
                       </span>
+                    ) : null}
+                    {node.roleSlug === "unknown" ? (
+                      <span className="hidden sm:inline">— {node.roleEvidence ?? UNKNOWN_ROLE}</span>
                     ) : null}
                   </div>
                 </div>

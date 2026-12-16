@@ -17,14 +17,17 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { StatusDot } from "@/components/common/status";
 import { CabraMark } from "@/components/brand/cabra-mark";
 import { ThemeToggle } from "@/themes/theme-provider";
-import { useAlerts, useBootstrap } from "@/hooks/use-api";
+import { useAlerts } from "@/hooks/use-api";
+import { useConnection } from "@/hooks/use-connection";
 import { useAsyncAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-now";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/query";
+import { chipToneClass, textToneClass } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/store/ui";
 import { formatRelative } from "@/lib/format";
+import { TITLEBAR_HEIGHT, WINDOW_CONTROLS_WIDTH, usesNativeWindowControls } from "@shared/window";
 
 const TITLES: Array<{ match: (path: string) => boolean; title: string }> = [
   { match: (path) => path === "/", title: "Início" },
@@ -56,14 +59,12 @@ export function TopBar() {
   const queryClient = useQueryClient();
   const now = useNow(1000);
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
-  const { data } = useBootstrap();
+  const { data, connection, paused, view, eventStream } = useConnection();
   const { data: alerts } = useAlerts();
   const { run, pendingKey } = useAsyncAction();
 
-  const connection = data?.connection;
+  const reserveWindowControls = data ? usesNativeWindowControls(data.system.platform) : false;
   const sync = data?.sync;
-  const paused = data?.monitoringPaused ?? false;
-  const connected = connection?.state === "connected";
   const alertsUnread = (alerts ?? []).filter((alert) => !alert.read && !alert.dismissed).length;
   const clock = new Intl.DateTimeFormat("pt-BR", {
     timeZone: "America/Sao_Paulo",
@@ -100,7 +101,13 @@ export function TopBar() {
 
   return (
     <header className="z-20 shrink-0">
-      <div className="drag-region flex h-[52px] items-center justify-between gap-4 border-b border-line bg-surface px-3 pr-[148px] sm:px-4">
+      <div
+        className="drag-region flex h-[52px] items-center justify-between gap-4 border-b border-line bg-surface px-3 sm:px-4"
+        style={{
+          height: TITLEBAR_HEIGHT,
+          paddingRight: reserveWindowControls ? WINDOW_CONTROLS_WIDTH : undefined,
+        }}
+      >
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
@@ -119,10 +126,10 @@ export function TopBar() {
             {pageTitle(location.pathname)}
           </span>
         </div>
-        <div className="no-drag flex items-center gap-3 text-[10px] text-ink-faint">
+        <div className="no-drag flex shrink-0 items-center gap-3 text-[10px] text-ink-faint">
           <span className="hidden capitalize sm:inline">{date}</span>
           <span className="hidden text-ink-faint/50 sm:inline">·</span>
-          <span className="tabular text-ink-muted">{clock}</span>
+          <span className={cn("tabular text-ink-muted", reserveWindowControls && "hidden sm:inline")}>{clock}</span>
         </div>
       </div>
 
@@ -134,7 +141,7 @@ export function TopBar() {
                 <div className="space-y-0.5">
                   <div>{connection.url ?? "Endereço não descoberto"}</div>
                   <div>Versão: {connection.version ?? "não informada"}</div>
-                  <div>Eventos: {connection.eventStream}</div>
+                  <div>Eventos: {eventStream.label}</div>
                   <div>Autenticação: {connection.authSource}</div>
                 </div>
               ) : (
@@ -145,20 +152,10 @@ export function TopBar() {
             <button
               type="button"
               onClick={() => navigate("/diagnostics")}
-              className={cn(
-                CHIP,
-                "shrink-0",
-                paused
-                  ? "border-warning/35 bg-warning/10 text-warning hover:bg-warning/16"
-                  : connected
-                    ? "border-accent/35 bg-accent/10 text-accent hover:bg-accent/16"
-                    : "border-clay-fill/35 bg-clay-fill/10 text-danger hover:bg-clay-fill/16",
-              )}
+              className={cn(CHIP, "shrink-0", chipToneClass[view.tone])}
             >
-              <StatusDot tone={paused ? "warning" : connected ? "success" : "danger"} pulse={!paused && connected} />
-              <span className="hidden max-w-[150px] truncate sm:inline sm:max-w-none">
-                {paused ? "Monitoramento pausado" : connected ? "OpenCode conectado" : "OpenCode desconectado"}
-              </span>
+              <StatusDot tone={view.tone} pulse={view.pulse} />
+              <span className="hidden max-w-[150px] truncate sm:inline sm:max-w-none">{view.label}</span>
             </button>
           </Tooltip>
 
@@ -173,34 +170,29 @@ export function TopBar() {
               className={cn(
                 CHIP,
                 "hidden border-line bg-surface md:inline-flex",
-                connection?.eventStream === "connected" ? "text-ink-muted" : "text-ink-faint",
+                textToneClass[eventStream.tone],
               )}
             >
-              {connection?.eventStream === "connected" ? (
-                <Wifi className="h-3 w-3 text-accent" />
-              ) : connection?.eventStream === "disabled" ? (
+              {eventStream.key === "connected" ? (
+                <Wifi className="h-3 w-3" />
+              ) : eventStream.key === "disabled" ? (
                 <WifiOff className="h-3 w-3" />
               ) : (
-                <RefreshCw className="h-3 w-3 animate-spin text-warning" />
+                <RefreshCw className={cn("h-3 w-3", eventStream.key === "reconnecting" && "animate-spin")} />
               )}
-              SSE{" "}
-              {connection?.eventStream === "connected"
-                ? "ao vivo"
-                : connection?.eventStream === "disabled"
-                  ? "desativado"
-                  : "reconectando"}
+              {eventStream.label}
             </span>
           </Tooltip>
 
           {sync?.running ? (
-            <span className={cn(CHIP, "hidden border-accent/35 bg-accent/10 text-accent lg:inline-flex")}>
+            <span className={cn(CHIP, "hidden lg:inline-flex", chipToneClass.warning)}>
               <RefreshCw className="h-3 w-3 animate-spin" />
               {sync.phase || "Sincronizando"}
             </span>
           ) : null}
           {sync?.lastError ? (
             <Tooltip content={sync.lastError}>
-              <span className={cn(CHIP, "hidden border-clay-fill/35 bg-clay-fill/10 text-danger lg:inline-flex")}>
+              <span className={cn(CHIP, "hidden lg:inline-flex", chipToneClass.danger)}>
                 <ShieldAlert className="h-3 w-3" />
                 Falha na sincronização
               </span>
@@ -257,7 +249,7 @@ export function TopBar() {
             <Bell className="h-4 w-4" />
             {alertsUnread > 0 ? (
               <Badge
-                variant="accent"
+                variant="warning"
                 className="absolute -right-0.5 -top-0.5 min-w-[16px] justify-center px-1 py-0 text-[8px] leading-4 tracking-normal"
               >
                 {alertsUnread > 99 ? "99+" : alertsUnread}

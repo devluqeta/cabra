@@ -2,16 +2,14 @@ import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { RELIABILITY_DESCRIPTION, RELIABILITY_LABEL, QUOTA_STATE_LABEL } from "@/lib/format";
+import { badgeVariantForTone, dotToneClass } from "@/lib/tone";
+import { RELIABILITY_DESCRIPTION, RELIABILITY_LABEL } from "@/lib/format";
+import {
+  QUOTA_STATE_META,
+  RELIABILITY_TONE,
+  type SemanticTone,
+} from "@shared/semantics";
 import type { QuotaState, Reliability } from "@shared/types";
-
-const reliabilityVariant: Record<Reliability, "accent" | "info" | "warning" | "spark" | "neutral"> = {
-  official: "accent",
-  header: "info",
-  estimated: "warning",
-  manual: "spark",
-  unavailable: "neutral",
-};
 
 export function ReliabilityBadge({
   reliability,
@@ -23,7 +21,7 @@ export function ReliabilityBadge({
   withTooltip?: boolean;
 }) {
   const badge = (
-    <Badge variant={reliabilityVariant[reliability]} className={cn("gap-1", className)}>
+    <Badge variant={badgeVariantForTone(RELIABILITY_TONE[reliability])} className={cn("gap-1", className)}>
       {RELIABILITY_LABEL[reliability]}
     </Badge>
   );
@@ -35,18 +33,11 @@ export function ReliabilityBadge({
   );
 }
 
-const stateVariant: Record<QuotaState, "success" | "warning" | "danger" | "neutral"> = {
-  healthy: "success",
-  warning: "warning",
-  critical: "danger",
-  exhausted: "danger",
-  unknown: "neutral",
-};
-
 export function StateBadge({ state, className }: { state: QuotaState; className?: string }) {
+  const meta = QUOTA_STATE_META[state];
   return (
-    <Badge variant={stateVariant[state]} className={className} dot>
-      {QUOTA_STATE_LABEL[state]}
+    <Badge variant={badgeVariantForTone(meta.tone)} className={className} dot>
+      {meta.label}
     </Badge>
   );
 }
@@ -56,23 +47,15 @@ export function StatusDot({
   pulse,
   className,
 }: {
-  tone: "success" | "warning" | "danger" | "info" | "neutral" | "accent";
+  tone: SemanticTone;
   pulse?: boolean;
   className?: string;
 }) {
-  const color =
-    tone === "success"
-      ? "bg-success"
-      : tone === "warning"
-        ? "bg-warning"
-        : tone === "danger"
-          ? "bg-danger"
-          : tone === "info"
-            ? "bg-info"
-            : tone === "accent"
-              ? "bg-accent"
-              : "bg-ink-faint";
-  return <span className={cn("inline-block h-1.5 w-1.5 shrink-0 rounded-full", color, pulse && "live-dot", className)} />;
+  return (
+    <span
+      className={cn("inline-block h-1.5 w-1.5 shrink-0 rounded-full", dotToneClass[tone], pulse && "live-dot", className)}
+    />
+  );
 }
 
 export function IconBadge({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {

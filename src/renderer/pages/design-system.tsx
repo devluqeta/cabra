@@ -83,7 +83,7 @@ export function DesignSystemPage() {
       <PageHeader
         eyebrow="Referência viva"
         title="Design System"
-        subtitle="Preto, branco e vermelho neon: todos os tokens, componentes, estados e cores do Cabra em um único lugar. Use esta tela para validar qualquer alteração visual nos temas claro e escuro."
+        subtitle="Identidade Red Neon em preto, branco e vermelho, com cores semânticas independentes para estados operacionais. Use esta tela para validar qualquer alteração visual nos temas claro e escuro."
       />
 
       <div className="hero-band flex flex-wrap items-center justify-between gap-5 p-5">
@@ -92,7 +92,7 @@ export function DesignSystemPage() {
           <div>
             <div className="text-[15px] font-extrabold text-white">CABRA · Red Neon AI Control Center</div>
             <div className="text-[11px] font-medium text-white/65">
-              Preto, branco e vermelho em diferentes intensidades — sem verde, azul ou amarelo na interface.
+              A marca é preta, branca e vermelha. Verde, âmbar, vermelho e cinza aparecem apenas como estados reais — nunca como decoração.
             </div>
           </div>
         </div>
@@ -121,7 +121,7 @@ export function DesignSystemPage() {
       </section>
 
       <section>
-        <SectionHeading title="Tokens semânticos" description="Reagem automaticamente ao tema claro/escuro." />
+        <SectionHeading title="Tokens semânticos" description="Reagem ao tema. Sucesso/verde = conectado ou saudável; atenção/âmbar = conectando ou verificando; erro/vermelho = desconectado ou crítico; cinza = pausado, desativado ou desconhecido. O vermelho da marca nunca significa saúde." />
         <div className="surface-card grid grid-cols-3 gap-2 p-3 sm:grid-cols-5 lg:grid-cols-7">
           {SEMANTIC_SWATCHES.map((item) => (
             <div key={item.cls} className="flex flex-col gap-1.5">
@@ -268,7 +268,7 @@ export function DesignSystemPage() {
       </section>
 
       <section>
-        <SectionHeading title="Cards de métricas" description="Superfícies neutras com um detalhe vermelho cada." />
+        <SectionHeading title="Cards de métricas" description="Superfícies neutras; o detalhe de cor segue o significado do dado, não a marca." />
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <StatCard label="Provedores" value="12/14" icon={Network} tone="info" hint="Instância local" side="Conexões reais" />
           <StatCard label="Tokens" value="3,4 M" icon={Zap} tone="accent" hint="Entrada + saída" side="Hoje: 210 mil" />
@@ -282,7 +282,7 @@ export function DesignSystemPage() {
       <section>
         <SectionHeading
           title="Gráficos circulares"
-          description="Vermelho neon para uso, vermelho profundo para atenção, cinza para indisponível."
+          description="Verde para saudável, âmbar para atenção, vermelho para crítico e cinza para indisponível. A marca vermelha fica reservada a ações e destaques."
         />
         <Card>
           <CardContent className="flex flex-wrap items-center gap-6">

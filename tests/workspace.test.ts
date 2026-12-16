@@ -107,11 +107,99 @@ describe("Agent Workspace", () => {
     expect(waiting.active[0].state).toBe("waiting");
   });
 
-  it("deriva papéis observados a partir do nome do modelo ou título", () => {
+  it("não inventa papéis a partir do histórico e usa a identidade desconhecida", () => {
     seedHistory();
     const data = service([]).getWorkspace();
-    const slugs = data.recent.map((node) => node.roleSlug);
-    expect(slugs.every((slug) => typeof slug === "string" && slug.length > 0)).toBe(true);
+    for (const node of data.recent) {
+      expect(node.role).toBe("Agente não identificado");
+      expect(node.roleSlug).toBe("unknown");
+      expect(node.entity).toBe("session");
+      expect(node.roleEvidence).toBeTruthy();
+    }
+  });
+
+  it("reconcilia sessão ativa e histórico pela mesma chave, sem duplicar cartões", () => {
+    seedHistory();
+    const active: ActiveSessionInfo[] = [
+      {
+        id: "ses_frontend",
+        providerID: "openrouter",
+        modelID: "code-model",
+        modelName: "code-model",
+        providerName: "OpenRouter",
+        startedAt: "2026-12-15T12:00:00.000Z",
+        tokens: { ...EMPTY, totalTokens: 250, requests: 2 },
+      },
+    ];
+    const data = service(active).getWorkspace();
+    expect(data.active).toHaveLength(1);
+    expect(data.recent.map((node) => node.sessionID)).not.toContain("ses_frontend");
+    expect(data.counts.total).toBe(2);
+    expect(new Set([...data.active, ...data.recent].map((node) => node.id)).size).toBe(data.counts.total);
+  });
+
+  it("só declara agente com agentID real e subagente com parentID real", () => {
+    const active: ActiveSessionInfo[] = [
+      {
+        id: "ses_agent",
+        providerID: "openrouter",
+        modelID: "code-model",
+        modelName: "code-model",
+        providerName: "OpenRouter",
+        agentID: "frontend-specialist",
+        startedAt: "2026-12-15T11:00:00.000Z",
+        tokens: { ...EMPTY, totalTokens: 10, requests: 1 },
+      },
+      {
+        id: "ses_sub",
+        providerID: "openrouter",
+        modelID: "code-model",
+        modelName: "code-model",
+        providerName: "OpenRouter",
+        parentID: "ses_agent",
+        startedAt: "2026-12-15T11:01:00.000Z",
+        tokens: { ...EMPTY, totalTokens: 5, requests: 1 },
+      },
+      {
+        id: "ses_plain",
+        providerID: "openrouter",
+        modelID: "code-model",
+        modelName: "code-model",
+        providerName: "OpenRouter",
+        startedAt: "2026-12-15T11:02:00.000Z",
+        tokens: { ...EMPTY, totalTokens: 1, requests: 1 },
+      },
+    ];
+    const data = service(active).getWorkspace();
+    const agent = data.active.find((node) => node.sessionID === "ses_agent");
+    const subagent = data.active.find((node) => node.sessionID === "ses_sub");
+    const plain = data.active.find((node) => node.sessionID === "ses_plain");
+    expect(agent).toMatchObject({ entity: "agent", role: "frontend-specialist", roleSlug: "frontend-specialist" });
+    expect(subagent).toMatchObject({ entity: "subagent", role: "Agente não identificado", roleSlug: "unknown" });
+    expect(subagent?.parentSessionID).toBe("ses_agent");
+    expect(subagent?.roleEvidence).toContain("parentID");
+    expect(plain).toMatchObject({ entity: "session", role: "Agente não identificado", roleSlug: "unknown" });
+  });
+
+  it("não conta a mesma sessão como ociosa e concluída ao mesmo tempo", () => {
+    seedHistory();
+    const active: ActiveSessionInfo[] = [
+      {
+        id: "ses_waiting",
+        providerID: "openrouter",
+        modelID: "code-model",
+        modelName: "code-model",
+        providerName: "OpenRouter",
+        startedAt: "2026-12-15T11:00:00.000Z",
+        tokens: { ...EMPTY, totalTokens: 10, requests: 1 },
+      },
+    ];
+    const data = service(active, "idle").getWorkspace();
+    expect(data.counts.idle).toBe(1);
+    expect(data.counts.completed).toBe(2);
+    const sum =
+      data.counts.active + data.counts.idle + data.counts.completed + data.counts.failed + data.counts.interrupted;
+    expect(sum).toBe(data.counts.total);
   });
 
   it("marca falhas registradas na atividade", () => {

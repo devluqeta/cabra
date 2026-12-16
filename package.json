@@ -1,7 +1,7 @@
 {
   "name": "opencode-control-center",
   "productName": "Cabra",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
   "description": "Cabra — AI control center for providers, models, quotas, agents and mascots",
   "license": "MIT",

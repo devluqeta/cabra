@@ -4,6 +4,7 @@ import type { AppEvent, BootstrapData } from "@shared/types";
 import { api } from "@/lib/api";
 import { qk } from "@/lib/query";
 import { useUiStore } from "@/store/ui";
+import { alertSourcePath } from "@shared/semantics";
 
 export function useOccEvents(): void {
   const queryClient = useQueryClient();
@@ -48,7 +49,7 @@ export function useOccEvents(): void {
           break;
         case "connection":
           if (event.connection) patchBootstrap({ connection: event.connection });
-          void queryClient.invalidateQueries({ queryKey: qk.providers });
+          invalidate();
           break;
         case "sync":
           if (event.sync) patchBootstrap({ sync: event.sync });
@@ -59,11 +60,18 @@ export function useOccEvents(): void {
           break;
         case "alert":
           if (event.alert) {
+            const sourcePath = alertSourcePath(event.alert);
             pushToast({
-              kind: event.alert.severity === "info" ? "info" : event.alert.severity,
+              kind: event.alert.severity,
               title: event.alert.title,
               message: event.alert.message,
+              dedupKey: event.alert.occurrenceKey,
+              action: sourcePath ? { label: "Ver origem", to: sourcePath } : { label: "Abrir alertas", to: "/alerts" },
+              durationMs: event.alert.severity === "error" ? 10_000 : 6_500,
             });
+            queryClient.setQueryData<BootstrapData>(qk.bootstrap, (previous) =>
+              previous ? { ...previous, alertsUnread: previous.alertsUnread + 1 } : previous,
+            );
             void queryClient.invalidateQueries({ queryKey: qk.alerts });
             void queryClient.invalidateQueries({ queryKey: qk.dashboard("today") });
             void queryClient.invalidateQueries({ queryKey: qk.dashboard("24h") });
@@ -80,6 +88,7 @@ export function useOccEvents(): void {
               kind: event.toast.kind,
               title: event.toast.title,
               message: event.toast.message,
+              dedupKey: `${event.toast.kind}|${event.toast.title}|${event.toast.message ?? ""}`,
             });
           }
           break;

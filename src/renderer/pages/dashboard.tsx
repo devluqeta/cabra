@@ -38,6 +38,7 @@ import { QuotaMeter } from "@/components/quota/quota-meter";
 import { ProviderRingsGrid } from "@/components/quota/provider-quota-rings";
 import { UsageAreaChart, type UsageMetric } from "@/components/charts/usage-chart";
 import { useDashboard, useWorkspace } from "@/hooks/use-api";
+import { useConnection } from "@/hooks/use-connection";
 import { useAsyncAction } from "@/hooks/use-action";
 import { useNow } from "@/hooks/use-now";
 import { useUiStore } from "@/store/ui";
@@ -72,6 +73,7 @@ export function DashboardPage() {
   const now = useNow(10_000);
   const { data, isLoading, isError, error, refetch } = useDashboard(period);
   const workspace = useWorkspace();
+  const connectionStatus = useConnection();
   const { run, pendingKey } = useAsyncAction();
   const navigate = useNavigate();
 
@@ -95,7 +97,10 @@ export function DashboardPage() {
     .slice(0, 6);
   const topModels = data.topModels.slice(0, 5);
   const maxModelTokens = Math.max(1, ...topModels.map((model) => model.usage.totalTokens));
-  const showDisconnected = data.connection.state !== "connected";
+  // The banner and the header derive from the same ConnectionView, so the
+  // dashboard can never claim a different state than the rest of the app.
+  const connection = connectionStatus.view;
+  const showDisconnected = connection.key !== "connected";
   const alerts = data.alerts.slice(0, 4);
   const nearLimit = data.nearLimit.slice(0, 8);
 
@@ -144,25 +149,21 @@ export function DashboardPage() {
         <div
           className={cn(
             "flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
-            data.monitoringPaused
-              ? "border-warning/20 bg-warning/[0.05]"
-              : "border-danger/20 bg-danger/[0.05]",
+            connection.tone === "danger"
+              ? "border-danger/20 bg-danger/[0.05]"
+              : "border-warning/20 bg-warning/[0.05]",
           )}
         >
           <div className="flex items-start gap-2.5">
-            {data.monitoringPaused ? (
-              <Pause className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-            ) : (
+            {connection.tone === "danger" ? (
               <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+            ) : (
+              <Pause className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             )}
             <div>
-              <div className="text-[12px] font-medium text-ink">
-                {data.monitoringPaused ? "Monitoramento pausado" : "OpenCode Desktop não conectado"}
-              </div>
+              <div className="text-[12px] font-medium text-ink">{connection.label}</div>
               <div className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">
-                {data.monitoringPaused
-                  ? "A coleta está suspensa. O histórico existente continua disponível e nada é enviado para fora deste computador."
-                  : data.connection.lastError ?? "Abra o OpenCode Desktop para permitir a descoberta automática da API local."}
+                {connection.detail}
               </div>
             </div>
           </div>

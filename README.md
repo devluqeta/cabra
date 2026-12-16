@@ -39,10 +39,14 @@ credenciais para servidores externos do aplicativo.
   para a direita, sobre **fundo vermelho sólido** — o ícone oficial do aplicativo,
   presente no executável, instalador, bandeja, atalhos e na própria interface.
   Arte vetorial mestre: [`src/renderer/assets/brand/cabra-mark.svg`](src/renderer/assets/brand/cabra-mark.svg).
-- **Preto, branco e vermelho neon** (`#FF1738` / `#E5092F`). Nenhuma outra cor de sistema:
-  verde, amarelo e azul saíram da interface.
-- **O vermelho direciona o olhar**: ações, navegação ativa, indicadores, gráficos e
+- **Preto, branco e vermelho neon** (`#FF1738` / `#E5092F`) na marca. **Estados
+  operacionais** usam cores semânticas independentes: verde = conectado/saudável,
+  âmbar = conectando/atenção, vermelho de estado = desconectado/erro, cinza =
+  pausado/desativado/desconhecido. O vermelho da marca nunca significa saúde.
+- **O vermelho direciona o olhar**: ações, navegação ativa, indicadores de marca e
   detalhes de destaque. Preto e branco sustentam a estrutura.
+- **Status sempre coerente**: cabeçalho, sidebar, painel, provedores, cotas,
+  diagnóstico e workspace derivam do mesmo estado observado, sem simulação.
 - **Sidebar preta** nos dois temas, com item ativo em vermelho neon.
 - **Tema claro, escuro e automático**, com alternância instantânea e persistente.
 - Design system oficial: [DESIGN.md](DESIGN.md) · referência viva em **Design System** (`/#/design`).
@@ -78,7 +82,15 @@ Todas as telas são capturadas por `npm run screenshots` em `artifacts/visual/`.
   compartilhadas como um único anel, origem da informação (OFICIAL / CABEÇALHO /
   ESTIMADO / MANUAL / INDISPONÍVEL) e contagem regressiva de reset.
 - **Agent Workspace**: escritório visual, quadro Kanban, lista e linha do tempo
-  montados **somente** a partir de sessões e eventos reais do OpenCode.
+  montados **somente** a partir de sessões e eventos reais do OpenCode. Sessões,
+  tarefas e subagentes são reconciliados por IDs reais; sem evidência de agente, o
+  cartão mostra “Agente não identificado”. Veja [docs/workspace.md](docs/workspace.md).
+- **Alertas persistentes por categoria** (sucesso, informação, atenção e erro), com
+  leitura, filtros, limpeza, deduplicação e link para a tela de origem. Veja
+  [docs/notifications.md](docs/notifications.md).
+- **Conexão única e observada**: um só estado alimenta todas as telas; SSE, descoberta,
+  provedores e cotas usam os mesmos seletores semânticos. Veja
+  [docs/connection-state.md](docs/connection-state.md) e [docs/status-colors.md](docs/status-colors.md).
 - **Mascotes originais**: oito personagens vetoriais + a Cabra oficial, com estados
   animados, associação por agente e modo flutuante arrastável.
 - **Atividade em tempo real** via SSE com reconexão e reconciliação com o histórico.
@@ -150,7 +162,7 @@ pela primeira vez:
 
 ```
 src/
-  shared/    tipos e matemática de cota
+  shared/    tipos, matemática de cota, seletores semânticos e contrato da janela
   main/      descoberta, importação, SQLite, cofre, adaptadores, alertas, IPC, migração
   renderer/  React, design system, temas, páginas, gráficos radiais, workspace, mascotes
     components/brand/        marca oficial (vetor), ícone e logos de provedores
@@ -158,11 +170,14 @@ src/
     themes/                  ThemeProvider claro/escuro/automático
     assets/brand/            SVG mestre da cabra + PNGs gerados
     assets/providers/        glifos de marca gerados
-tests/       unitários + integração (importação, workspace, segurança, marca, tema, migração)
+tests/       unitários + integração (importação, workspace, semântica, janela, segurança, marca, tema, migração)
 scripts/     build, smoke, screenshots, ícones oficiais, glifos de marca, varredura de segredos
 ```
 
-Detalhes do design em [DESIGN.md](DESIGN.md), arquitetura em [RELATORIO.md](RELATORIO.md).
+Detalhes do design em [DESIGN.md](DESIGN.md), arquitetura em [RELATORIO.md](RELATORIO.md),
+conexão em [docs/connection-state.md](docs/connection-state.md), cores de estado em
+[docs/status-colors.md](docs/status-colors.md), notificações em
+[docs/notifications.md](docs/notifications.md) e workspace em [docs/workspace.md](docs/workspace.md).
 
 ### Provedores suportados
 
@@ -224,10 +239,15 @@ each provider actually reports — no fabricated percentages, no credential uplo
 
 ### Identity — Red Neon
 
-- **Black, white and neon red** (`#FF1738` / `#E5092F`): a single, unmistakable system palette.
+- **Red Neon identity**: black, white and neon red for the brand. Operational states use
+  independent semantic colours: green = connected/healthy, amber = connecting/attention,
+  state red = disconnected/error, gray = paused/disabled/unknown. Brand red never means
+  healthy.
 - **Official Cabra mark**: a full-body goat in side profile on a solid red background —
   the app icon, installer, tray, shortcuts and in-app brand.
 - **Black sidebar**, red active state and neutral surfaces; red directs the eye.
+- **One observed connection state** shared by header, sidebar, dashboard, providers,
+  quotas, diagnostics and workspace.
 - **Real provider logos** keep their official colours (third-party brand exception).
 - **Light/dark/automatic themes** and a documented design system ([DESIGN.md](DESIGN.md)).
 

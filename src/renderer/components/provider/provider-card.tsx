@@ -5,17 +5,16 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
 import { ReliabilityBadge, StateBadge, StatusDot } from "@/components/common/status";
-import { CONNECTION_LABEL, formatCompact, formatNumber, formatPercent, formatUsd, providerPath, reliabilityTone } from "@/lib/format";
+import { formatCompact, formatNumber, formatPercent, formatUsd, providerPath } from "@/lib/format";
+import { chipToneClass, textToneClass } from "@/lib/tone";
 import { cn } from "@/lib/utils";
+import {
+  PROVIDER_CONNECTION_META,
+  QUOTA_STATE_META,
+  RELIABILITY_TONE,
+  providerConnectionTone,
+} from "@shared/semantics";
 import type { ProviderSummary, Reliability } from "@shared/types";
-
-const connectionTone: Record<ProviderSummary["connection"], "success" | "warning" | "danger" | "neutral" | "info"> = {
-  connected: "success",
-  observed: "info",
-  detected: "neutral",
-  error: "danger",
-  disabled: "neutral",
-};
 
 export function ProviderCard({
   provider,
@@ -50,9 +49,9 @@ export function ProviderCard({
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-ink-faint">
             <span className="inline-flex items-center gap-1.5">
-              <StatusDot tone={connectionTone[provider.connection]} pulse={provider.connection === "connected" && provider.monitoring} />
-              <span className={connectionTone[provider.connection] === "success" ? "text-success" : "text-ink-muted"}>
-                {CONNECTION_LABEL[provider.connection]}
+              <StatusDot tone={providerConnectionTone(provider.connection)} pulse={provider.connection === "connected" && provider.monitoring} />
+              <span className={textToneClass[providerConnectionTone(provider.connection)]}>
+                {PROVIDER_CONNECTION_META[provider.connection].label}
               </span>
             </span>
             <span className="text-ink-faint/40">·</span>
@@ -90,13 +89,7 @@ export function ProviderCard({
                 <span
                   className={cn(
                     "shrink-0 text-[10px] tabular",
-                    limit.state === "healthy"
-                      ? "text-ink-soft"
-                      : limit.state === "warning"
-                        ? "text-warning"
-                        : limit.state === "critical" || limit.state === "exhausted"
-                          ? "text-danger"
-                          : "text-ink-faint",
+                    textToneClass[QUOTA_STATE_META[limit.state].tone],
                   )}
                 >
                   {limit.percentUsed !== undefined ? formatPercent(limit.percentUsed, 1) : "—"}
@@ -135,7 +128,7 @@ export function ProviderCard({
           ) : null}
           {provider.freeModelIDs.length ? (
             <Tooltip content={`${provider.freeModelIDs.length} modelos gratuitos identificados`}>
-              <span className="inline-flex items-center gap-1 text-[9px] text-success">
+              <span className="inline-flex items-center gap-1 text-[9px] text-info">
                 <Wallet className="h-3 w-3" />
                 {provider.freeModelIDs.length}
               </span>
@@ -187,7 +180,7 @@ export function ReliabilityLegend() {
     <div className="flex flex-wrap items-center gap-3 text-[9px] text-ink-faint">
       {items.map((item) => (
         <span key={item.key} className="inline-flex items-center gap-1.5">
-          <span className={cn("inline-flex rounded-full border px-1.5 py-0 text-[8px] font-semibold uppercase tracking-wide", reliabilityTone(item.key))}>
+          <span className={cn("inline-flex rounded-full border px-1.5 py-0 text-[8px] font-semibold uppercase tracking-wide", chipToneClass[RELIABILITY_TONE[item.key]])}>
             {item.label}
           </span>
         </span>

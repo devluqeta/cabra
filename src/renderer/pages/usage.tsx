@@ -228,7 +228,7 @@ export function UsagePage() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Requisições" value={data ? formatNumber(data.totals.requests) : "—"} hint="Mensagens assistentes com uso" icon={RefreshCw} />
         <StatCard label="Tokens" value={data ? formatCompact(data.totals.totalTokens) : "—"} hint={`Média ${formatCompact(avgTokens)}/req.`} icon={Zap} tone="accent" />
-        <StatCard label="Custo" value={data ? formatUsd(data.totals.costUsd) : "—"} hint="Conforme informado pelo OpenCode" icon={Coins} tone="success" />
+        <StatCard label="Custo" value={data ? formatUsd(data.totals.costUsd) : "—"} hint="Conforme informado pelo OpenCode" icon={Coins} tone="neutral" />
         <StatCard label="Provedores" value={data ? formatNumber(byProvider.length) : "—"} hint={data ? `${byModel.length} modelos usados` : undefined} icon={ChartNoAxesColumn} tone="info" />
       </div>
 

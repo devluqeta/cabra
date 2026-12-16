@@ -16,6 +16,9 @@ export interface AlertServiceDeps {
 }
 
 export class AlertService {
+  private readonly disconnectGenerations = new Map<string, number>();
+  private readonly disconnectedProviders = new Set<string>();
+
   constructor(private readonly deps: AlertServiceDeps) {}
 
   evaluate(limits: QuotaLimit[], now = new Date()): AlertRecord[] {
@@ -106,8 +109,11 @@ export class AlertService {
   providerDisconnected(providerName: string, providerID: string, message: string): AlertRecord | null {
     const settings = this.deps.settings.get();
     if (!settings.alerts.enabled || !settings.alerts.providerDisconnect) return null;
+    // A steady disconnected state must never create one alert per hour. The
+    // transition is recorded once; a new occurrence requires a real reconnect.
+    if (this.disconnectedProviders.has(providerID)) return null;
     const now = new Date();
-    const bucket = now.toISOString().slice(0, 13);
+    const generation = this.disconnectGenerations.get(providerID) ?? 0;
     const alert: AlertRecord = {
       id: `alr_${crypto.randomUUID()}`,
       createdAt: now.toISOString(),
@@ -116,7 +122,32 @@ export class AlertService {
       title: `${providerName}: conexão interrompida`,
       message,
       providerID,
-      occurrenceKey: `provider|${providerID}|disconnected|${bucket}`,
+      occurrenceKey: `provider|${providerID}|disconnected|gen:${generation}`,
+      read: false,
+      dismissed: false,
+      nativeShown: false,
+    };
+    const inserted = this.insertSimple(alert);
+    if (inserted) this.disconnectedProviders.add(providerID);
+    return inserted;
+  }
+
+  providerReconnected(providerName: string, providerID: string, message: string): AlertRecord | null {
+    if (!this.disconnectedProviders.delete(providerID)) return null;
+    const generation = (this.disconnectGenerations.get(providerID) ?? 0) + 1;
+    this.disconnectGenerations.set(providerID, generation);
+    const settings = this.deps.settings.get();
+    if (!settings.alerts.enabled) return null;
+    const now = new Date();
+    const alert: AlertRecord = {
+      id: `alr_${crypto.randomUUID()}`,
+      createdAt: now.toISOString(),
+      kind: "provider.reconnected",
+      severity: "success",
+      title: `${providerName}: conexão restabelecida`,
+      message,
+      providerID,
+      occurrenceKey: `provider|${providerID}|reconnected|gen:${generation - 1}`,
       read: false,
       dismissed: false,
       nativeShown: false,
@@ -155,7 +186,7 @@ export class AlertService {
       severity: "error",
       title: "Sincronização com falha",
       message,
-      occurrenceKey: `sync|${scope}|${now.toISOString().slice(0, 13)}`,
+      occurrenceKey: `sync|${scope}|${now.toISOString().slice(0, 10)}`,
       read: false,
       dismissed: false,
       nativeShown: false,
@@ -180,7 +211,12 @@ export class AlertService {
     this.deps.recordActivity({
       id: `act_${crypto.randomUUID()}`,
       at: inserted.createdAt,
-      kind: "quota.alert",
+      kind:
+        inserted.kind === "sync.failed"
+          ? "sync"
+          : inserted.kind.startsWith("provider.")
+            ? "connection"
+            : "quota.alert",
       severity: inserted.severity,
       title: inserted.title,
       detail: inserted.message,

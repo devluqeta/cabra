@@ -4,11 +4,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ================================================================== */
-/* CABRA — Design System (Cabra 3.2)                                  */
+/* CABRA — Design System (Cabra 3.3)                                  */
 /* Identidade RED NEON: preto, branco e vermelho.                     */
-/* Fundos brancos e pretos, superfícies neutras, elementos vermelhos, */
-/* gráficos vermelhos e detalhes de vermelho neon. Fonte da verdade:  */
-/* DESIGN.md. Nenhum hex solto em componente: sempre um token.        */
+/* A marca continua vermelha; estados operacionais usam tokens        */
+/* semânticos independentes (verde/âmbar/vermelho/cinza). Vermelho    */
+/* nunca representa um estado saudável ou conectado.                  */
+/* Fonte da verdade: DESIGN.md. Nenhum hex solto em componente.       */
 /* ================================================================== */
 @theme {
   --font-sans: "Nunito", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -60,15 +61,16 @@
   --color-accent-dim: #b80020;
   --color-accent-ink: #ffffff;
   --color-focus: #ff1738;
-  --color-success: #b80020;
-  --color-success-dim: #780014;
-  --color-info: #777777;
+  /* Estados semânticos: independentes da marca vermelha. */
+  --color-success: #15803d;
+  --color-success-dim: #166534;
+  --color-info: #6b7280;
   --color-spark: #ff5269;
   --color-spark-ink: #c50e28;
-  --color-warning: #c50e28;
-  --color-warning-fill: #ff1738;
-  --color-danger: #780014;
-  --color-clay-fill: #b80020;
+  --color-warning: #b45309;
+  --color-warning-fill: #d97706;
+  --color-danger: #b91c1c;
+  --color-clay-fill: #dc2626;
   --color-on-danger: #ffffff;
   --color-header: #ffffff;
 
@@ -119,13 +121,13 @@
   --color-accent-dim: #b80020;
   --color-accent-ink: #090909;
   --color-focus: #ff5269;
-  --color-success: #ff5269;
-  --color-success-dim: #b80020;
+  --color-success: #4ade80;
+  --color-success-dim: #22c55e;
   --color-info: #b8b8b8;
   --color-spark: #ff5269;
   --color-spark-ink: #ff7a93;
-  --color-warning: #ff5269;
-  --color-warning-fill: #ff1738;
+  --color-warning: #fbbf24;
+  --color-warning-fill: #f59e0b;
   --color-danger: #ff7a93;
   --color-clay-fill: #ff5269;
   --color-on-danger: #090909;

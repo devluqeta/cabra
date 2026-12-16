@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/common/status";
 import { CabraMark } from "@/components/brand/cabra-mark";
 import { useBootstrap } from "@/hooks/use-api";
+import { useConnection } from "@/hooks/use-connection";
 import { useUiStore } from "@/store/ui";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -88,9 +89,7 @@ export function Sidebar() {
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggle = useUiStore((state) => state.toggleSidebar);
   const alertsUnread = useAlertCount();
-  const { data } = useBootstrap();
-  const connection = data?.connection;
-  const paused = data?.monitoringPaused;
+  const { connection, paused, view } = useConnection();
 
   return (
     <aside
@@ -135,21 +134,16 @@ export function Sidebar() {
           )}
         >
           <div className={cn("flex items-center gap-2", collapsed && "flex-col gap-1.5")}>
-            <StatusDot
-              tone={paused ? "warning" : connection?.state === "connected" ? "success" : "danger"}
-              pulse={!paused && connection?.state === "connected"}
-            />
+            <StatusDot tone={view.tone} pulse={view.pulse} />
             {!collapsed ? (
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[10px] font-bold text-sidebar-muted">
-                  {paused
-                    ? "Monitoramento pausado"
-                    : connection?.state === "connected"
-                      ? "OpenCode conectado"
-                      : "OpenCode desconectado"}
-                </div>
+                <div className="truncate text-[10px] font-bold text-sidebar-muted">{view.label}</div>
                 <div className="mt-0.5 truncate text-[9px] text-sidebar-faint">
-                  {connection?.url ? connection.url.replace(/^https?:\/\//, "") : "Buscando instância local…"}
+                  {paused
+                    ? "Histórico disponível"
+                    : connection?.url
+                      ? connection.url.replace(/^https?:\/\//, "")
+                      : "Buscando instância local…"}
                 </div>
               </div>
             ) : null}
@@ -227,7 +221,7 @@ function SidebarLink({
           </span>
           {!collapsed ? <span className="flex-1 truncate">{entry.label}</span> : null}
           {!collapsed && entry.badge === "alerts" && alertsUnread > 0 ? (
-            <Badge variant="accent" className="min-w-[18px] justify-center px-1 py-0 text-[9px] tracking-normal">
+            <Badge variant="warning" className="min-w-[18px] justify-center px-1 py-0 text-[9px] tracking-normal">
               {alertsUnread > 99 ? "99+" : alertsUnread}
             </Badge>
           ) : null}
@@ -328,7 +322,7 @@ function DrawerLink({
           </span>
           <span className="flex-1">{entry.label}</span>
           {entry.badge === "alerts" && alertsUnread > 0 ? (
-            <Badge variant="accent" className="px-1.5 py-0 text-[9px]">
+            <Badge variant="warning" className="px-1.5 py-0 text-[9px]">
               {alertsUnread}
             </Badge>
           ) : null}

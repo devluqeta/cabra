@@ -16,7 +16,7 @@ const buttonVariants = cva(
         primary:
           "border-transparent bg-accent text-accent-ink hover:bg-accent-soft hover:shadow-[0_0_0_3px_var(--cabra-glow)] active:translate-y-[1px]",
         success:
-          "border-transparent bg-success text-on-danger hover:bg-accent-soft active:translate-y-[1px]",
+          "border-transparent bg-success text-on-danger hover:bg-success-dim active:translate-y-[1px]",
         warning:
           "border-transparent bg-warning-fill text-night hover:brightness-110 active:translate-y-[1px]",
         secondary:

@@ -179,7 +179,7 @@ export function QuotasPage() {
                 : "border-transparent text-ink-muted hover:bg-panel hover:text-ink-soft",
             )}
           >
-            <span className={cn("h-1.5 w-1.5 rounded-full", option.value === "official" ? "bg-success" : option.value === "header" ? "bg-info" : option.value === "estimated" ? "bg-warning" : option.value === "manual" ? "bg-accent" : "bg-ink-faint")} />
+            <span className={cn("h-1.5 w-1.5 rounded-full", option.value === "official" ? "bg-success" : option.value === "header" ? "bg-info" : option.value === "estimated" ? "bg-warning" : option.value === "manual" ? "bg-ink-faint" : "bg-ink-faint")} />
             {option.label}
             <span className="text-[9px] text-ink-faint">{counts[option.value]}</span>
           </button>

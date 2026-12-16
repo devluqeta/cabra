@@ -3,8 +3,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Tons do Red Neon: vermelho em intensidades diferentes + neutros.
- * O estado nunca depende só da cor — sempre acompanha ícone e texto.
+ * Tons do Red Neon na marca e neutros na estrutura. Estados operacionais
+ * (success/warning/danger/info) usam tokens semânticos e nunca dependem só
+ * da cor: sempre acompanham ícone e texto.
  */
 const badgeVariants = cva(
   "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase leading-4 tracking-[0.08em]",

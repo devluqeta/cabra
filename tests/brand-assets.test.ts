@@ -155,7 +155,7 @@ describe("Marca Cabra 3.2 — cabra de corpo inteiro sobre fundo vermelho", () =
   it("identifica o produto e a versão nos metadados", () => {
     const pkg = JSON.parse(readText("package.json"));
     expect(pkg.productName).toBe("Cabra");
-    expect(pkg.version).toBe("3.2.0");
+    expect(pkg.version).toBe("3.3.0");
     expect(pkg.scripts["brand:art"]).toBeTruthy();
     const builder = readText("electron-builder.yml");
     expect(builder).toContain("appId: com.devluqeta.opencodecontrolcenter");

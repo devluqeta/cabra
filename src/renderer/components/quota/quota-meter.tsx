@@ -19,15 +19,9 @@ import {
 import { formatCountdown } from "@shared/quota";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
+import { textToneClass } from "@/lib/tone";
+import { QUOTA_STATE_META, quotaStateTone } from "@shared/semantics";
 import type { QuotaLimit } from "@shared/types";
-
-const progressTone: Record<string, "success" | "warning" | "danger" | "neutral" | "accent"> = {
-  healthy: "success",
-  warning: "warning",
-  critical: "danger",
-  exhausted: "danger",
-  unknown: "neutral",
-};
 
 export function QuotaMeter({
   limit,
@@ -96,13 +90,7 @@ export function QuotaMeter({
           <span
             className={cn(
               "font-display text-[21px] font-semibold leading-none tracking-[-0.02em] tabular",
-              limit.state === "healthy"
-                ? "text-success"
-                : limit.state === "warning"
-                  ? "text-warning"
-                  : limit.state === "critical" || limit.state === "exhausted"
-                    ? "text-danger"
-                    : "text-ink-faint",
+              textToneClass[QUOTA_STATE_META[limit.state].tone],
             )}
           >
             {available ? formatPercent(limit.percentUsed, 1) : "—"}
@@ -114,7 +102,7 @@ export function QuotaMeter({
 
       <div className="mt-2">
         {available ? (
-          <Progress value={percent} tone={progressTone[limit.state]} />
+          <Progress value={percent} tone={quotaStateTone(limit.state)} />
         ) : (
           <div className="pattern-stripes h-1.5 w-full rounded-full bg-ink/[0.04]" aria-hidden />
         )}

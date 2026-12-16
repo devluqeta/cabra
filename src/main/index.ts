@@ -5,6 +5,7 @@ import { AppContext, createDpapiCipher } from "./app-context";
 import { registerIpc } from "./ipc";
 import { safeErrorMessage } from "./lib/errors";
 import { migrateLegacyUserData } from "./lib/data-migration";
+import { windowChromeOptions } from "../shared/window";
 
 const APP_ID = "com.devluqeta.opencodecontrolcenter";
 const isDevelopment = Boolean(process.env.VITE_DEV_SERVER_URL) || !app.isPackaged;
@@ -19,6 +20,18 @@ let tray: Tray | null = null;
 let quitting = false;
 let disposeIpc: (() => void) | null = null;
 let unsubscribeEvents: (() => void) | null = null;
+
+// Apply an isolated profile (clean-install/smoke tests) *before* the single
+// instance lock, so a test profile never collides with a running app.
+const overrideDataDir = process.env.OCC_DATA_DIR;
+if (overrideDataDir) {
+  try {
+    fs.mkdirSync(overrideDataDir, { recursive: true });
+    app.setPath("userData", overrideDataDir);
+  } catch {
+    // fall back to the default profile
+  }
+}
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -36,18 +49,7 @@ async function bootstrap(): Promise<void> {
   app.setName("Cabra");
   Menu.setApplicationMenu(null);
   configurePermissions();
-  // Allow an isolated profile (clean-install tests). Never required for normal use.
-  const overrideDataDir = process.env.OCC_DATA_DIR;
-  if (overrideDataDir) {
-    try {
-      fs.mkdirSync(overrideDataDir, { recursive: true });
-      app.setPath("userData", overrideDataDir);
-    } catch {
-      // fall back to the default profile
-    }
-  } else {
-    migrateUserData();
-  }
+  if (!overrideDataDir) migrateUserData();
   const dataDir = app.getPath("userData");
   const cipher = createDpapiCipher();
   context = new AppContext({
@@ -129,11 +131,7 @@ function createWindow(): void {
     title: "Cabra",
     icon: iconPath ?? undefined,
     autoHideMenuBar: true,
-    titleBarStyle: process.platform === "win32" ? "hidden" : "default",
-    titleBarOverlay:
-      process.platform === "win32"
-        ? { color: "#000000", symbolColor: "#ffffff", height: 46 }
-        : undefined,
+    ...windowChromeOptions(process.platform),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,

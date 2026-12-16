@@ -145,4 +145,27 @@ describe("AlertService — patamares reais e deduplicação", () => {
     expect(first).not.toBeNull();
     expect(second).toBeNull();
   });
+
+  it("uma desconexão contínua gera um alerta e a reconexão gera um sucesso", () => {
+    const service = createService();
+    const disconnected = service.providerDisconnected("OpenCode Desktop", "opencode", "stream caiu");
+    expect(disconnected?.severity).toBe("warning");
+    expect(service.providerDisconnected("OpenCode Desktop", "opencode", "stream caiu")).toBeNull();
+    const reconnected = service.providerReconnected("OpenCode Desktop", "opencode", "stream voltou");
+    expect(reconnected?.severity).toBe("success");
+    expect(reconnected?.kind).toBe("provider.reconnected");
+    expect(service.providerReconnected("OpenCode Desktop", "opencode", "stream voltou")).toBeNull();
+    const nextDrop = service.providerDisconnected("OpenCode Desktop", "opencode", "stream caiu de novo");
+    expect(nextDrop).not.toBeNull();
+    expect(nextDrop?.occurrenceKey).toContain("gen:1");
+    expect(db.listAlerts()).toHaveLength(3);
+  });
+
+  it("uma falha de sincronização persistente não vira um alerta por hora", () => {
+    const service = createService();
+    const first = service.syncFailed("usage", "openCode indisponível");
+    expect(first).not.toBeNull();
+    expect(service.syncFailed("usage", "openCode indisponível")).toBeNull();
+    expect(service.syncFailed("quotas", "openCode indisponível")).not.toBeNull();
+  });
 });

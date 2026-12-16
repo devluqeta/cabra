@@ -230,6 +230,10 @@ export interface ActiveSessionInfo {
   modelName: string;
   providerName: string;
   title?: string;
+  /** Present only when OpenCode itself reports the session parent. */
+  parentID?: string;
+  /** Present only when OpenCode itself reports an agent identifier. */
+  agentID?: string;
   startedAt: string;
   tokens: UsageTotals;
 }
@@ -331,6 +335,7 @@ export type AlertKind =
   | "quota.exhausted"
   | "quota.reset"
   | "provider.disconnected"
+  | "provider.reconnected"
   | "credential.invalid"
   | "model.unavailable"
   | "limit.changed"
@@ -851,8 +856,20 @@ export interface CredentialImportSettings {
 
 export type AgentState = "idle" | "working" | "analyzing" | "tools" | "waiting" | "done" | "failed" | "interrupted";
 
+/**
+ * What the observed record actually is. A session is a task, never an agent,
+ * unless OpenCode reports an agent identifier for it. A parent ID proves a
+ * subagent relationship.
+ */
+export type WorkspaceEntity = "agent" | "subagent" | "session";
+
 export interface AgentNode {
+  /** Stable identity used by React keys and reconciliation. */
+  id: string;
   sessionID: string;
+  parentSessionID: string | null;
+  agentID: string | null;
+  entity: WorkspaceEntity;
   title: string | null;
   providerID: string;
   providerName: string;
@@ -860,6 +877,8 @@ export interface AgentNode {
   modelName: string;
   role: string;
   roleSlug: string;
+  /** Short, human-readable explanation of the identity evidence. */
+  roleEvidence: string | null;
   state: AgentState;
   startedAt: string;
   updatedAt: string;

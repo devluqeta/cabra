@@ -33,15 +33,10 @@ import { useNow } from "@/hooks/use-now";
 import { useUiStore } from "@/store/ui";
 import { api } from "@/lib/api";
 import { TIMEZONE, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
+import { badgeVariantForTone, bandToneClass, bubbleToneClass } from "@/lib/tone";
 import { cn, errorMessage } from "@/lib/utils";
-import type { AppDiagnostics, ConnectionStatus, DiagnosticStep } from "@shared/types";
-
-const SSE_LABEL: Record<ConnectionStatus["eventStream"], string> = {
-  connected: "conectado",
-  reconnecting: "reconectando",
-  disconnected: "desconectado",
-  disabled: "desativado",
-};
+import { ConnectionView, connectionView, eventStreamView, type SemanticTone } from "@shared/semantics";
+import type { AppDiagnostics, DiagnosticStep } from "@shared/types";
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
@@ -50,12 +45,21 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024 ** index).toLocaleString("pt-BR", { maximumFractionDigits: index === 0 ? 0 : 1 })} ${units[index]}`;
 }
 
-function stepTone(state: DiagnosticStep["state"]): "success" | "warning" | "danger" | "neutral" {
+function stepTone(state: DiagnosticStep["state"]): SemanticTone {
   if (state === "ok") return "success";
   if (state === "warning") return "warning";
   if (state === "error") return "danger";
   return "neutral";
 }
+
+const CONNECTION_VALUE: Record<ConnectionView["key"], string> = {
+  connected: "Conectada",
+  connecting: "Conectando",
+  disconnected: "Desconectada",
+  error: "Erro",
+  paused: "Pausada",
+  unknown: "—",
+};
 
 export function DiagnosticsPage() {
   const { data, isLoading, isError, error, refetch, isFetching } = useDiagnostics();
@@ -70,6 +74,10 @@ export function DiagnosticsPage() {
   const connection = diagnostics?.connection ?? bootstrap?.connection;
   const system = diagnostics?.system ?? bootstrap?.system;
   const sync = diagnostics?.sync ?? bootstrap?.sync;
+  // Same selectors used by the header and sidebar: one observed snapshot,
+  // one semantic tone, everywhere.
+  const connectionState = connectionView(connection, bootstrap?.monitoringPaused);
+  const stream = eventStreamView(connection?.eventStream);
 
   const stepCounts = useMemo(() => {
     const steps = connection?.diagnostics ?? [];
@@ -89,11 +97,18 @@ export function DiagnosticsPage() {
         hint: "API local, banco e eventos em estado normal.",
       };
     }
-    if (connection.state === "error" || (diagnostics && !diagnostics.database.ok)) {
+    if (connection.state === "error" || connection.state === "disconnected" || (diagnostics && !diagnostics.database.ok)) {
       return {
-        label: "Requer atenção",
+        label: connection.state === "error" ? "Falha de conexão" : "Requer atenção",
         tone: "danger" as const,
         hint: connection.lastError ?? diagnostics?.database.message ?? "Verifique os itens abaixo.",
+      };
+    }
+    if (connection.state === "connecting") {
+      return {
+        label: "Conectando",
+        tone: "warning" as const,
+        hint: "Descoberta da API local em andamento.",
       };
     }
     return {
@@ -206,22 +221,14 @@ export function DiagnosticsPage() {
       <div
         className={cn(
           "flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
-          overall.tone === "success"
-            ? "border-success/20 bg-success/[0.05]"
-            : overall.tone === "danger"
-              ? "border-danger/25 bg-danger/[0.06]"
-              : "border-warning/20 bg-warning/[0.05]",
+          bandToneClass[overall.tone],
         )}
       >
         <div className="flex items-start gap-2.5">
           <span
             className={cn(
               "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border",
-              overall.tone === "success"
-                ? "border-success/25 bg-success/10 text-success"
-                : overall.tone === "danger"
-                  ? "border-danger/25 bg-danger/10 text-danger"
-                  : "border-warning/25 bg-warning/10 text-warning",
+              bubbleToneClass[overall.tone],
             )}
           >
             {overall.tone === "success" ? <CircleCheck className="h-4 w-4" /> : <CircleAlert className="h-4 w-4" />}
@@ -229,7 +236,7 @@ export function DiagnosticsPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12px] font-medium text-ink">Estado geral: {overall.label}</span>
-              <Badge variant={overall.tone === "success" ? "success" : overall.tone === "danger" ? "danger" : "warning"} dot>
+              <Badge variant={badgeVariantForTone(overall.tone)} dot>
                 {stepCounts.error > 0
                   ? `${stepCounts.error} erro(s)`
                   : stepCounts.warning > 0
@@ -254,16 +261,16 @@ export function DiagnosticsPage() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           label="API local"
-          value={connection?.state === "connected" ? "Conectada" : connection?.state === "error" ? "Erro" : connection?.state ?? "—"}
+          value={CONNECTION_VALUE[connectionState.key]}
           hint={connection?.url ?? "Endpoint não descoberto"}
-          tone={connection?.state === "connected" ? "success" : connection?.state === "error" ? "danger" : "warning"}
+          tone={connectionState.tone}
           icon={Server}
         />
         <StatCard
           label="Eventos SSE"
-          value={connection ? SSE_LABEL[connection.eventStream] : "—"}
+          value={stream.key === "connected" ? "Conectado" : stream.key === "reconnecting" ? "Reconectando" : stream.key === "disconnected" ? "Desconectado" : stream.key === "disabled" ? "Desativado" : "—"}
           hint={connection?.lastEventAt ? `último ${formatRelative(connection.lastEventAt, now)}` : "nenhum evento recebido"}
-          tone={connection?.eventStream === "connected" ? "success" : connection?.eventStream === "reconnecting" ? "warning" : "neutral"}
+          tone={stream.tone}
           icon={Radio}
         />
         <StatCard
@@ -295,7 +302,7 @@ export function DiagnosticsPage() {
                   Passos executados pela descoberta local. Nenhuma porta fixa é presumida.
                 </p>
               </div>
-              <Badge variant={connection?.eventStream === "connected" ? "success" : "neutral"}>
+              <Badge variant={badgeVariantForTone(stream.tone)}>
                 {diagnostics.connection.reconnectAttempts} tentativa(s)
               </Badge>
             </CardHeader>
@@ -485,7 +492,18 @@ export function DiagnosticsPage() {
                 <RefreshCw className="h-4 w-4 text-ink-faint" />
                 Sincronização
               </CardTitle>
-              <StatusDot tone={sync?.running ? "info" : sync?.lastError ? "danger" : "success"} pulse={sync?.running} />
+              <StatusDot
+                tone={
+                  sync?.running
+                    ? "info"
+                    : sync?.lastError
+                      ? "danger"
+                      : sync?.lastSyncAt
+                        ? "success"
+                        : "neutral"
+                }
+                pulse={sync?.running}
+              />
             </CardHeader>
             <CardContent className="space-y-2 pt-4">
               <SideRow label="Estado" value={sync?.running ? "em execução" : "ociosa"} />

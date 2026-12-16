@@ -154,7 +154,7 @@ export function reliabilityTone(reliability: Reliability): string {
     case "estimated":
       return "border-warning-fill/70 bg-warning-fill/20 text-warning";
     case "manual":
-      return "border-spark/50 bg-spark/14 text-spark-ink";
+      return "border-line bg-panel text-ink-muted";
     default:
       return "border-line bg-panel text-ink-faint";
   }

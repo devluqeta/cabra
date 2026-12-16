@@ -366,12 +366,18 @@ export class MonitorService {
         const providerName = this.deps.catalog.getProviderName(providerID);
         const modelName = this.deps.catalog.getModelName(providerID, modelID);
         const tokens = live?.tokens ?? this.sessionTokensFromDb(sessionID);
+        const title = typeof value.title === "string" && value.title.trim() ? value.title.trim() : undefined;
+        const parentID = firstString(value.parentID, value.parent_id, value.parentSessionID);
+        const agentID = firstString(value.agentID, value.agentId, value.agent);
         next.set(sessionID, {
           id: sessionID,
           providerID,
           modelID,
           modelName,
           providerName,
+          title,
+          parentID,
+          agentID,
           startedAt: live?.startedAt ?? this.startedAt,
           tokens,
         });
@@ -404,6 +410,7 @@ export class MonitorService {
   private onStreamConnected(): void {
     this.deps.discovery.setEventStream("connected");
     this.deps.discovery.markEventAt();
+    this.deps.alerts.providerReconnected("OpenCode Desktop", "opencode", "O canal de eventos em tempo real voltou a responder.");
     this.broadcast("connection");
   }
 
@@ -425,6 +432,7 @@ export class MonitorService {
   private onStreamReconnect(): void {
     this.deps.discovery.setEventStream("connected");
     this.deps.discovery.markEventAt();
+    this.deps.alerts.providerReconnected("OpenCode Desktop", "opencode", "O canal de eventos em tempo real voltou a responder.");
     this.scheduleEventImport();
     void this.refreshActiveSessions(true);
     this.broadcast("connection");
@@ -623,6 +631,17 @@ function safeInteger(value: unknown): number {
   const number = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(number) || number < 0) return 0;
   return Math.round(number);
+}
+
+function firstString(...values: unknown[]): string | undefined {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      const nested = (value as Record<string, unknown>).id;
+      if (typeof nested === "string" && nested.trim()) return nested.trim();
+    }
+  }
+  return undefined;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

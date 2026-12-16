@@ -172,3 +172,56 @@ describe("Design System Red Neon — tokens e linguagem visual", () => {
     expect(design).toContain("cabra de corpo inteiro");
   });
 });
+
+describe("Design System 3.3 — estados semânticos independentes da marca", () => {
+  it("define tokens semânticos próprios nos dois temas", () => {
+    const darkBlock = styles.slice(styles.indexOf(".dark {"));
+    expect(styles).toContain("--color-success: #15803d");
+    expect(styles).toContain("--color-danger: #b91c1c");
+    expect(styles).toContain("--color-warning: #b45309");
+    expect(darkBlock).toContain("--color-success: #4ade80");
+    expect(darkBlock).toContain("--color-warning: #fbbf24");
+  });
+
+  it("não reaproveita o vermelho da marca como estado saudável", () => {
+    const successToken = styles.match(/--color-success:\s*(#[0-9a-f]{6})/i)?.[1];
+    const accentToken = styles.match(/--color-accent:\s*(#[0-9a-f]{6})/i)?.[1];
+    expect(successToken?.toLowerCase()).not.toBe(accentToken?.toLowerCase());
+    expect(successToken?.toLowerCase()).not.toBe("#ff1738");
+    expect(successToken?.toLowerCase()).not.toBe("#e5092f");
+  });
+
+  it("toasts usam a categoria semântica e nunca o vermelho de marca para sucesso", () => {
+    const toaster = fs.readFileSync(
+      path.join(root, "src", "renderer", "components", "layout", "toaster.tsx"),
+      "utf8",
+    );
+    expect(toaster).toContain("border-success/40 bg-success/10 text-success");
+    expect(toaster).toContain("bg-danger");
+    expect(toaster).not.toContain("bg-accent");
+    expect(toaster).toContain('aria-label="Fechar');
+  });
+
+  it("componentes de status consomem os seletores compartilhados", () => {
+    const provider = fs.readFileSync(
+      path.join(root, "src", "renderer", "components", "provider", "provider-card.tsx"),
+      "utf8",
+    );
+    expect(provider).toContain("providerConnectionTone");
+    const topbar = fs.readFileSync(
+      path.join(root, "src", "renderer", "components", "layout", "topbar.tsx"),
+      "utf8",
+    );
+    expect(topbar).toContain("chipToneClass[view.tone]");
+    expect(topbar).not.toContain('connected ? "border-accent');
+  });
+
+  it("documenta as cores de estado", () => {
+    const doc = fs.readFileSync(path.join(root, "docs", "status-colors.md"), "utf8");
+    expect(doc).toContain("#15803D");
+    expect(doc).toContain("nunca");
+    const design = fs.readFileSync(path.join(root, "DESIGN.md"), "utf8");
+    expect(design).toContain("Sucesso/verde");
+    expect(design).toContain("Nunca");
+  });
+});

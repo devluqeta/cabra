@@ -78,6 +78,12 @@ export class OpenCodeDiscovery {
     this.server = null;
   }
 
+  markConnecting(): void {
+    if (this.status.state === "connected") return;
+    this.status.state = "connecting";
+    this.status.lastCheckedAt = new Date().toISOString();
+  }
+
   markError(message: string): void {
     this.status.state = "error";
     this.status.lastError = message;
@@ -93,6 +99,7 @@ export class OpenCodeDiscovery {
   }
 
   private async runDiscovery(settings: AppSettings, force: boolean): Promise<DiscoveredServer | null> {
+    this.markConnecting();
     const steps: DiagnosticStep[] = [];
     const manual = settings.opencode.mode === "manual";
     const service = this.readServiceFile(steps);

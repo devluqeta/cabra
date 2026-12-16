@@ -7,11 +7,11 @@ Aplicativo desktop para Windows 11 que monitora, em tempo real, o uso e as cotas
 ## 1. Visão geral
 
 - **Nome:** Cabra (anteriormente *OpenCode Control Center*; repositório renomeado para `devluqeta/cabra`)
-- **Versão:** 3.2.0
+- **Versão:** 3.3.0
 - **Plataforma:** Windows 11 x64
 - **Base:** Electron 39.8.10 (Chromium + Node.js 22) com `safeStorage` (DPAPI), notificações nativas e bandeja do sistema
 - **Interface:** React 19 + TypeScript estrito + Vite + Tailwind CSS 4 + Radix + TanStack Query + Zustand + Recharts + Lucide
-- **Identidade:** **Red Neon** — preto, branco e vermelho (`#FF1738` / `#E5092F`); cabra de corpo inteiro de perfil sobre fundo vermelho como ícone oficial; tema claro/escuro/automático; logos oficiais de provedores
+- **Identidade:** **Red Neon** — preto, branco e vermelho (`#FF1738` / `#E5092F`) na marca; cores semânticas independentes para estados (verde conectado/saudável, âmbar atenção, vermelho de estado para erro, cinza desconhecido); cabra de corpo inteiro de perfil sobre fundo vermelho como ícone oficial; tema claro/escuro/automático; logos oficiais de provedores
 - **Idioma:** Português (Brasil), fuso padrão `America/Sao_Paulo`
 - **Persistência:** SQLite local (`node:sqlite`) com migrações, índices e histórico
 - **Instalador:** `npm run package:win` → `release/Cabra-<versão>-Setup.exe` (NSIS x64)
@@ -26,7 +26,7 @@ Não há toolchain Rust/cargo instalada na máquina. O Electron oferece exatamen
 
 ```
 src/
-  shared/            tipos e matemática de cota (usados por main e renderer)
+  shared/            tipos, matemática de cota, seletores semânticos e contrato da janela
   main/
     lib/             logger, erros, HTTP, caminhos, database (SQLite)
     services/        settings, vault, discovery, opencode-client, catalog,
@@ -39,7 +39,7 @@ src/
     components/      kit próprio (Radix), layout, cotas, gráficos, listas
     pages/           Painel, Provedores, Modelos, Cotas, Uso, Atividade,
                      Alertas, Configurações, Diagnóstico
-    hooks/           consultas TanStack Query e eventos em tempo real
+    hooks/           consultas TanStack Query, eventos e conexão central
 ```
 
 - **Main process:** descoberta do OpenCode, coleta (SSE + importador SQLite somente leitura), adaptadores de cota, avaliação de alertas, SQLite, cofre DPAPI.
@@ -418,3 +418,87 @@ modais, estados vazios/erro/carregando, **Design System** e a nova tela **Sobre*
   paleta antiga, ícone, `.ico`, bandeja, Electron e mascotes), `npm run scan:secrets`,
   `npm run build`, `npm run smoke`, `npm run screenshots`, `npm run icons` e `npm run package:win`.
 - Instalador: `release/Cabra-3.2.0-Setup.exe`.
+
+---
+
+## 14. Atualização 3.3.0 — Auditoria corretiva de janela, estados e notificações
+
+### Problemas e causas-raiz corrigidos
+
+1. **Controles da janela sobre o cabeçalho.** A primeira linha usava `pr-[148px]`,
+   mas a classe responsiva `sm:px-4` era gerada depois no CSS e sobrescrevia a reserva
+   em telas ≥ 640 px; o relógio e os botões nativos ficavam no mesmo espaço. A altura
+   do overlay (46 px) também não coincidia com a linha (52 px).
+2. **Cores de estado sem significado.** `success`, `warning`, `danger` apontavam para
+   variantes do vermelho da marca. O topbar/sidebar pintavam “conectado” de vermelho e
+   os toasts de sucesso também.
+3. **Estado de conexão fragmentado.** Topbar, sidebar, painel, diagnóstico e
+   configurações recalculavam rótulos e tons localmente; a descoberta nunca reportava
+   `connecting`, e o dashboard usava um snapshot diferente do restante.
+4. **Workspace inventava papéis e duplicava sessões.** `roleFor()` derivava um “agente”
+   do modelo/título; nós de histórico repetiam sessões ativas e `done` era contado em
+   `idle` e `completed` ao mesmo tempo.
+5. **Alertas sem categorias úteis e com spam.** O alerta de desconexão usava um bucket
+   horário, gerando um alerta por hora enquanto o SSE permanecia caído; toasts não
+   tinham ação/fechamento/deduplicação e o histórico não filtrava por fonte.
+6. **Contagens e rótulos enganosos em telas secundárias.** Sincronização ociosa sem
+   histórico aparecia como sucesso; estados do provedor/cota usavam vermelho para
+   situações saudáveis; a tela de design ainda declarava ausência total de cores de
+   estado.
+
+### Correções aplicadas
+
+- **Janela:** `src/shared/window.ts` define `TITLEBAR_HEIGHT = 52`,
+  `WINDOW_CONTROLS_WIDTH = 148` e `windowChromeOptions(platform)`. O processo principal
+  usa o overlay nativo apenas no Windows; a primeira linha do topbar aplica a reserva
+  por estilo inline (imune à ordem do Tailwind), com relógio oculto em telas estreitas.
+  Não há controles customizados via IPC concorrendo com os nativos.
+- **Semântica:** tokens `success`/`warning`/`danger`/`info` independentes da marca em
+  claro e escuro; `src/shared/semantics.ts` centraliza `connectionView`,
+  `eventStreamView`, tons de provedor/cota/confiabilidade/agente e categorias/fontes de
+  alerta. `src/renderer/lib/tone.ts` fornece classes utilitárias. Vermelho da marca
+  nunca representa conectado/saudável.
+- **Conexão central:** `useConnection()` lê o mesmo cache de bootstrap e alimenta
+  topbar, sidebar, painel, configurações e diagnóstico. Eventos `connection` fazem patch
+  do cache e invalidam consultas derivadas. A descoberta marca `connecting` antes de
+  cada varredura.
+- **Workspace:** identidade baseada em evidência (`agentID`/`parentID`), entidades
+  `agent`/`subagent`/`session`, rótulo “Agente não identificado” sem evidência,
+  reconciliação por `id`/`sessionID` (ativa substitui histórico), contagens sem
+  duplicidade e integrações declaradas honestamente.
+- **Notificações:** categorias sucesso/informação/atenção/erro com ícone e tom
+  semântico, toasts com ação “Ver origem”, fechamento e deduplicação; histórico
+  persistente com leitura individual/total, filtros de categoria e fonte, limpeza e
+  links para a tela de origem. Desconexão de provedor deduplica por **geração de
+  episódio** (reconexão fecha a geração); falha de sincronização deduplica por dia.
+- **Telas auditadas:** painel, provedores, detalhe de provedor, modelos, detalhe de
+  modelo, cotas, uso, atividade, alertas, configurações, diagnóstico, workspace,
+  mascotes, onboarding e design system passaram a consumir os seletores/tokens
+  semânticos.
+
+### Documentação
+
+- `DESIGN.md` atualizado com a regra semântica e o contrato de janela.
+- Novos documentos: [docs/connection-state.md](docs/connection-state.md),
+  [docs/status-colors.md](docs/status-colors.md),
+  [docs/notifications.md](docs/notifications.md) e
+  [docs/workspace.md](docs/workspace.md).
+- `README.md` atualizado em português e inglês.
+
+### Testes de regressão
+
+- `tests/window-chrome.test.ts`: overlay nativo, altura/largura reservadas, ausência de
+  `pr-[148px]` e de IPC de controles customizados.
+- `tests/semantics.test.ts`: matriz de conexão/SSE, tons de provedor/cota/agente,
+  categorias e caminhos de alerta, chave de deduplicação de toasts.
+- `tests/workspace.test.ts`: identidade por `agentID`/`parentID`, “Agente não
+  identificado”, reconciliação ativa/histórico e contagens sem dupla contagem.
+- `tests/alerts.test.ts`: geração de desconexão/reconexão sem spam e deduplicação diária
+  de sincronização.
+- `tests/design-system.test.ts`: tokens semânticos independentes e documentação.
+
+### Verificação
+
+- `git diff --check`, `npm run typecheck`, `npm test`, `npm run smoke`,
+  `npm run scan:secrets`, `npm run screenshots` e `npm run package:win`.
+- Instalador: `release/Cabra-3.3.0-Setup.exe`.

@@ -5,7 +5,8 @@
 >
 > Identidade: **RED NEON — preto, branco e vermelho.** Uma marca reconhecível ao abrir
 > o aplicativo, com o vermelho direcionando o olhar e o preto/branco sustentando a
-> estrutura. Sem verde, amarelo, azul, roxo, rosa ou laranja na interface.
+> estrutura. **Estados operacionais usam cores semânticas próprias** (verde, âmbar,
+> vermelho e cinza): o vermelho da marca nunca representa saúde, conexão ou sucesso.
 
 A implementação real vive em:
 
@@ -19,15 +20,19 @@ A implementação real vive em:
 
 ## 1. Princípios
 
-1. **Preto, branco e vermelho.** Nenhuma outra cor de sistema. Superfícies neutras,
-   elementos vermelhos.
-2. **O vermelho direciona o olhar.** Ele aparece em ações, itens ativos, indicadores e
-   números importantes — nunca como fundo de todos os cartões.
+1. **Preto, branco e vermelho na marca.** Superfícies neutras, ações e destaques em
+   vermelho. Verde, âmbar, vermelho e cinza aparecem **somente** para estados
+   operacionais reais — nunca como decoração.
+2. **O vermelho da marca direciona o olhar.** Ele aparece em ações, itens ativos e
+   números importantes — nunca como fundo de todos os cartões nem como sinônimo de
+   “saudável”.
 3. **Vermelho neon é identidade.** `#FF1738` é o tom de assinatura, usado em brilhos,
    anéis de foco e destaques; `#E5092F` é o vermelho de ação.
 4. **Contraste primeiro.** Texto branco sobre vermelho no tema claro, texto preto sobre
    vermelho no tema escuro. Nenhum par abaixo de AA quando há texto.
 5. **Consistência total.** As mesmas tokens e os mesmos componentes em 100% das telas.
+   Cabeçalho, sidebar, painel, provedores, cotas, diagnóstico, workspace e notificações
+   derivam do mesmo estado observado.
 
 ---
 
@@ -61,12 +66,14 @@ Cores fixas da marca, centralizadas em tokens. Nenhum `hex` solto em componente.
 | `soft-white` | `#F5F5F5` | Fundo claro secundário |
 | `pure-white` | `#FFFFFF` | Fundo claro principal |
 
-### 2.3 Exceção documentada
+### 2.3 Exceções documentadas
 
 - **Logos de provedores:** os logotipos oficiais de empresas mantêm **as cores
   originais**, porque são identidade de terceiros e precisam continuar reconhecíveis
-  (`src/renderer/assets/providers/brand-icons.generated.ts`). Nenhum outro componente
-  pode usar cor fora da paleta.
+  (`src/renderer/assets/providers/brand-icons.generated.ts`).
+- **Cores semânticas de estado:** verde, âmbar, vermelho e cinza descritos na seção 3
+  são permitidos **apenas** para comunicar estado operacional observado, sempre com
+  ícone e texto. Nenhum outro componente pode usar cor fora da paleta.
 
 ---
 
@@ -92,25 +99,42 @@ Nomes estáveis, valores diferentes por tema. **Componentes consomem apenas este
 | `accent-dim` | `#B80020` | `#B80020` | Pressed |
 | `accent-ink` | `#FFFFFF` | `#090909` | Texto sobre `accent` |
 | `focus` | `#FF1738` | `#FF5269` | Anel de foco |
-| `success` | `#B80020` | `#FF5269` | Estado saudável |
-| `warning` / `warning-fill` | `#C50E28` / `#FF1738` | `#FF5269` / `#FF1738` | Atenção |
-| `danger` / `clay-fill` | `#780014` / `#B80020` | `#FF7A93` / `#FF5269` | Crítico |
-| `info` | `#777777` | `#B8B8B8` | Informação neutra |
-| `spark` / `spark-ink` | `#FF5269` / `#C50E28` | `#FF5269` / `#FF7A93` | Destaque secundário |
+| `success` | `#15803D` | `#4ADE80` | Conectado, saudável, sucesso |
+| `warning` / `warning-fill` | `#B45309` / `#D97706` | `#FBBF24` / `#F59E0B` | Conectando, reconectando, atenção |
+| `danger` / `clay-fill` | `#B91C1C` / `#DC2626` | `#FF7A93` / `#FF5269` | Desconectado, erro, crítico |
+| `info` | `#6B7280` | `#B8B8B8` | Informação neutra / observado |
+| `spark` / `spark-ink` | `#FF5269` / `#C50E28` | `#FF5269` / `#FF7A93` | Destaque secundário da marca |
 
 ### 3.1 Regra semântica
 
-- **Vermelho primário/neon** → ação, destaque, item ativo, indicador em uso.
-- **Vermelho profundo/escuro** → estados densos, crítico no tema claro.
-- **Cinza (`info`)** → informação neutra e indisponível.
-- **Preto/branco** → estrutura, fundo, leitura e superfícies.
-- **Nunca só cor:** todo estado vem acompanhado de **ícone + texto**.
+- **Sucesso/verde** → conectado, saudável, íntegro, concluído com sucesso.
+- **Atenção/âmbar** → conectando, reconectando, verificando, perto do limite.
+- **Erro/vermelho de estado** → desconectado, falha, crítico, esgotado.
+- **Cinza/neutro** → pausado, desativado, desconhecido ou sem dado.
+- **Vermelho da marca (`accent`)** → ação, destaque, item ativo. **Nunca** significa
+  conectado ou saudável.
+- **Nunca só cor:** todo estado vem acompanhado de **ícone + texto**, e deriva de dados
+  realmente observados. Sem observação, o estado é “desconhecido”, não “saudável”.
 
 ### 3.2 Sidebar
 
 A barra lateral é **preta nos dois temas** — é a base da identidade. Tokens próprios:
 `sidebar`, `sidebar-line`, `sidebar-ink`, `sidebar-muted`, `sidebar-faint`,
 `sidebar-hover`, `sidebar-active`.
+
+### 3.3 Janela e cabeçalho
+
+- **Uma única arquitetura de controles.** No Windows, o app usa o **overlay nativo** do
+  Electron (`titleBarStyle: "hidden"` + `titleBarOverlay`) com minimizar, maximizar,
+  restaurar e fechar do sistema. Não existem controles customizados via IPC concorrendo
+  com os nativos; em macOS/Linux a barra nativa do sistema é preservada.
+- **Reserva obrigatória.** A primeira linha do cabeçalho tem exatamente a altura do
+  overlay (`52 px`) e reserva `148 px` à direita para os botões nativos. Essa reserva é
+  aplicada por estilo inline a partir de `src/shared/window.ts`; classes responsivas
+  como `sm:px-4` não podem sobrepor a reserva.
+- **Contrato compartilhado:** `TITLEBAR_HEIGHT`, `WINDOW_CONTROLS_WIDTH` e
+  `windowChromeOptions(platform)` vivem em `src/shared/window.ts` e são usados pelo
+  processo principal e pelo renderer. Testes de regressão garantem a reserva.
 
 ---
 
@@ -182,9 +206,10 @@ Três modos: **claro**, **escuro** e **automático** (segue o Windows). A prefer
 persistida em `cabra.theme` e a interface reage instantaneamente.
 
 - **Claro:** fundo branco e `soft-white`, texto preto, botões e links vermelhos,
-  indicadores vermelhos, sidebar preta.
+  sidebar preta. Estados usam `success`/`warning`/`danger`/`info` conforme a seção 3.
 - **Escuro:** fundo preto/noite, superfícies em `#121212`/`#1B1B1B`, cards em grafite,
   texto branco, vermelho neon nos elementos ativos, botões com texto preto sobre neon.
+  Estados mantêm contraste AA nos tons semânticos escuros.
 
 ---
 
@@ -202,7 +227,8 @@ persistida em `cabra.theme` e a interface reage instantaneamente.
 
 - Contraste AA sempre que possível; foco visível em vermelho neon nos dois temas.
 - Navegação por teclado; `aria-label`/`role` em controles só-ícone; tooltips.
-- Estado nunca só por cor: sempre **cor + ícone + texto**.
+- Estado nunca só por cor: sempre **cor + ícone + texto**. Cores semânticas derivam do
+  mesmo snapshot observado em todas as telas.
 - Gráficos acompanhados de valores textuais.
 - Layout responsivo (360 px → telas largas) sem overflow horizontal.
 
