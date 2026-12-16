@@ -35,7 +35,7 @@ try {
   await page.waitForTimeout(2000);
 
   const routes = [
-    { link: "Painel", text: "Resumo do seu ambiente", name: "dashboard" },
+    { link: "Início", text: "Painel operacional", name: "dashboard" },
     { link: "Provedores", text: "Integrações reais", name: "providers" },
     { link: "Modelos", text: "Catálogo e uso observado", name: "models" },
     { link: "Cotas", text: "Medidores independentes", name: "quotas" },
@@ -47,6 +47,7 @@ try {
     { link: "Configurações", text: "Preferências locais", name: "settings" },
     { link: "Diagnóstico", text: "Ferramentas de suporte", name: "diagnostics" },
     { link: "Design System", text: "Referência viva", name: "design-system" },
+    { link: "Sobre", text: "Sua IA. Seu controle.", name: "about" },
   ];
 
   async function shoot(name) {
@@ -70,7 +71,7 @@ try {
       await shoot(`${theme.prefix}-${route.name}`);
     }
     await page.setViewportSize({ width: 420, height: 900 });
-    await page.getByRole("link", { name: "Painel", exact: true }).first().click().catch(() => {});
+    await page.getByRole("link", { name: "Início", exact: true }).first().click().catch(() => {});
     await shoot(`${theme.prefix}-mobile`);
     await page.setViewportSize({ width: 1460, height: 900 });
   }

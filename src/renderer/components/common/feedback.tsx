@@ -44,7 +44,7 @@ export function ErrorNotice({
   className?: string;
 }) {
   return (
-    <div className={cn("surface-card flex items-start gap-3 border-clay-fill/40 p-4", className)}>
+    <div className={cn("surface-card flex items-start gap-3 border-clay-fill/35 p-4", className)}>
       <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-bold text-ink">{title}</div>
@@ -75,7 +75,7 @@ export function EmptyStrip({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center px-5 py-9 text-center", className)}>
-      <div className="mb-3 grid h-10 w-10 place-items-center rounded-xl border-2 border-line bg-panel text-ink-faint">
+      <div className="mb-3 grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel text-ink-faint">
         <Icon className="h-[18px] w-[18px]" />
       </div>
       <div className="text-[13px] font-bold text-ink-soft">{title}</div>

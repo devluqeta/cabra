@@ -27,7 +27,7 @@ import { useUiStore } from "@/store/ui";
 import { formatRelative } from "@/lib/format";
 
 const TITLES: Array<{ match: (path: string) => boolean; title: string }> = [
-  { match: (path) => path === "/", title: "Painel" },
+  { match: (path) => path === "/", title: "Início" },
   { match: (path) => path.startsWith("/providers/"), title: "Detalhe do provedor" },
   { match: (path) => path.startsWith("/providers"), title: "Provedores" },
   { match: (path) => path.startsWith("/models/"), title: "Detalhe do modelo" },
@@ -41,11 +41,14 @@ const TITLES: Array<{ match: (path: string) => boolean; title: string }> = [
   { match: (path) => path.startsWith("/settings"), title: "Configurações" },
   { match: (path) => path.startsWith("/diagnostics"), title: "Diagnóstico" },
   { match: (path) => path.startsWith("/design"), title: "Design System" },
+  { match: (path) => path.startsWith("/about"), title: "Sobre" },
 ];
 
 function pageTitle(path: string): string {
   return TITLES.find((item) => item.match(path))?.title ?? "Cabra";
 }
+
+const CHIP = "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[10px] font-bold transition-colors";
 
 export function TopBar() {
   const location = useLocation();
@@ -97,31 +100,33 @@ export function TopBar() {
 
   return (
     <header className="z-20 shrink-0">
-      <div className="drag-region flex h-[52px] items-center justify-between gap-4 border-b-2 border-line bg-surface px-3 pr-[148px] sm:px-4">
+      <div className="drag-region flex h-[52px] items-center justify-between gap-4 border-b border-line bg-surface px-3 pr-[148px] sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Abrir menu"
-            className="no-drag grid h-7 w-7 place-items-center rounded-md text-ink-faint hover:bg-ink/[0.05] hover:text-ink lg:hidden"
+            className="no-drag grid h-8 w-8 place-items-center rounded-lg text-ink-muted transition-colors hover:bg-panel hover:text-ink lg:hidden"
           >
             <Menu className="h-4 w-4" />
           </button>
           <span className="lg:hidden">
-            <CabraMark size={18} />
+            <CabraMark size={22} />
           </span>
-          <span className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-ink-faint sm:inline">Cabra</span>
-          <span className="hidden text-ink-faint/40 sm:inline">/</span>
-          <span className="truncate text-[11px] font-medium text-ink-soft">{pageTitle(location.pathname)}</span>
+          <span className="hidden text-[10px] font-bold uppercase tracking-[0.16em] text-accent sm:inline">Cabra</span>
+          <span className="hidden text-ink-faint/50 sm:inline">/</span>
+          <span className="truncate font-display text-[13px] font-extrabold tracking-[-0.01em] text-ink">
+            {pageTitle(location.pathname)}
+          </span>
         </div>
         <div className="no-drag flex items-center gap-3 text-[10px] text-ink-faint">
           <span className="hidden capitalize sm:inline">{date}</span>
-          <span className="hidden text-ink-faint/40 sm:inline">·</span>
+          <span className="hidden text-ink-faint/50 sm:inline">·</span>
           <span className="tabular text-ink-muted">{clock}</span>
         </div>
       </div>
 
-      <div className="no-drag flex h-[54px] items-center justify-between gap-3 border-b-2 border-line bg-panel px-3 sm:px-4">
+      <div className="no-drag flex h-[56px] items-center justify-between gap-3 border-b border-line bg-panel px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <Tooltip
             content={
@@ -141,12 +146,13 @@ export function TopBar() {
               type="button"
               onClick={() => navigate("/diagnostics")}
               className={cn(
-                "flex h-8 shrink-0 items-center gap-2 rounded-full border-2 px-3 text-[10px] font-bold transition-colors",
+                CHIP,
+                "shrink-0",
                 paused
-                  ? "border-warning-fill/70 bg-warning-fill/20 text-warning hover:bg-warning-fill/30"
+                  ? "border-warning/35 bg-warning/10 text-warning hover:bg-warning/16"
                   : connected
-                    ? "border-success/45 bg-success/14 text-success hover:bg-success/20"
-                    : "border-clay-fill/50 bg-clay-fill/16 text-danger hover:bg-clay-fill/24",
+                    ? "border-accent/35 bg-accent/10 text-accent hover:bg-accent/16"
+                    : "border-clay-fill/35 bg-clay-fill/10 text-danger hover:bg-clay-fill/16",
               )}
             >
               <StatusDot tone={paused ? "warning" : connected ? "success" : "danger"} pulse={!paused && connected} />
@@ -165,30 +171,36 @@ export function TopBar() {
           >
             <span
               className={cn(
-                "hidden h-8 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-[10px] font-bold md:inline-flex",
+                CHIP,
+                "hidden border-line bg-surface md:inline-flex",
                 connection?.eventStream === "connected" ? "text-ink-muted" : "text-ink-faint",
               )}
             >
               {connection?.eventStream === "connected" ? (
-                <Wifi className="h-3 w-3 text-success" />
+                <Wifi className="h-3 w-3 text-accent" />
               ) : connection?.eventStream === "disabled" ? (
                 <WifiOff className="h-3 w-3" />
               ) : (
                 <RefreshCw className="h-3 w-3 animate-spin text-warning" />
               )}
-              SSE {connection?.eventStream === "connected" ? "ao vivo" : connection?.eventStream === "disabled" ? "desativado" : "reconectando"}
+              SSE{" "}
+              {connection?.eventStream === "connected"
+                ? "ao vivo"
+                : connection?.eventStream === "disabled"
+                  ? "desativado"
+                  : "reconectando"}
             </span>
           </Tooltip>
 
           {sync?.running ? (
-            <span className="hidden h-8 items-center gap-1.5 rounded-full border-2 border-info/45 bg-info/14 px-3 text-[10px] font-bold text-info lg:inline-flex">
+            <span className={cn(CHIP, "hidden border-accent/35 bg-accent/10 text-accent lg:inline-flex")}>
               <RefreshCw className="h-3 w-3 animate-spin" />
               {sync.phase || "Sincronizando"}
             </span>
           ) : null}
           {sync?.lastError ? (
             <Tooltip content={sync.lastError}>
-              <span className="hidden h-8 items-center gap-1.5 rounded-full border-2 border-clay-fill/50 bg-clay-fill/16 px-3 text-[10px] font-bold text-danger lg:inline-flex">
+              <span className={cn(CHIP, "hidden border-clay-fill/35 bg-clay-fill/10 text-danger lg:inline-flex")}>
                 <ShieldAlert className="h-3 w-3" />
                 Falha na sincronização
               </span>
@@ -199,7 +211,7 @@ export function TopBar() {
         <div className="flex shrink-0 items-center gap-1">
           <Tooltip content={paused ? "Retomar coleta de dados" : "Pausar coleta sem fechar o app"}>
             <Button
-              variant={paused ? "success" : "ghost"}
+              variant={paused ? "primary" : "ghost"}
               size="sm"
               onClick={() => void togglePause()}
               loading={pendingKey === "pause"}
@@ -209,7 +221,13 @@ export function TopBar() {
               <span className="hidden sm:inline">{paused ? "Retomar" : "Pausar"}</span>
             </Button>
           </Tooltip>
-          <Tooltip content={paused ? "Retome o monitoramento para sincronizar" : "Detectar provedores, credenciais novas, modelos e cotas do OpenCode"}>
+          <Tooltip
+            content={
+              paused
+                ? "Retome o monitoramento para sincronizar"
+                : "Detectar provedores, credenciais novas, modelos e cotas do OpenCode"
+            }
+          >
             <Button
               variant="ghost"
               size="sm"
@@ -223,13 +241,7 @@ export function TopBar() {
             </Button>
           </Tooltip>
           <Tooltip content={paused ? "Retome o monitoramento para sincronizar" : "Consultar todas as fontes agora"}>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => void syncNow()}
-              loading={pendingKey === "sync"}
-              disabled={paused}
-            >
+            <Button variant="ghost" size="sm" onClick={() => void syncNow()} loading={pendingKey === "sync"} disabled={paused}>
               <RefreshCw className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sincronizar</span>
             </Button>
@@ -240,12 +252,12 @@ export function TopBar() {
           <Link
             to="/alerts"
             aria-label="Alertas"
-            className="relative grid h-9 w-9 place-items-center rounded-xl border-2 border-transparent text-ink-muted transition-colors hover:border-line hover:bg-panel hover:text-ink"
+            className="relative grid h-9 w-9 place-items-center rounded-xl border border-transparent text-ink-muted transition-colors hover:border-line hover:bg-surface hover:text-ink"
           >
             <Bell className="h-4 w-4" />
             {alertsUnread > 0 ? (
               <Badge
-                variant="danger"
+                variant="accent"
                 className="absolute -right-0.5 -top-0.5 min-w-[16px] justify-center px-1 py-0 text-[8px] leading-4 tracking-normal"
               >
                 {alertsUnread > 99 ? "99+" : alertsUnread}

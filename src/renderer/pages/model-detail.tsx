@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeading } from "@/components/common/page-header";
 import { PeriodPicker } from "@/components/common/period-picker";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
@@ -101,7 +102,7 @@ export function ModelDetailPage() {
         <div className="flex min-w-0 items-start gap-3.5">
           <ProviderAvatar providerID={model.providerID} name={model.providerName} size="lg" className="h-12 w-12 rounded-[14px] text-[13px]" />
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent-soft/80">Modelo</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Modelo</div>
             <h1 className="mt-0.5 flex flex-wrap items-center gap-2 font-display text-[24px] font-semibold tracking-[-0.03em] text-ink sm:text-[27px]">
               <span className="break-all">{model.name}</span>
               {model.freeTier ? (
@@ -224,20 +225,18 @@ export function ModelDetailPage() {
       </div>
 
       <section>
-        <div className="mb-3 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-[15px] font-semibold text-ink">Cotas aplicáveis</h2>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Medidores independentes. Uma cota compartilhada é exibida uma vez por escopo, sem combinar limites distintos.
-            </p>
-          </div>
-          <Button asChild size="sm" variant="ghost">
-            <Link to="/quotas">
-              Ver todas
-              <ArrowUpRight className="h-3 w-3" />
-            </Link>
-          </Button>
-        </div>
+        <SectionHeading
+          title="Cotas aplicáveis"
+          description="Medidores independentes. Uma cota compartilhada é exibida uma vez por escopo, sem combinar limites distintos."
+          actions={
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/quotas">
+                Ver todas
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </Button>
+          }
+        />
         {model.quota.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {model.quota.map((limit) => (

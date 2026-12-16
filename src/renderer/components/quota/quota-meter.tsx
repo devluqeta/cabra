@@ -48,7 +48,7 @@ export function QuotaMeter({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-[13px] border border-line bg-panel/80 transition-colors hover:border-line-strong",
+        "group relative overflow-hidden rounded-xl border border-line bg-panel/80 transition-colors hover:border-line-strong",
         compact ? "px-3.5 py-3" : "px-4 py-3.5",
         onSelect && "cursor-pointer",
         className,
@@ -231,7 +231,7 @@ export function QuotaInspector({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="h-9 rounded-[9px] border border-line-strong px-3.5 text-[13px] text-ink-soft hover:bg-ink/[0.04]"
+            className="h-9 rounded-lg border border-line-strong px-3.5 text-[13px] text-ink-soft hover:bg-ink/[0.04]"
           >
             Fechar
           </button>

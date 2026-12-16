@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/common/page-header";
+import { StatCard } from "@/components/common/stat-card";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
 import { ModelList } from "@/components/model/model-list";
 import { useModels, useProviders } from "@/hooks/use-api";
@@ -86,10 +87,10 @@ export function ModelsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SmallStat label="Modelos no catálogo" value={formatNumber(stats.total)} tone="info" />
-        <SmallStat label="Com uso observado" value={formatNumber(stats.observed)} tone="accent" />
-        <SmallStat label="Modelos gratuitos" value={formatNumber(stats.free)} tone="warning" />
-        <SmallStat
+        <StatCard label="Modelos no catálogo" value={formatNumber(stats.total)} tone="info" />
+        <StatCard label="Com uso observado" value={formatNumber(stats.observed)} tone="accent" />
+        <StatCard label="Modelos gratuitos" value={formatNumber(stats.free)} tone="warning" />
+        <StatCard
           label="Tokens observados"
           value={formatCompact(stats.tokens)}
           hint={`${formatNumber(stats.requests)} requisições`}
@@ -108,7 +109,7 @@ export function ModelsPage() {
                 className={cn(
                   "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
                   filter === item.key
-                    ? "border-accent/30 bg-accent/10 text-accent-soft"
+                    ? "border-accent/40 bg-accent/12 text-accent"
                     : "border-transparent text-ink-muted hover:bg-ink/[0.04] hover:text-ink-soft",
                 )}
               >
@@ -228,38 +229,3 @@ export function ModelsPage() {
   );
 }
 
-function SmallStat({
-  label,
-  value,
-  hint,
-  tone = "neutral",
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: "neutral" | "info" | "accent" | "success" | "warning" | "danger" | "spark";
-}) {
-  const top =
-    tone === "info"
-      ? "border-t-info"
-      : tone === "accent"
-        ? "border-t-accent"
-        : tone === "success"
-          ? "border-t-success"
-          : tone === "warning"
-            ? "border-t-warning-fill"
-            : tone === "danger"
-              ? "border-t-clay-fill"
-              : tone === "spark"
-                ? "border-t-spark"
-                : "border-t-line-strong";
-  return (
-    <div className={cn("surface-card border-t-4 px-4 py-3", top)}>
-      <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
-      <div className={cn("mt-1 font-display text-[19px] font-extrabold tabular", tone === "success" ? "text-success" : "text-ink")}>
-        {value}
-      </div>
-      {hint ? <div className="mt-0.5 text-[10px] text-ink-faint">{hint}</div> : null}
-    </div>
-  );
-}

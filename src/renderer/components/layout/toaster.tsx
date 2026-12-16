@@ -5,10 +5,10 @@ import { useUiStore, type ToastItem } from "@/store/ui";
 import { cn } from "@/lib/utils";
 
 const TONE = {
-  info: { icon: Info, className: "border-info/45 text-info", bar: "bg-info" },
-  success: { icon: CircleCheck, className: "border-success/45 text-success", bar: "bg-success" },
-  warning: { icon: TriangleAlert, className: "border-warning-fill/70 text-warning", bar: "bg-warning-fill" },
-  error: { icon: CircleAlert, className: "border-clay-fill/50 text-danger", bar: "bg-clay-fill" },
+  info: { icon: Info, className: "border-line-strong/70 text-ink-muted", bar: "bg-ink-faint" },
+  success: { icon: CircleCheck, className: "border-accent/40 text-accent", bar: "bg-accent" },
+  warning: { icon: TriangleAlert, className: "border-warning-fill/45 text-warning", bar: "bg-warning-fill" },
+  error: { icon: CircleAlert, className: "border-clay-fill/45 text-danger", bar: "bg-clay-fill" },
 } as const;
 
 export function Toaster() {
@@ -42,10 +42,10 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 6, scale: 0.98 }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-auto relative overflow-hidden rounded-2xl border-2 border-line-strong bg-elevated"
+      className="pointer-events-auto relative overflow-hidden rounded-2xl border border-line bg-elevated shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)]"
     >
       <div className="flex items-start gap-3 p-3.5 pr-9">
-        <span className={cn("mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border-2 bg-panel", tone.className)}>
+        <span className={cn("mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border bg-panel", tone.className)}>
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">

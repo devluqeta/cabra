@@ -20,7 +20,8 @@ export function PageHeader({
     <div className={cn("flex flex-col gap-4 pb-5 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-info">
+          <div className="mb-1.5 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
+            <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
             {eyebrow}
           </div>
         ) : null}

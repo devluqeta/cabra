@@ -53,10 +53,10 @@ export function CredentialNotice({
   }
 
   return (
-    <div className="mb-4 overflow-hidden rounded-xl border border-info/25 bg-info/[0.05]">
+    <div className="mb-4 overflow-hidden rounded-xl border border-accent/25 bg-accent/[0.05]">
       <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-info/30 bg-info/10 text-info">
+          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
             {newCount || changedCount ? <KeyRound className="h-3.5 w-3.5" /> : <CircleCheck className="h-3.5 w-3.5" />}
           </span>
           <div className="min-w-0">
@@ -95,7 +95,7 @@ export function CredentialNotice({
         </div>
       </div>
       {newCount > 99 ? (
-        <div className="flex items-center gap-1.5 border-t border-info/20 px-4 py-1.5 text-[10px] text-warning">
+        <div className="flex items-center gap-1.5 border-t border-accent/20 px-4 py-1.5 text-[10px] text-warning">
           <TriangleAlert className="h-3 w-3" /> Muitas credenciais detectadas; revise em Configurações antes de importar.
         </div>
       ) : null}

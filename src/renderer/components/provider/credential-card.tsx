@@ -309,7 +309,7 @@ function ImportCredentialDialog({
                     value={option.id}
                     checked={selected === option.id}
                     onChange={() => setSelected(option.id)}
-                    className="h-3.5 w-3.5 accent-[#8b7bff]"
+                    className="h-3.5 w-3.5 accent-accent"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -350,7 +350,7 @@ function ImportCredentialDialog({
               type="checkbox"
               checked={authorized}
               onChange={(event) => setAuthorized(event.target.checked)}
-              className="mt-0.5 h-3.5 w-3.5 accent-[#f2b45c]"
+              className="mt-0.5 h-3.5 w-3.5 accent-accent"
             />
             <span className="text-[10px] leading-relaxed text-ink-muted">
               Autorizo copiar a credencial selecionada do armazenamento do OpenCode para o cofre criptografado deste aplicativo. Entendo que o Control

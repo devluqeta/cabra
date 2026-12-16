@@ -32,7 +32,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { PeriodPicker } from "@/components/common/period-picker";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
-import { CabraMark } from "@/components/brand/cabra-mark";
+import { CabraMark, CabraMascot } from "@/components/brand/cabra-mark";
 import { ReliabilityBadge, StateBadge, StatusDot } from "@/components/common/status";
 import { QuotaMeter } from "@/components/quota/quota-meter";
 import { ProviderRingsGrid } from "@/components/quota/provider-quota-rings";
@@ -108,24 +108,34 @@ export function DashboardPage() {
         actions={<PeriodPicker value={period} onChange={setPeriod} />}
       />
 
-      <div className="brand-band overflow-hidden p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          <div className="flex items-center gap-3">
-            <CabraMark size={44} />
+      <div className="hero-band overflow-hidden p-5">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="min-w-0 space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-neon shadow-[0_0_10px_2px_var(--cabra-glow)]" />
+              Dados reais · {formatTime(data.generatedAt)}
+            </div>
             <div>
-              <div className="text-[13px] font-extrabold">Resumo do seu ambiente</div>
-              <div className="text-[10px] font-medium text-white/70">
-                Dados reais do OpenCode local · gerado em {formatTime(data.generatedAt)}
+              <div className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-[30px]">
+                Sua IA. <span className="text-red-soft">Seu controle.</span>
+              </div>
+              <div className="mt-1 text-[11px] text-white/60">
+                Resumo do ambiente local do OpenCode, sem estimativas inventadas.
               </div>
             </div>
+            <div className="flex flex-wrap gap-2.5">
+              <HeroStat icon={Network} tone="accent" label="Provedores" value={`${connected.length}/${data.counts.providers}`} />
+              <HeroStat icon={Cpu} tone="neutral" label="Modelos" value={formatNumber(data.counts.models)} />
+              <HeroStat icon={Radio} tone="neutral" label="Requisições" value={formatNumber(totals.requests)} />
+              <HeroStat icon={Zap} tone="neon" label="Tokens" value={formatCompact(totals.totalTokens)} />
+              <HeroStat icon={Bot} tone="neutral" label="Agentes" value={formatNumber(workspace.data?.counts.active ?? 0)} />
+              <HeroStat icon={Bell} tone="deep" label="Alertas" value={formatNumber(data.alertsUnread)} />
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <HeroStat icon={Network} tone="blue" label="Provedores" value={`${connected.length}/${data.counts.providers}`} />
-            <HeroStat icon={Cpu} tone="yellow" label="Modelos" value={formatNumber(data.counts.models)} />
-            <HeroStat icon={Radio} tone="green" label="Requisições" value={formatNumber(totals.requests)} />
-            <HeroStat icon={Zap} tone="green" label="Tokens" value={formatCompact(totals.totalTokens)} />
-            <HeroStat icon={Bot} tone="spark" label="Agentes" value={formatNumber(workspace.data?.counts.active ?? 0)} />
-            <HeroStat icon={Bell} tone="clay" label="Alertas" value={formatNumber(data.alertsUnread)} />
+          <div className="hidden shrink-0 xl:block">
+            <div className="rounded-3xl border border-white/10 bg-black/40 p-3">
+              <CabraMascot state={data.monitoringPaused ? "sleeping" : "idle"} size={140} />
+            </div>
           </div>
         </div>
       </div>
@@ -296,7 +306,7 @@ export function DashboardPage() {
                 {formatUsd(totals.costUsd)}
               </div>
             </div>
-            <div className="flex items-center gap-0.5 rounded-xl border-2 border-line bg-panel p-0.5">
+            <div className="flex items-center gap-0.5 rounded-xl border border-line bg-panel p-0.5">
               {(
                 [
                   { key: "tokens", label: "Tokens" },
@@ -311,7 +321,7 @@ export function DashboardPage() {
                   aria-pressed={metric === option.key}
                   className={cn(
                     "h-7 rounded-lg px-2.5 text-[10px] font-bold transition-colors",
-                    metric === option.key ? "bg-surface text-ink ring-2 ring-inset ring-line-strong" : "text-ink-muted hover:text-ink",
+                    metric === option.key ? "bg-accent text-accent-ink" : "text-ink-muted hover:text-ink",
                   )}
                 >
                   {option.label}
@@ -718,14 +728,13 @@ export function DashboardPage() {
   );
 }
 
-const MODEL_BAR = ["bg-chart-1", "bg-chart-3", "bg-chart-2", "bg-chart-4", "bg-chart-5"];
+const MODEL_BAR = ["bg-chart-1", "bg-chart-2", "bg-chart-4", "bg-chart-3", "bg-chart-5"];
 
 const HERO_TONE = {
-  green: "border-success/70 bg-success/25 text-[#d7ffb8]",
-  blue: "border-info/70 bg-info/25 text-[#d6e9ff]",
-  yellow: "border-warning-fill/80 bg-warning-fill/30 text-white",
-  clay: "border-clay-fill/70 bg-clay-fill/30 text-[#ffd9cd]",
-  spark: "border-spark/70 bg-spark/25 text-[#d4f1ff]",
+  accent: "border-transparent bg-accent text-white",
+  neon: "border-transparent bg-red-neon text-night",
+  deep: "border-transparent bg-red-deep text-white",
+  neutral: "border border-white/15 bg-white/[0.04] text-white",
 } as const;
 
 function HeroStat({
@@ -740,8 +749,8 @@ function HeroStat({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-xl border-2 border-white/15 bg-white/[0.06] px-2.5 py-1.5">
-      <span className={cn("grid h-7 w-7 place-items-center rounded-lg border-2", HERO_TONE[tone])}>
+    <div className="flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.05] px-2.5 py-1.5">
+      <span className={cn("grid h-7 w-7 place-items-center rounded-lg border", HERO_TONE[tone])}>
         <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="leading-tight">
@@ -754,7 +763,7 @@ function HeroStat({
 
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border-2 border-line bg-panel px-2.5 py-1.5">
+    <div className="rounded-lg border border-line bg-panel px-2.5 py-1.5">
       <div className="text-[9px] font-bold uppercase tracking-[0.08em] text-ink-faint">{label}</div>
       <div className="mt-0.5 text-[11px] font-bold text-ink-soft tabular">{value}</div>
     </div>
@@ -763,7 +772,7 @@ function MiniMetric({ label, value }: { label: string; value: string }) {
 
 function ReliabilityCount({ label, value, dot, wide }: { label: string; value: number; dot: string; wide?: boolean }) {
   return (
-    <div className={cn("flex items-center gap-2 rounded-lg border-2 border-line bg-panel px-2.5 py-2", wide && "col-span-2")}>
+    <div className={cn("flex items-center gap-2 rounded-lg border border-line bg-panel px-2.5 py-2", wide && "col-span-2")}>
       <span className={cn("h-1.5 w-1.5 rounded-full", dot)} />
       <span className="flex-1 text-[10px] text-ink-muted">{label}</span>
       <span className="text-[11px] font-medium text-ink-soft tabular">{value}</span>

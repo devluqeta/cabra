@@ -1196,8 +1196,8 @@ function SettingsSkeleton() {
   );
 }
 const APPEARANCE_OPTIONS: Array<{ mode: ThemeMode; label: string; description: string; icon: typeof Sun }> = [
-  { mode: "light", label: "Claro", description: "Papel branco com verde, amarelo e azul.", icon: Sun },
-  { mode: "dark", label: "Escuro", description: "Tinta da noite com as cores brasileiras.", icon: Moon },
+  { mode: "light", label: "Claro", description: "Papel branco com vermelho neon e superfícies neutras.", icon: Sun },
+  { mode: "dark", label: "Escuro", description: "Tinta da noite com vermelho neon e superfícies neutras.", icon: Moon },
   { mode: "system", label: "Automático", description: "Segue a preferência do Windows.", icon: Monitor },
 ];
 
@@ -1246,7 +1246,7 @@ function AppearanceCard() {
             );
           })}
         </div>
-        <div className="flex items-start justify-between gap-3 border-t-2 border-line pt-3">
+        <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
           <div>
             <div className="text-[12px] font-bold text-ink-soft">Mascote flutuante</div>
             <div className="mt-0.5 text-[10px] leading-relaxed text-ink-faint">

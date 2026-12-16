@@ -68,6 +68,8 @@ try {
     { link: "Alertas", text: "Central de notificações", file: "07-alerts.png" },
     { link: "Configurações", text: "Preferências locais", file: "08-settings.png" },
     { link: "Diagnóstico", text: "Ferramentas de suporte", file: "09-diagnostics.png" },
+    { link: "Design System", text: "Referência viva", file: "09b-design-system.png" },
+    { link: "Sobre", text: "Sua IA. Seu controle.", file: "09c-about.png" },
   ];
 
   for (const route of routes) {
@@ -110,14 +112,14 @@ try {
   await page.screenshot({ path: path.join(artifacts, "13-model-detail.png"), fullPage: false });
   console.log("[smoke] model detail ok");
 
-  await page.getByRole("link", { name: "Painel", exact: true }).first().click();
+  await page.getByRole("link", { name: "Início", exact: true }).first().click();
   await page.getByText("Painel operacional", { exact: false }).first().waitFor({ timeout: 15_000 });
   await page.setViewportSize({ width: 420, height: 900 });
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(artifacts, "10-mobile.png"), fullPage: false });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 2) throw new Error(`Layout móvel com overflow horizontal: ${overflow}px`);
-  const mobileNavVisible = await page.locator("nav").filter({ hasText: "Painel" }).last().isVisible();
+  const mobileNavVisible = await page.locator("nav").filter({ hasText: "Início" }).last().isVisible();
   if (!mobileNavVisible) throw new Error("Navegação móvel não visível em 420px");
   console.log("[smoke] mobile ok");
 

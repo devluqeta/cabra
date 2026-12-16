@@ -99,12 +99,12 @@ export function OnboardingWizard({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-night/75 p-4">
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border-2 border-line-strong bg-surface">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-line-strong bg-surface">
         <div className="flex h-1.5 w-full">
-          <span className="flex-1 bg-green" />
-          <span className="flex-1 bg-warning-fill" />
-          <span className="flex-1 bg-blue" />
-          <span className="flex-1 bg-clay-fill" />
+          <span className="flex-1 bg-red-neon" />
+          <span className="flex-1 bg-accent" />
+          <span className="flex-1 bg-accent-dim" />
+          <span className="flex-1 bg-red-dark" />
         </div>
 
         <div className="relative max-h-[88vh] overflow-y-auto scrollbar-thin p-6 sm:p-8">

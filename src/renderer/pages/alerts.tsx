@@ -7,12 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
+import { StatCard } from "@/components/common/stat-card";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { AlertList } from "@/components/alerts/alert-list";
 import { useAlerts, useSettings } from "@/hooks/use-api";
 import { useAsyncAction } from "@/hooks/use-action";
 import { api } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { cn, errorMessage } from "@/lib/utils";
 import type { AlertRecord } from "@shared/types";
 
@@ -76,10 +77,15 @@ export function AlertsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <AlertStat label="Não lidos" value={unread.length} tone={unread.length ? "warning" : "neutral"} icon={BellRing} />
-        <AlertStat label="Cotas" value={alerts.filter(isQuotaAlert).length} tone="accent" icon={ShieldAlert} />
-        <AlertStat label="Sistema" value={alerts.filter((alert) => !isQuotaAlert(alert)).length} tone="info" icon={Bell} />
-        <AlertStat label="Notificações nativas" value={alertSettings?.native ? 1 : 0} suffix={alertSettings?.native ? "ativas" : "desativadas"} tone={alertSettings?.native ? "success" : "neutral"} icon={BellRing} />
+        <StatCard label="Não lidos" value={formatNumber(unread.length)} tone={unread.length ? "warning" : "neutral"} icon={BellRing} />
+        <StatCard label="Cotas" value={formatNumber(alerts.filter(isQuotaAlert).length)} tone="accent" icon={ShieldAlert} />
+        <StatCard label="Sistema" value={formatNumber(alerts.filter((alert) => !isQuotaAlert(alert)).length)} tone="info" icon={Bell} />
+        <StatCard
+          label="Notificações nativas"
+          value={alertSettings?.native ? "ativas" : "desativadas"}
+          tone={alertSettings?.native ? "success" : "neutral"}
+          icon={BellRing}
+        />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -94,8 +100,8 @@ export function AlertsPage() {
                   className={cn(
                     "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
                     filter === item.key
-                      ? "border-accent/30 bg-accent/10 text-accent-soft"
-                      : "border-transparent text-ink-muted hover:bg-ink/[0.04]",
+                      ? "border-accent/30 bg-accent/12 text-accent"
+                      : "border-transparent text-ink-muted hover:bg-panel hover:text-ink-soft",
                   )}
                 >
                   {item.label}
@@ -144,7 +150,7 @@ export function AlertsPage() {
                     key={threshold}
                     className={cn(
                       "rounded-md border px-2 py-1 text-[10px] font-semibold tabular",
-                      threshold >= 90 ? "border-danger/25 bg-danger/8 text-danger" : threshold >= 70 ? "border-warning/25 bg-warning/8 text-warning" : "border-line bg-ink/[0.02] text-ink-muted",
+                      threshold >= 90 ? "border-danger/25 bg-danger/8 text-danger" : threshold >= 70 ? "border-warning/25 bg-warning/8 text-warning" : "border-line bg-panel text-ink-muted",
                     )}
                   >
                     {threshold}%
@@ -182,7 +188,7 @@ export function AlertsPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-3.5 py-3 text-[10px] leading-relaxed text-ink-faint">
+          <div className="rounded-xl border border-line/70 bg-panel px-3.5 py-3 text-[10px] leading-relaxed text-ink-faint">
             Notificações do Windows são enviadas apenas quando o aplicativo está em execução em segundo plano e a opção nativa está ativa. Alertas
             duplicados são deduplicados pela chave de ocorrência e pelo patamar cruzado.
           </div>
@@ -201,38 +207,6 @@ export function AlertsPage() {
           if (result) setConfirmClear(false);
         }}
       />
-    </div>
-  );
-}
-
-function AlertStat({
-  label,
-  value,
-  suffix,
-  tone,
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  suffix?: string;
-  tone: "neutral" | "warning" | "accent" | "info" | "success";
-  icon: typeof Bell;
-}) {
-  const color =
-    tone === "warning" ? "text-warning" : tone === "accent" ? "text-accent-soft" : tone === "info" ? "text-info" : tone === "success" ? "text-success" : "text-ink";
-  const topClass =
-    tone === "warning" ? "border-t-warning-fill" : tone === "accent" ? "border-t-accent" : tone === "info" ? "border-t-info" : tone === "success" ? "border-t-success" : "border-t-line-strong";
-  return (
-    <div className={cn("surface-card border-t-4 px-4 py-3", topClass)}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
-          <div className={cn("mt-1 font-display text-[20px] font-extrabold tabular", color)}>
-            {suffix ? <span className="text-[12px]">{suffix}</span> : value}
-          </div>
-        </div>
-        <Icon className={cn("h-4 w-4", color)} />
-      </div>
     </div>
   );
 }

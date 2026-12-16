@@ -10,6 +10,7 @@ import {
   Cpu,
   LayoutGrid,
   ListTree,
+  Pause,
   Radio,
   Timer,
   Waves,
@@ -80,7 +81,7 @@ export function WorkspacePage() {
         title="Agent Workspace"
         subtitle="Um escritório visual alimentado por sessões, modelos e eventos realmente observados. Nenhum agente é inventado quando não há atividade."
         actions={
-          <div className="flex items-center gap-0.5 rounded-[9px] border border-line bg-ink/[0.02] p-0.5">
+          <div className="flex items-center gap-0.5 rounded-[9px] border border-line bg-panel p-0.5">
             {VIEWS.map((option) => {
               const Icon = option.icon;
               return (
@@ -88,9 +89,10 @@ export function WorkspacePage() {
                   key={option.key}
                   type="button"
                   onClick={() => setView(option.key)}
+                  aria-pressed={view === option.key}
                   className={cn(
                     "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[10px] font-medium transition-colors",
-                    view === option.key ? "bg-elevated text-ink" : "text-ink-faint hover:text-ink-soft",
+                    view === option.key ? "bg-accent/12 text-accent" : "text-ink-faint hover:text-ink-soft",
                   )}
                 >
                   <Icon className="h-3 w-3" />
@@ -103,7 +105,8 @@ export function WorkspacePage() {
       />
 
       {data?.monitoringPaused ? (
-        <div className="rounded-xl border border-warning/20 bg-warning/[0.05] px-4 py-3 text-[12px] text-warning">
+        <div className="flex items-center gap-2 rounded-xl border border-warning/25 bg-warning/[0.06] px-4 py-3 text-[12px] text-warning">
+          <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden />
           O monitoramento está pausado. Os agentes exibidos refletem o histórico observado, sem atualizações ao vivo.
         </div>
       ) : null}
@@ -143,7 +146,7 @@ export function WorkspacePage() {
               <CardContent className="pt-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-[12px] font-medium text-ink-soft">
-                    <Bot className="h-4 w-4 text-accent-soft" />
+                    <Bot className="h-4 w-4 text-accent" />
                     {integration.label}
                   </div>
                   <Badge variant={integration.available ? "success" : "neutral"} dot>
@@ -179,8 +182,8 @@ function OfficeView({
         {nodes.map((node) => {
           const meta = STATE_META[node.state];
           return (
-            <Card key={`${node.source}-${node.sessionID}`} className="overflow-hidden">
-              <div className="relative overflow-hidden border-b-2 border-line bg-panel px-4 pb-3 pt-4">
+            <Card key={`${node.source}-${node.sessionID}`} className={cn("overflow-hidden", node.state === "working" && "border-accent/40")}>
+              <div className="relative overflow-hidden border-b border-line bg-panel px-4 pb-3 pt-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={cn("h-2 w-2 rounded-full", meta.dot, node.state === "working" && "live-dot")} />
@@ -237,10 +240,16 @@ function KanbanView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node
       {columns.map((column) => {
         const items = nodes.filter((node) => column.states.includes(node.state));
         return (
-          <div key={column.key} className="rounded-xl border border-line bg-ink/[0.012] p-2.5">
+          <div
+            key={column.key}
+            className={cn(
+              "rounded-xl border p-2.5",
+              column.key === "active" ? "border-accent/30 bg-accent/[0.03]" : "border-line bg-panel",
+            )}
+          >
             <div className="mb-2 flex items-center justify-between px-1">
               <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint">{column.label}</span>
-              <Badge variant="outline" className="px-1.5 py-0 text-[9px]">
+              <Badge variant={column.key === "active" ? "accent" : "outline"} className="px-1.5 py-0 text-[9px]">
                 {items.length}
               </Badge>
             </div>
@@ -248,8 +257,12 @@ function KanbanView({ nodes, mascotFor }: { nodes: AgentNode[]; mascotFor: (node
               {items.length ? (
                 items.map((node) => {
                   const meta = STATE_META[node.state];
+                  const running = node.state === "working" || node.state === "analyzing" || node.state === "tools";
                   return (
-                    <div key={`${node.source}-${node.sessionID}`} className="rounded-lg border border-line bg-panel p-2.5">
+                    <div
+                      key={`${node.source}-${node.sessionID}`}
+                      className={cn("rounded-lg border bg-surface p-2.5", running ? "border-accent/40" : "border-line")}
+                    >
                       <div className="flex items-center gap-2">
                         <Mascot id={mascotFor(node)} state={mascotStateFor(node.state)} size={34} animate={false} />
                         <div className="min-w-0 flex-1">
@@ -363,7 +376,7 @@ function TimelineView({ nodes, now }: { nodes: AgentNode[]; now: number }) {
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-line/70 bg-ink/[0.015] px-2 py-1.5">
+    <div className="rounded-lg border border-line/70 bg-panel px-2 py-1.5">
       <div className="text-[8px] uppercase tracking-[0.08em] text-ink-faint">{label}</div>
       <div className="mt-0.5 text-[11px] text-ink-soft tabular">{value}</div>
     </div>

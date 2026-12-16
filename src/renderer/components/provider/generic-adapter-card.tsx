@@ -479,7 +479,7 @@ export function GenericAdapterCard({ provider }: { provider: ProviderDetail }) {
 
             <div className="flex flex-wrap items-center gap-4">
               <label className="flex items-center gap-2 text-[11px] text-ink-muted">
-                <input type="checkbox" checked={form.enabled} onChange={(event) => update("enabled", event.target.checked)} className="h-3.5 w-3.5 accent-[#8b7bff]" />
+                <input type="checkbox" checked={form.enabled} onChange={(event) => update("enabled", event.target.checked)} className="h-3.5 w-3.5 accent-accent" />
                 Adaptador ativo
               </label>
               <label className="flex items-center gap-2 text-[11px] text-ink-muted">
@@ -487,7 +487,7 @@ export function GenericAdapterCard({ provider }: { provider: ProviderDetail }) {
                   type="checkbox"
                   checked={form.shared}
                   onChange={(event) => update("shared", event.target.checked)}
-                  className="h-3.5 w-3.5 accent-[#8b7bff]"
+                  className="h-3.5 w-3.5 accent-accent"
                 />
                 Cota compartilhada entre modelos
               </label>

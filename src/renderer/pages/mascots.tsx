@@ -69,7 +69,7 @@ export function MascotsPage() {
 
       <Card className="overflow-hidden border-accent/25">
         <CardContent className="grid gap-6 pt-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <div className="relative grid place-items-center overflow-hidden rounded-2xl border-2 border-line bg-panel p-4">
+          <div className="relative grid place-items-center overflow-hidden rounded-2xl border border-line bg-panel p-4">
             <CabraMascot state={previewState} size={168} animate={mascots.animations} />
           </div>
           <div className="flex min-w-0 flex-col justify-center">
@@ -79,9 +79,10 @@ export function MascotsPage() {
             </div>
             <h3 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.02em] text-ink">Cabra</h3>
             <p className="mt-1.5 max-w-prose text-[12px] leading-relaxed text-ink-muted">
-              A cabra tecnológica que dá nome e rosto ao aplicativo: chifres estilizados, circuito no rosto e olhar
-              confiante. Ela aparece de forma contextual no onboarding, nos estados vazios e nas notificações importantes —
-              sempre reagindo a sinais reais, sem competir com os demais mascotes.
+              A cabra de corpo inteiro que dá nome e rosto ao aplicativo: de perfil, olhando para a direita, sobre fundo
+              vermelho sólido — chifres, barba, coleira e patas visíveis. Ela aparece de forma contextual no onboarding,
+              nos estados vazios e nas notificações importantes — sempre reagindo a sinais reais, sem competir com os
+              demais mascotes.
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {STATE_PREVIEWS.map((state) => (
@@ -91,7 +92,7 @@ export function MascotsPage() {
                   onClick={() => setPreviewState(state)}
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[10px] transition-colors",
-                    previewState === state ? "border-accent/40 bg-accent/10 text-accent-soft" : "border-line text-ink-faint hover:text-ink-soft",
+                    previewState === state ? "border-accent/50 bg-accent/12 text-accent" : "border-line text-ink-faint hover:text-ink-soft",
                   )}
                 >
                   {stateLabel(state)}
@@ -109,7 +110,7 @@ export function MascotsPage() {
             <Badge variant="accent">{primary.name}</Badge>
           </CardHeader>
           <CardContent className="pt-4">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-line bg-panel p-6">
+            <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-6">
               <div className="flex flex-col items-center gap-3">
                 <Mascot id={mascots.primary} state={previewState} size={156} animate={mascots.animations} />
                 <div className="text-center">
@@ -127,7 +128,7 @@ export function MascotsPage() {
                   onClick={() => setPreviewState(state)}
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[10px] transition-colors",
-                    previewState === state ? "border-accent/40 bg-accent/10 text-accent-soft" : "border-line text-ink-faint hover:text-ink-soft",
+                    previewState === state ? "border-accent/50 bg-accent/12 text-accent" : "border-line text-ink-faint hover:text-ink-soft",
                   )}
                 >
                   {stateLabel(state)}
@@ -181,7 +182,7 @@ export function MascotsPage() {
                 />
               </div>
               {mascots.floating ? (
-                <div className="flex items-center justify-between rounded-lg border border-line bg-ink/[0.02] px-3 py-2 text-[10px] text-ink-faint">
+                <div className="flex items-center justify-between rounded-lg border border-line bg-panel px-3 py-2 text-[10px] text-ink-faint">
                   <span className="inline-flex items-center gap-1.5">
                     <MousePointer2 className="h-3 w-3" /> Arraste o mascote flutuante para reposicionar.
                   </span>
@@ -213,7 +214,7 @@ export function MascotsPage() {
                     key={definition.id}
                     className={cn(
                       "group relative rounded-xl border p-3 transition-colors",
-                      active ? "border-accent/40 bg-accent/[0.06]" : "border-line bg-ink/[0.015] hover:border-line-strong",
+                      active ? "border-accent/40 bg-accent/[0.06]" : "border-line bg-panel hover:border-line-strong",
                     )}
                   >
                     <div className="flex items-center gap-3">
@@ -223,7 +224,7 @@ export function MascotsPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <span className="truncate text-[12px] font-medium text-ink-soft">{definition.name}</span>
-                          {active ? <Check className="h-3 w-3 shrink-0 text-accent-soft" /> : null}
+                          {active ? <Check className="h-3 w-3 shrink-0 text-accent" /> : null}
                         </div>
                         <div className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-ink-faint">{definition.tagline}</div>
                         <div className="mt-2 flex items-center gap-1.5">
@@ -294,7 +295,7 @@ export function MascotsPage() {
                           `role-${role.slug}`,
                         )
                       }
-                      className="mt-2 w-full rounded-md border border-line bg-panel px-2 py-1 text-[11px] text-ink-soft outline-none focus:border-accent/50"
+                      className="mt-2 w-full rounded-md border border-line bg-panel px-2 py-1 text-[11px] text-ink-soft outline-none focus:border-accent"
                       aria-label={`Mascote para ${role.label}`}
                     >
                       <option value="">Usar principal ({primary.name})</option>
@@ -328,7 +329,7 @@ export function MascotsPage() {
           ].map((item) => (
             <div key={item.label} className="rounded-lg border border-line/70 bg-ink/[0.015] px-3 py-2.5">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-soft">
-                <item.icon className="h-3.5 w-3.5 text-accent-soft" /> {item.label}
+                <item.icon className="h-3.5 w-3.5 text-accent" /> {item.label}
               </div>
               <div className="mt-1 text-[10px] leading-relaxed text-ink-faint">{item.detail}</div>
             </div>
@@ -353,15 +354,16 @@ function Segmented({
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-[11px] text-ink-soft">{label}</span>
-      <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-ink/[0.02] p-0.5">
+      <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-panel p-0.5">
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
+            aria-pressed={value === option.value}
             className={cn(
               "h-6 rounded-[6px] px-2 text-[10px] font-medium transition-colors",
-              value === option.value ? "bg-elevated text-ink" : "text-ink-faint hover:text-ink-soft",
+              value === option.value ? "bg-accent/12 text-accent" : "text-ink-faint hover:text-ink-soft",
             )}
           >
             {option.label}

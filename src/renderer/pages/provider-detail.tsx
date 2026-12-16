@@ -127,7 +127,7 @@ export function ProviderDetailPage() {
         <div className="flex min-w-0 items-start gap-3.5">
           <ProviderAvatar providerID={provider.id} name={provider.name} size="lg" className="h-12 w-12 rounded-[14px] text-[13px]" />
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent-soft/80">Provedor</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Provedor</div>
             <h1 className="mt-0.5 truncate font-display text-[26px] font-semibold tracking-[-0.03em] text-ink">{provider.name}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{provider.adapterName}</Badge>

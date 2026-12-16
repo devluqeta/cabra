@@ -1,14 +1,15 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { MascotState } from "@shared/types";
-import markUrl from "@/assets/brand/cabra-mark.png";
+import markUrl from "@/assets/brand/cabra-mark.svg";
 
 /* ------------------------------------------------------------------ */
-/* CABRA — identidade visual oficial                                   */
-/* A marca é o ícone oficial do produto (cabra tecnológica nas cores    */
-/* brasileiras). O arquivo-fonte fica em `build/icon-source.png` e os    */
-/* formatos derivados em `src/renderer/assets/brand/` (gerados por       */
-/* `npm run icons`). Nada é redesenhado aqui.                            */
+/* CABRA — identidade visual oficial (Red Neon)                        */
+/* A marca é o SVG mestre `src/renderer/assets/brand/cabra-mark.svg`:   */
+/* uma cabra de corpo inteiro, vista de lado, olhando para a direita,   */
+/* sobre fundo vermelho sólido. O vetor é rasterizado por               */
+/* `npm run brand:art` para o ícone do executável, do instalador e da   */
+/* bandeja. Nada é redesenhado nos componentes.                          */
 /* ------------------------------------------------------------------ */
 
 const STATE_ANIM: Record<MascotState, string> = {
@@ -116,7 +117,7 @@ export function AppLogo({
       <CabraMark size={size} />
       {showWordmark ? (
         <span className={cn("min-w-0", orientation === "stacked" && "text-center")}>
-          <span className="block font-display text-[17px] font-extrabold leading-none tracking-[-0.02em] text-ink">
+          <span className="block font-display text-[17px] font-extrabold leading-none tracking-[-0.03em] text-ink">
             Cabra
           </span>
           {subtitle ? (

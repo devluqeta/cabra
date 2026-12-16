@@ -25,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader, SectionHeading } from "@/components/common/page-header";
 import { ErrorNotice, InfoTip } from "@/components/common/feedback";
+import { StatCard } from "@/components/common/stat-card";
 import { ReliabilityBadge, StatusDot } from "@/components/common/status";
 import { useBootstrap, useDiagnostics, usePluginStatus } from "@/hooks/use-api";
 import { useAsyncAction } from "@/hooks/use-action";
@@ -251,28 +252,28 @@ export function DiagnosticsPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <DiagStat
+        <StatCard
           label="API local"
           value={connection?.state === "connected" ? "Conectada" : connection?.state === "error" ? "Erro" : connection?.state ?? "—"}
           hint={connection?.url ?? "Endpoint não descoberto"}
           tone={connection?.state === "connected" ? "success" : connection?.state === "error" ? "danger" : "warning"}
           icon={Server}
         />
-        <DiagStat
+        <StatCard
           label="Eventos SSE"
           value={connection ? SSE_LABEL[connection.eventStream] : "—"}
           hint={connection?.lastEventAt ? `último ${formatRelative(connection.lastEventAt, now)}` : "nenhum evento recebido"}
           tone={connection?.eventStream === "connected" ? "success" : connection?.eventStream === "reconnecting" ? "warning" : "neutral"}
           icon={Radio}
         />
-        <DiagStat
+        <StatCard
           label="Banco local"
           value={diagnostics.database.ok ? "Íntegro" : "Falha"}
           hint={`${formatNumber(diagnostics.database.tables)} tabelas · ${formatNumber(diagnostics.database.migrations)} migrações`}
           tone={diagnostics.database.ok ? "success" : "danger"}
           icon={Database}
         />
-        <DiagStat
+        <StatCard
           label="Importador OpenCode"
           value={diagnostics.openCodeDatabase.readable ? "Legível" : diagnostics.openCodeDatabase.found ? "Ilegível" : "Ausente"}
           hint={`${formatNumber(diagnostics.openCodeDatabase.usageRows)} linhas de uso · ${formatNumber(diagnostics.openCodeDatabase.assistantMessages)} mensagens`}
@@ -287,7 +288,7 @@ export function DiagnosticsPage() {
             <CardHeader>
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Wifi className="h-4 w-4 text-accent-soft" />
+                  <Wifi className="h-4 w-4 text-accent" />
                   Verificações de conexão
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
@@ -318,8 +319,9 @@ export function DiagnosticsPage() {
                 </div>
               )}
               {connection?.lastError ? (
-                <div className="rounded-lg border border-danger/20 bg-danger/[0.06] px-3 py-2 text-[10px] leading-relaxed text-danger">
-                  {connection.lastError}
+                <div className="flex items-start gap-2 rounded-lg border border-danger/25 bg-danger/[0.06] px-3 py-2 text-[10px] leading-relaxed text-danger">
+                  <CircleAlert className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                  <span>{connection.lastError}</span>
                 </div>
               ) : null}
             </CardContent>
@@ -329,7 +331,7 @@ export function DiagnosticsPage() {
             <CardHeader>
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Database className="h-4 w-4 text-accent-soft" />
+                  <Database className="h-4 w-4 text-accent" />
                   Banco do Cabra
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
@@ -355,7 +357,7 @@ export function DiagnosticsPage() {
             <CardHeader>
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <HardDrive className="h-4 w-4 text-accent-soft" />
+                  <HardDrive className="h-4 w-4 text-accent" />
                   Banco do OpenCode
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
@@ -384,7 +386,7 @@ export function DiagnosticsPage() {
             <CardHeader>
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-accent-soft" />
+                  <Activity className="h-4 w-4 text-accent" />
                   Fontes de cota
                 </CardTitle>
                 <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
@@ -407,7 +409,10 @@ export function DiagnosticsPage() {
                           <span className="font-mono text-[9px] text-ink-faint">{source.adapter}</span>
                         </div>
                         {source.error ? (
-                          <div className="mt-0.5 line-clamp-2 text-[9px] leading-relaxed text-danger">{source.error}</div>
+                          <div className="mt-0.5 flex items-start gap-1 text-[9px] leading-relaxed text-danger">
+                            <CircleAlert className="mt-px h-2.5 w-2.5 shrink-0" aria-hidden />
+                            <span className="line-clamp-2">{source.error}</span>
+                          </div>
                         ) : (
                           <div className="mt-0.5 text-[9px] text-ink-faint">
                             {source.lastSyncAt ? `sincronizado ${formatRelative(source.lastSyncAt, now)}` : "ainda não sincronizado"}
@@ -489,8 +494,9 @@ export function DiagnosticsPage() {
               <SideRow label="Sincronização completa" value={sync?.lastFullSyncAt ? formatDateTime(sync.lastFullSyncAt) : "—"} />
               <SideRow label="Próxima" value={sync?.nextSyncAt ? formatRelative(sync.nextSyncAt, now) : "sob demanda"} />
               {sync?.lastError ? (
-                <div className="rounded-lg border border-danger/20 bg-danger/[0.06] px-2.5 py-2 text-[9px] leading-relaxed text-danger">
-                  {sync.lastError}
+                <div className="flex items-start gap-2 rounded-lg border border-danger/25 bg-danger/[0.06] px-2.5 py-2 text-[9px] leading-relaxed text-danger">
+                  <CircleAlert className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                  <span>{sync.lastError}</span>
                 </div>
               ) : null}
             </CardContent>
@@ -513,13 +519,15 @@ export function DiagnosticsPage() {
               <SideRow label="Cabeçalhos capturados" value={formatNumber(pluginStatus.headersCaptured)} />
               <SideRow label="Última telemetria" value={pluginStatus.lastTelemetryAt ? formatDateTime(pluginStatus.lastTelemetryAt) : "nunca"} />
               {pluginStatus.error ? (
-                <div className="rounded-lg border border-danger/20 bg-danger/[0.06] px-2.5 py-2 text-[9px] leading-relaxed text-danger">
-                  {pluginStatus.error}
+                <div className="flex items-start gap-2 rounded-lg border border-danger/25 bg-danger/[0.06] px-2.5 py-2 text-[9px] leading-relaxed text-danger">
+                  <CircleAlert className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                  <span>{pluginStatus.error}</span>
                 </div>
               ) : null}
               {pluginStatus.requiresRestart ? (
-                <div className="rounded-lg border border-warning/20 bg-warning/[0.05] px-2.5 py-2 text-[9px] leading-relaxed text-warning/90">
-                  Reinicie o OpenCode Desktop para aplicar a alteração.
+                <div className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning/[0.05] px-2.5 py-2 text-[9px] leading-relaxed text-warning">
+                  <CircleAlert className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+                  <span>Reinicie o OpenCode Desktop para aplicar a alteração.</span>
                 </div>
               ) : null}
               <Button asChild size="sm" variant="secondary" className="mt-1 w-full">
@@ -549,7 +557,7 @@ export function DiagnosticsPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-3.5 py-3">
+          <div className="rounded-xl border border-line/70 bg-panel px-3.5 py-3">
             <div className="flex items-center gap-1.5 text-[10px] font-medium text-ink-muted">
               <KeyRound className="h-3.5 w-3.5 text-ink-faint" />
               Relatório seguro
@@ -583,37 +591,6 @@ export function DiagnosticsPage() {
           title="Plugin"
           description="O plugin é opcional e serve apenas para capturar cabeçalhos reais de rate limit. Ele nunca lê o conteúdo das mensagens."
         />
-      </div>
-    </div>
-  );
-}
-
-function DiagStat({
-  label,
-  value,
-  hint,
-  tone,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  tone: "success" | "warning" | "danger" | "neutral";
-  icon: typeof Server;
-}) {
-  const toneClass =
-    tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : tone === "danger" ? "text-danger" : "text-ink-muted";
-  const topClass =
-    tone === "success" ? "border-t-success" : tone === "warning" ? "border-t-warning-fill" : tone === "danger" ? "border-t-clay-fill" : "border-t-line-strong";
-  return (
-    <div className={cn("surface-card border-t-4 px-4 py-3.5", topClass)}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="truncate text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
-          <div className={cn("mt-1 truncate font-display text-[18px] font-extrabold tabular", toneClass)}>{value}</div>
-          <div className="mt-0.5 truncate text-[9px] text-ink-faint">{hint}</div>
-        </div>
-        <Icon className={cn("h-4 w-4 shrink-0", toneClass)} />
       </div>
     </div>
   );

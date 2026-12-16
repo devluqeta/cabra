@@ -45,7 +45,7 @@ function ChartTooltip({ active, payload, label, metric }: ChartTooltipProps) {
   const point = payload[0]?.payload;
   if (!point) return null;
   return (
-    <div className="min-w-[168px] rounded-xl border-2 border-line-strong bg-elevated px-3 py-2.5">
+    <div className="min-w-[168px] rounded-xl border border-line-strong bg-elevated px-3 py-2.5">
       <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-faint">{label}</div>
       <div className="mt-1.5 flex items-baseline justify-between gap-4">
         <span className="text-[11px] text-ink-muted">{METRIC_LABEL[metric]}</span>

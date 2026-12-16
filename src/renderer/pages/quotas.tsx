@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyStrip, ErrorNotice } from "@/components/common/feedback";
+import { StatCard } from "@/components/common/stat-card";
 import { ProviderAvatar } from "@/components/common/provider-avatar";
 import { QuotaInspector, QuotaMeter } from "@/components/quota/quota-meter";
 import { useProviders, useQuotas } from "@/hooks/use-api";
@@ -32,14 +33,6 @@ const STATE_OPTIONS: Array<{ value: QuotaState; label: string }> = [
   { value: "exhausted", label: "Esgotado" },
   { value: "unknown", label: "Não informado" },
 ];
-
-const RELIABILITY_BADGE: Record<Reliability, string> = {
-  official: "border-success/45 bg-success/12 text-success",
-  header: "border-info/45 bg-info/12 text-info",
-  estimated: "border-warning-fill/70 bg-warning-fill/20 text-warning",
-  manual: "border-spark/50 bg-spark/14 text-spark-ink",
-  unavailable: "border-line bg-panel text-ink-faint",
-};
 
 export function QuotasPage() {
   const [params, setParams] = useSearchParams();
@@ -142,12 +135,22 @@ export function QuotasPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryCard label="Cotas monitoradas" value={counts.total} icon={Gauge} />
-        <SummaryCard label="Oficiais + cabeçalho" value={counts.official + counts.header} tone="success" hint={`${counts.official} oficiais · ${counts.header} cabeçalho`} />
-        <SummaryCard label="Estimadas + manuais" value={counts.estimated + counts.manual} tone="warning" hint={`${counts.estimated} estimadas · ${counts.manual} manuais`} />
-        <SummaryCard
+        <StatCard label="Cotas monitoradas" value={formatNumber(counts.total)} icon={Gauge} />
+        <StatCard
+          label="Oficiais + cabeçalho"
+          value={formatNumber(counts.official + counts.header)}
+          tone="success"
+          hint={`${counts.official} oficiais · ${counts.header} cabeçalho`}
+        />
+        <StatCard
+          label="Estimadas + manuais"
+          value={formatNumber(counts.estimated + counts.manual)}
+          tone="warning"
+          hint={`${counts.estimated} estimadas · ${counts.manual} manuais`}
+        />
+        <StatCard
           label="Em atenção"
-          value={counts.attention}
+          value={formatNumber(counts.attention)}
           tone={counts.attention ? "danger" : "neutral"}
           hint={`${counts.unavailable} sem valor oficial`}
         />
@@ -159,7 +162,7 @@ export function QuotasPage() {
           onClick={() => setParams({}, { replace: true })}
           className={cn(
             "h-7 rounded-full border px-3 text-[11px] font-medium transition-colors",
-            !reliability ? "border-accent/30 bg-accent/10 text-accent-soft" : "border-transparent text-ink-muted hover:bg-ink/[0.04]",
+            !reliability ? "border-accent/30 bg-accent/12 text-accent" : "border-transparent text-ink-muted hover:bg-panel hover:text-ink-soft",
           )}
         >
           Todas
@@ -172,8 +175,8 @@ export function QuotasPage() {
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
               reliability === option.value
-                ? "border-accent/30 bg-accent/10 text-accent-soft"
-                : "border-transparent text-ink-muted hover:bg-ink/[0.04]",
+                ? "border-accent/30 bg-accent/12 text-accent"
+                : "border-transparent text-ink-muted hover:bg-panel hover:text-ink-soft",
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", option.value === "official" ? "bg-success" : option.value === "header" ? "bg-info" : option.value === "estimated" ? "bg-warning" : option.value === "manual" ? "bg-accent" : "bg-ink-faint")} />
@@ -340,44 +343,13 @@ export function QuotasPage() {
         </section>
       ) : null}
 
-      <div className="rounded-xl border border-line/70 bg-ink/[0.015] px-4 py-3 text-[10px] leading-relaxed text-ink-faint">
+      <div className="rounded-xl border border-line/70 bg-panel px-4 py-3 text-[10px] leading-relaxed text-ink-faint">
         <span className="font-medium text-ink-muted">Como ler esta página:</span> OFICIAL significa que o valor veio de um endpoint do provedor;
         CABEÇALHO, de cabeçalhos reais de resposta; ESTIMADO, de uso observado combinado a um limite informado; MANUAL, de um limite digitado por você;
         INDISPONÍVEL, quando não há fonte automática. Um medidor sem percentual nunca é tratado como 100% disponível.
       </div>
 
       <QuotaInspector limit={inspected} open={Boolean(inspected)} onOpenChange={(open) => !open && setInspected(null)} />
-    </div>
-  );
-}
-
-function SummaryCard({
-  label,
-  value,
-  hint,
-  tone = "neutral",
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  hint?: string;
-  tone?: "neutral" | "success" | "warning" | "danger" | "accent";
-  icon?: typeof Gauge;
-}) {
-  const toneClass =
-    tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : tone === "danger" ? "text-danger" : tone === "accent" ? "text-accent-soft" : "text-ink";
-  const topClass =
-    tone === "success" ? "border-t-success" : tone === "warning" ? "border-t-warning-fill" : tone === "danger" ? "border-t-clay-fill" : tone === "accent" ? "border-t-accent" : "border-t-line-strong";
-  return (
-    <div className={cn("surface-card border-t-4 px-4 py-3", topClass)}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-muted">{label}</div>
-          <div className={cn("mt-1 font-display text-[20px] font-extrabold tabular", toneClass)}>{formatNumber(value)}</div>
-          {hint ? <div className="mt-0.5 text-[9px] text-ink-faint">{hint}</div> : null}
-        </div>
-        {Icon ? <Icon className={cn("h-4 w-4", toneClass)} /> : null}
-      </div>
     </div>
   );
 }

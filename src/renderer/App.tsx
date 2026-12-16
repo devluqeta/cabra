@@ -24,6 +24,7 @@ import { DiagnosticsPage } from "@/pages/diagnostics";
 import { WorkspacePage } from "@/pages/workspace";
 import { MascotsPage } from "@/pages/mascots";
 import { DesignSystemPage } from "@/pages/design-system";
+import { AboutPage } from "@/pages/about";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { CredentialNotice } from "@/components/onboarding/credential-notice";
 import { FloatingMascot } from "@/components/mascots/floating-mascot";
@@ -94,6 +95,7 @@ function ScrolledRoutes() {
         <Route path="/workspace" element={<WorkspacePage />} />
         <Route path="/mascots" element={<MascotsPage />} />
         <Route path="/design" element={<DesignSystemPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/diagnostics" element={<DiagnosticsPage />} />
@@ -107,7 +109,7 @@ function BootScreen() {
   return (
     <div className="grid h-screen place-items-center bg-canvas">
       <div className="flex flex-col items-center gap-4">
-        <div className="grid h-[68px] w-[68px] place-items-center rounded-2xl border-2 border-line-strong bg-surface">
+        <div className="grid h-[68px] w-[68px] place-items-center rounded-2xl border border-line-strong bg-surface">
           <CabraMark size={48} />
         </div>
         <div className="text-center">
@@ -126,7 +128,7 @@ function BootError({ message, onRetry }: { message: string; onRetry: () => void 
   return (
     <div className="grid h-screen place-items-center bg-canvas px-6">
       <div className="surface-card max-w-md p-6 text-center">
-        <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border-2 border-clay-fill/50 bg-clay-fill/12 text-danger">
+        <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl border border-clay-fill/40 bg-clay-fill/10 text-danger">
           <CircleAlert className="h-5 w-5" />
         </div>
         <div className="font-display text-base font-extrabold text-ink">Não foi possível iniciar o painel</div>

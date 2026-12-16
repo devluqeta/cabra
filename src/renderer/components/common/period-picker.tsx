@@ -26,7 +26,7 @@ export function PeriodPicker({
     <div
       role="group"
       aria-label="Período"
-      className={cn("inline-flex h-9 items-center gap-0.5 rounded-xl border-2 border-line bg-panel p-0.5", className)}
+      className={cn("inline-flex h-9 items-center gap-0.5 rounded-xl border border-line bg-panel p-0.5", className)}
     >
       {options.map((option) => (
         <button

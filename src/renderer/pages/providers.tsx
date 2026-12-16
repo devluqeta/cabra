@@ -122,14 +122,14 @@ export function ProvidersPage() {
               className={cn(
                 "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
                 filter === item.key
-                  ? "border-accent/30 bg-accent/10 text-accent-soft"
+                  ? "border-accent/40 bg-accent/12 text-accent"
                   : "border-transparent text-ink-muted hover:bg-ink/[0.04] hover:text-ink-soft",
               )}
             >
               {item.key === "connected" ? <Wifi className="h-3 w-3" /> : null}
               {item.key === "attention" ? <ShieldAlert className="h-3 w-3" /> : null}
               {item.label}
-              <span className={cn("tabular text-[9px]", filter === item.key ? "text-accent-soft/70" : "text-ink-faint")}>
+              <span className={cn("tabular text-[9px]", filter === item.key ? "text-accent/70" : "text-ink-faint")}>
                 {counts[item.key]}
               </span>
             </button>

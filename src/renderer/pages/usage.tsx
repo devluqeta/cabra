@@ -263,7 +263,7 @@ export function UsagePage() {
                   <CardTitle>Consumo ao longo do tempo</CardTitle>
                   <div className="mt-1 text-[11px] text-ink-muted">{data.range.label}</div>
                 </div>
-                <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-ink/[0.02] p-0.5">
+                <div className="flex items-center gap-0.5 rounded-xl border border-line bg-panel p-0.5">
                   {(
                     [
                       { key: "tokens", label: "Tokens" },
@@ -275,9 +275,10 @@ export function UsagePage() {
                       key={option.key}
                       type="button"
                       onClick={() => setMetric(option.key)}
+                      aria-pressed={metric === option.key}
                       className={cn(
-                        "h-7 rounded-[6px] px-2.5 text-[10px] font-medium transition-colors",
-                        metric === option.key ? "bg-elevated text-ink" : "text-ink-faint hover:text-ink-soft",
+                        "h-7 rounded-lg px-2.5 text-[10px] font-bold transition-colors",
+                        metric === option.key ? "bg-accent/12 text-accent" : "text-ink-faint hover:text-ink-soft",
                       )}
                     >
                       {option.label}
@@ -311,18 +312,20 @@ export function UsagePage() {
                   <CardTitle>Por provedor</CardTitle>
                   <div className="mt-1 text-[11px] text-ink-muted">Ranking de tokens no período filtrado.</div>
                 </div>
-                <div className="flex items-center gap-0.5 rounded-[8px] border border-line bg-ink/[0.02] p-0.5">
+                <div className="flex items-center gap-0.5 rounded-xl border border-line bg-panel p-0.5">
                   <button
                     type="button"
                     onClick={() => setView("provider")}
-                    className={cn("h-7 rounded-[6px] px-2.5 text-[10px]", view === "provider" ? "bg-elevated text-ink" : "text-ink-faint")}
+                    aria-pressed={view === "provider"}
+                    className={cn("h-7 rounded-lg px-2.5 text-[10px] font-bold", view === "provider" ? "bg-accent/12 text-accent" : "text-ink-faint hover:text-ink-soft")}
                   >
                     Provedor
                   </button>
                   <button
                     type="button"
                     onClick={() => setView("model")}
-                    className={cn("h-7 rounded-[6px] px-2.5 text-[10px]", view === "model" ? "bg-elevated text-ink" : "text-ink-faint")}
+                    aria-pressed={view === "model"}
+                    className={cn("h-7 rounded-lg px-2.5 text-[10px] font-bold", view === "model" ? "bg-accent/12 text-accent" : "text-ink-faint hover:text-ink-soft")}
                   >
                     Modelo
                   </button>
@@ -332,7 +335,7 @@ export function UsagePage() {
                 {byProvider.length ? (
                   <div className="space-y-2">
                     {byProvider.slice(0, 12).map((row) => (
-                      <Link key={row.id} to={providerPath(row.id)} className="group block rounded-lg px-1.5 py-1.5 hover:bg-ink/[0.025]">
+                      <Link key={row.id} to={providerPath(row.id)} className="group block rounded-lg px-1.5 py-1.5 hover:bg-panel">
                         <div className="flex items-center gap-2.5">
                           <ProviderAvatar providerID={row.id} name={row.name} size="sm" />
                           <div className="min-w-0 flex-1">
@@ -342,8 +345,8 @@ export function UsagePage() {
                           <div className="text-right text-[10px] text-ink-muted tabular">{formatCompact(row.usage.totalTokens)}</div>
                           <ArrowUpRight className="h-3 w-3 text-ink-faint opacity-0 group-hover:opacity-100" />
                         </div>
-                        <div className="ml-[38px] mt-1 h-1 overflow-hidden rounded-full bg-ink/[0.045]">
-                          <div className="h-full rounded-full bg-accent/70" style={{ width: `${Math.max(2, (row.usage.totalTokens / maxProviderTokens) * 100)}%` }} />
+                        <div className="ml-[38px] mt-1 h-1 overflow-hidden rounded-full bg-line">
+                          <div className="h-full rounded-full bg-chart-1" style={{ width: `${Math.max(2, (row.usage.totalTokens / maxProviderTokens) * 100)}%` }} />
                         </div>
                       </Link>
                     ))}
@@ -366,7 +369,7 @@ export function UsagePage() {
                 {byModel.length ? (
                   <div className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
                     {byModel.slice(0, 24).map((row) => (
-                      <Link key={row.key} to={modelPath(row.providerID, row.modelID)} className="group block rounded-lg px-1.5 py-1.5 hover:bg-ink/[0.025]">
+                      <Link key={row.key} to={modelPath(row.providerID, row.modelID)} className="group block rounded-lg px-1.5 py-1.5 hover:bg-panel">
                         <div className="flex items-center gap-2.5">
                           <ProviderAvatar providerID={row.providerID} name={row.providerName} size="xs" />
                           <div className="min-w-0 flex-1">
@@ -375,8 +378,8 @@ export function UsagePage() {
                           </div>
                           <div className="text-right text-[10px] text-ink-muted tabular">{formatCompact(row.usage.totalTokens)}</div>
                         </div>
-                        <div className="ml-[26px] mt-1 h-1 overflow-hidden rounded-full bg-ink/[0.045]">
-                          <div className="h-full rounded-full bg-info/60" style={{ width: `${Math.max(2, (row.usage.totalTokens / maxModelTokens) * 100)}%` }} />
+                        <div className="ml-[26px] mt-1 h-1 overflow-hidden rounded-full bg-line">
+                          <div className="h-full rounded-full bg-chart-3" style={{ width: `${Math.max(2, (row.usage.totalTokens / maxModelTokens) * 100)}%` }} />
                         </div>
                       </Link>
                     ))}

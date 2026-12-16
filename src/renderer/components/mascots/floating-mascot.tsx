@@ -84,7 +84,7 @@ export function FloatingMascot() {
     >
       <div
         className={cn(
-          "rounded-2xl border-2 border-line bg-elevated p-2 transition-colors",
+          "rounded-2xl border border-line bg-elevated p-2 shadow-[0_16px_40px_-22px_rgba(0,0,0,0.5)] transition-colors",
           dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >

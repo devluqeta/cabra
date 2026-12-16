@@ -104,7 +104,7 @@ export function ActivityPage() {
         )}
         <div className="ml-auto flex flex-wrap items-center gap-1.5 text-[9px] text-ink-faint">
           {(["usage", "quota.refresh", "model.selected", "error"] as ActivityKind[]).map((item) => (
-            <span key={item} className="inline-flex items-center gap-1 rounded-full border border-line bg-ink/[0.02] px-2 py-0.5">
+            <span key={item} className="inline-flex items-center gap-1 rounded-full border border-line bg-panel px-2 py-0.5">
               <span className={cn("h-1.5 w-1.5 rounded-full", severityDot(item === "error" ? "error" : "info"))} />
               {ACTIVITY_LABEL[item]} {counts.get(item) ?? 0}
             </span>

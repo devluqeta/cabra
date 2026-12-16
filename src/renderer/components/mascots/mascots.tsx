@@ -9,14 +9,14 @@ export interface MascotDefinition {
 }
 
 export const MASCOTS: MascotDefinition[] = [
-  { id: "robot", name: "Nimbus", tagline: "Robô futurista, direto ao ponto.", palette: { body: "#5b6180", accent: "#a89bff", eye: "#c9c2ff", detail: "#2b2f43" } },
-  { id: "cat", name: "Byte", tagline: "Gato tecnológico e curioso.", palette: { body: "#6d5a86", accent: "#ff9ad5", eye: "#ffe6f4", detail: "#38294a" } },
-  { id: "fox", name: "Vulpe", tagline: "Raposa digital, ágil e atenta.", palette: { body: "#c9723f", accent: "#ffcf8f", eye: "#fff1dc", detail: "#5c2c18" } },
-  { id: "jaguar", name: "Onyx", tagline: "Onça cibernética, forte e calma.", palette: { body: "#3b4b3a", accent: "#9fe07a", eye: "#e8ffcf", detail: "#1c261b" } },
-  { id: "alien", name: "Zeta", tagline: "Alien tecnológico, curioso e leve.", palette: { body: "#3f8f7c", accent: "#7ff0d6", eye: "#d8fff5", detail: "#173d35" } },
-  { id: "minimal", name: "Lumen", tagline: "Assistente minimalista.", palette: { body: "#8f95a8", accent: "#d6dbeb", eye: "#ffffff", detail: "#3a3f52" } },
-  { id: "humanoid", name: "Ada", tagline: "Personagem humanoide, focada.", palette: { body: "#8b6fa8", accent: "#c7a9ff", eye: "#f2e8ff", detail: "#3f2d52" } },
-  { id: "abstract", name: "Prisma", tagline: "Mascote abstrato, geométrico.", palette: { body: "#4a7bd8", accent: "#8ad0ff", eye: "#eaf6ff", detail: "#1f3a68" } },
+  { id: "robot", name: "Nimbus", tagline: "Robô futurista, direto ao ponto.", palette: { body: "#262626", accent: "#ff1738", eye: "#ffe3e8", detail: "#000000" } },
+  { id: "cat", name: "Byte", tagline: "Gato tecnológico e curioso.", palette: { body: "#3d3d3d", accent: "#ff5269", eye: "#ffe3e8", detail: "#1b1b1b" } },
+  { id: "fox", name: "Vulpe", tagline: "Raposa digital, ágil e atenta.", palette: { body: "#b80020", accent: "#ff1738", eye: "#ffffff", detail: "#780014" } },
+  { id: "jaguar", name: "Onyx", tagline: "Onça cibernética, forte e calma.", palette: { body: "#000000", accent: "#ff1738", eye: "#ffc9d3", detail: "#3d3d3d" } },
+  { id: "alien", name: "Zeta", tagline: "Alien tecnológico, curioso e leve.", palette: { body: "#e5092f", accent: "#ff5269", eye: "#ffe3e8", detail: "#780014" } },
+  { id: "minimal", name: "Lumen", tagline: "Assistente minimalista.", palette: { body: "#b8b8b8", accent: "#ff1738", eye: "#ffffff", detail: "#262626" } },
+  { id: "humanoid", name: "Ada", tagline: "Personagem humanoide, focada.", palette: { body: "#1b1b1b", accent: "#ff5269", eye: "#ffe3e8", detail: "#3d3d3d" } },
+  { id: "abstract", name: "Prisma", tagline: "Mascote abstrato, geométrico.", palette: { body: "#777777", accent: "#ff1738", eye: "#ffffff", detail: "#000000" } },
 ];
 
 export function mascotById(id: MascotId): MascotDefinition {
