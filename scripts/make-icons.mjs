@@ -1,16 +1,19 @@
 /**
  * CABRA — geração oficial dos ícones do aplicativo.
  *
- * Fonte única da verdade: `build/icon-source.png` (ícone oficial anexado).
- * O script NÃO redesenha a marca: decodifica a imagem original, reamostra com
- * filtro de área (alta qualidade) e emite todos os formatos exigidos por
- * Windows/Electron/NSIS, além da bandeja do sistema.
+ * Fonte única da verdade: o SVG mestre `src/renderer/assets/brand/cabra-mark.svg`
+ * (cabra de corpo inteiro, de perfil, sobre fundo vermelho sólido), rasterizado
+ * por `scripts/render-brand.cjs`. O script NÃO redesenha a marca: reamostra a
+ * arte com filtro de área (alta qualidade) e emite todos os formatos exigidos
+ * por Windows/Electron/NSIS, além da variante da bandeja do sistema.
  *
  * Uso: npm run icons
  */
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { createRequire } from "node:module";
+import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
 const resources = path.join(root, "resources");
@@ -19,11 +22,32 @@ const publicDir = path.join(root, "public");
 const brandDir = path.join(root, "src", "renderer", "assets", "brand");
 for (const dir of [resources, build, publicDir, brandDir]) fs.mkdirSync(dir, { recursive: true });
 
+const svgMaster = path.join(brandDir, "cabra-mark.svg");
 const sourcePath = path.join(build, "icon-source.png");
+
+// Regenera a arte a partir do SVG mestre sempre que o vetor estiver disponível.
+if (fs.existsSync(svgMaster)) {
+  let electronPath = null;
+  try {
+    electronPath = createRequire(import.meta.url)("electron");
+  } catch {
+    electronPath = null;
+  }
+  if (typeof electronPath === "string") {
+    const render = spawnSync(electronPath, [path.join(root, "scripts", "render-brand.cjs")], {
+      stdio: "inherit",
+      env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: "1" },
+    });
+    if (render.status !== 0) {
+      console.warn("Aviso: não foi possível rasterizar o SVG mestre; usando o PNG existente.");
+    }
+  }
+}
+
 if (!fs.existsSync(sourcePath)) {
   throw new Error(
     `Ícone oficial não encontrado em ${path.relative(root, sourcePath)}. ` +
-      "Coloque a imagem oficial da marca nesse caminho antes de gerar os ícones.",
+      "Rode `npm run brand:art` para rasterizar o SVG mestre antes de gerar os ícones.",
   );
 }
 
@@ -255,10 +279,18 @@ const icon512 = pngAt(512);
 const icoSizes = [16, 24, 32, 48, 64, 128, 256];
 const icoBuffer = ico(icoSizes.map((size) => ({ size, buffer: pngAt(size) })));
 
-// Bandeja: mesma arte, com o fundo branco externo removido para integrar-se à
-// barra de tarefas; o desenho original é preservado integralmente.
-const tray32 = encodePng(clearWhiteBackground(at(32), 32, 32), 32, 32);
-const tray64 = encodePng(clearWhiteBackground(at(64), 64, 64), 64, 64);
+// Bandeja: variante legível, com a cabra isolada sobre transparência real.
+// A identidade é preservada e o ícone continua claro em barras claras e escuras.
+const traySource = path.join(build, "tray-source.png");
+const trayPng = (size) =>
+  fs.existsSync(traySource)
+    ? (() => {
+        const art = decodePng(fs.readFileSync(traySource));
+        return encodePng(resizeArea(art.rgba, art.width, art.height, size, size), size, size);
+      })()
+    : encodePng(clearWhiteBackground(at(size), size, size), size, size);
+const tray32 = trayPng(32);
+const tray64 = trayPng(64);
 
 fs.writeFileSync(path.join(resources, "icon.png"), icon512);
 fs.writeFileSync(path.join(resources, "tray.png"), tray32);
@@ -266,11 +298,9 @@ fs.writeFileSync(path.join(resources, "tray@2x.png"), tray64);
 fs.writeFileSync(path.join(build, "icon.png"), icon512);
 fs.writeFileSync(path.join(build, "icon.ico"), icoBuffer);
 fs.writeFileSync(path.join(publicDir, "icon.png"), icon512);
+fs.writeFileSync(path.join(publicDir, "favicon.png"), pngAt(64));
 fs.writeFileSync(path.join(brandDir, "cabra-icon.png"), icon512);
+fs.writeFileSync(path.join(brandDir, "cabra-mark.png"), pngAt(256));
 
-// Marca em uso na interface: mesma arte, sem o fundo branco externo, para
-// integrar-se aos temas claro e escuro sem "caixa" branca.
-const mark256 = encodePng(clearWhiteBackground(at(256), 256, 256), 256, 256);
-fs.writeFileSync(path.join(brandDir, "cabra-mark.png"), mark256);
-
+// Marca em uso na interface: mesma arte vetorial em PNG (o renderer usa o SVG).
 console.log("Ícones oficiais gerados em resources/, build/, public/ e assets/brand/.");

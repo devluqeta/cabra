@@ -125,14 +125,14 @@ function createWindow(): void {
     minWidth: 360,
     minHeight: 640,
     show: false,
-    backgroundColor: "#04140d",
+    backgroundColor: "#090909",
     title: "Cabra",
     icon: iconPath ?? undefined,
     autoHideMenuBar: true,
     titleBarStyle: process.platform === "win32" ? "hidden" : "default",
     titleBarOverlay:
       process.platform === "win32"
-        ? { color: "#04140d", symbolColor: "#d7f2e2", height: 46 }
+        ? { color: "#000000", symbolColor: "#ffffff", height: 46 }
         : undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -189,7 +189,7 @@ function createWindow(): void {
     if (!fs.existsSync(file)) {
       void mainWindow.loadURL(
         `data:text/html;charset=utf-8,${encodeURIComponent(
-          "<body style='background:#04140d;color:#eef8f1;font-family:Nunito,Segoe UI;padding:48px'><h1>Cabra</h1><p>Build do renderer não encontrado. Execute <code>npm run build</code>.</p></body>",
+          "<body style='background:#090909;color:#f5f5f5;font-family:Nunito,Segoe UI;padding:48px'><h1>Cabra</h1><p>Build do renderer não encontrado. Execute <code>npm run build</code>.</p></body>",
         )}`,
       );
     } else {

@@ -1,7 +1,7 @@
 {
   "name": "opencode-control-center",
   "productName": "Cabra",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "Cabra — AI control center for providers, models, quotas, agents and mascots",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "verify": "npm run typecheck && npm run scan:secrets && npm test",
     "icons": "node scripts/make-icons.mjs",
+    "brand:art": "electron scripts/render-brand.cjs",
     "brand:icons": "node scripts/build-brand-icons.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "package:dir": "npm run build && electron-builder --dir --publish never",
