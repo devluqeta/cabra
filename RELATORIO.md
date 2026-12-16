@@ -7,11 +7,11 @@ Aplicativo desktop para Windows 11 que monitora, em tempo real, o uso e as cotas
 ## 1. Visão geral
 
 - **Nome:** Cabra (anteriormente *OpenCode Control Center*; repositório renomeado para `devluqeta/cabra`)
-- **Versão:** 3.1.0
+- **Versão:** 3.2.0
 - **Plataforma:** Windows 11 x64
 - **Base:** Electron 39.8.10 (Chromium + Node.js 22) com `safeStorage` (DPAPI), notificações nativas e bandeja do sistema
 - **Interface:** React 19 + TypeScript estrito + Vite + Tailwind CSS 4 + Radix + TanStack Query + Zustand + Recharts + Lucide
-- **Identidade:** ícone oficial da cabra nas cores brasileiras, design system chapado ("adesivo"), tema claro/escuro/automático, logos oficiais de provedores
+- **Identidade:** **Red Neon** — preto, branco e vermelho (`#FF1738` / `#E5092F`); cabra de corpo inteiro de perfil sobre fundo vermelho como ícone oficial; tema claro/escuro/automático; logos oficiais de provedores
 - **Idioma:** Português (Brasil), fuso padrão `America/Sao_Paulo`
 - **Persistência:** SQLite local (`node:sqlite`) com migrações, índices e histórico
 - **Instalador:** `npm run package:win` → `release/Cabra-<versão>-Setup.exe` (NSIS x64)
@@ -296,9 +296,11 @@ Requisitos: Node.js 22+ e Windows 10/11.
 
 ---
 
-## 12. Atualização 3.1.0 — Identidade visual completa
+## 12. Atualização 3.1.0 — Identidade visual completa (histórico)
 
-### Prioridade resolvida: equilíbrio das cores brasileiras
+> Identidade **substituída na 3.2.0** por Red Neon (ver seção 13). Mantida aqui como registro.
+
+### Prioridade resolvida na 3.1: equilíbrio das cores brasileiras
 
 A identidade anterior era quase monocromática em verde. A 3.1 distribui **cinco cores** com
 peso equilibrado, cada uma com papel recorrente:
@@ -351,3 +353,68 @@ faixa de resumo do painel recebem um tom distinto (ver `chart-1..6` e o mapa de 
 - `npm run typecheck`, `npm test`, `npm run scan:secrets`, `npm run build`, `npm run smoke`,
   `npm run screenshots`, `npm run package:win`.
 - Instalador: `release/Cabra-3.1.0-Setup.exe`.
+
+---
+
+## 13. Atualização 3.2.0 — RED NEON (identidade atual)
+
+### Objetivo
+
+Substituir por completo a identidade verde/amarela/azul por uma identidade **preto, branco
+e vermelho neon**, com refatoração visual de todas as telas, novo ícone oficial da marca e
+preservação integral de dados e funcionalidades.
+
+### Paleta e design system
+
+- `src/renderer/styles.css` reescrito com a escala vermelha oficial (`#FF1738`, `#E5092F`,
+  `#B80020`, `#780014`, `#FF5269`, `#FFE3E8`) e os neutros (`#000000`, `#090909`, `#121212`,
+  `#1B1B1B`, `#262626`, `#777777`, `#B8B8B8`, `#F5F5F5`, `#FFFFFF`).
+- Nenhuma cor de sistema fora da paleta: as classes `green/blue/sun/paper/anxious/leaf` e a
+  antiga paleta de gráficos foram removidas. Os logos de provedores mantêm as cores oficiais
+  (exceção documentada).
+- `DESIGN.md` reescrito como fonte oficial da identidade Red Neon.
+- Contorno fino de 1 px, cantos de 16 px em cards, sombra discreta, feedback físico de 1 px e
+  brilho neon apenas em elementos ativos. Foco visível em `ring-focus` (vermelho neon).
+- `--color-info` passou a ser um cinza neutro; estados continuam sempre com **cor + ícone + texto**.
+- Sidebar **preta nos dois temas** (tokens `sidebar-*`), com item ativo em vermelho neon,
+  indicador lateral animado e agrupamentos *Monitoramento* / *Sistema*.
+- Tema claro: fundo branco, superfícies neutras, texto preto. Tema escuro: fundo preto/noite,
+  cards em grafite, texto branco e botões com texto preto sobre vermelho neon (contraste AA).
+
+### Novo ícone oficial — cabra de corpo inteiro
+
+- Arte vetorial original em `src/renderer/assets/brand/cabra-mark.svg`: cabra **adulta, de
+  corpo inteiro, vista de lado, olhando para a direita**, com quatro patas, dois chifres,
+  orelhas, focinho, barba, cauda e coleira, sobre **fundo vermelho sólido**, sem cortes,
+  sem texto e sem moldura.
+- Pipeline: `npm run brand:art` (rasteriza o SVG via Electron/Chromium, offline) e
+  `npm run icons` (gera `build/icon.ico` 16–256, `resources/icon.png`, `resources/tray.png`
+  e `tray@2x.png`, `public/icon.png`, `public/favicon.png` e os assets de `assets/brand/`).
+- **Bandeja:** variante legível com a cabra isolada sobre transparência real
+  (`build/tray-source.png`), legível em barras claras e escuras.
+- Novos entregáveis: logos horizontal claro/escuro (`assets/brand/cabra-logo-light.png`,
+  `cabra-logo-dark.png`), splash (`docs/images/cabra-splash.png`) e ícone de 1024 px
+  (`docs/images/icon-1024.png`).
+- Janela do Electron: fundo `#090909`, controles da barra de título em preto/branco;
+  favicon e splash atualizados; nenhuma referência à arte antiga permanece no aplicativo.
+
+### Telas e componentes refatorados
+
+Navegação (sidebar, drawer móvel, tab bar), cabeçalho, painel, provedores e detalhes, modelos
+e detalhes, cotas, uso, atividade, alertas, configurações, diagnóstico, **Agent Workspace**,
+**Mascotes** (paletas adaptadas para vermelho/neutro preservando a personalidade dos oito
+personagens), **Central de Credenciais**, onboarding, assistente de importação, notificações,
+modais, estados vazios/erro/carregando, **Design System** e a nova tela **Sobre** (`/#/about`).
+
+### Preservação de dados
+
+- `appId`, diretório de dados, SQLite/WAL, cofre DPAPI, histórico, configurações, preferências
+  e dados das mascotes permanecem intactos (migração transacional não destrutiva).
+- A troca do ícone não toca em nenhum dado de usuário.
+
+### Verificação
+
+- `npm run typecheck`, `npm test` (110 testes, incluindo novos testes de tokens, ausência da
+  paleta antiga, ícone, `.ico`, bandeja, Electron e mascotes), `npm run scan:secrets`,
+  `npm run build`, `npm run smoke`, `npm run screenshots`, `npm run icons` e `npm run package:win`.
+- Instalador: `release/Cabra-3.2.0-Setup.exe`.

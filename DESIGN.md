@@ -3,174 +3,214 @@
 > **Fonte oficial de verdade visual do Cabra.** Toda tela nova ou modificada deve
 > obedecer a este documento. O que estiver aqui prevalece sobre qualquer estilo herdado.
 >
-> Identidade: **brasileira, equilibrada, divertida e organizada**. Linguagem visual de
-> "adesivo" inspirada na clareza de produtos amigáveis, **sem copiar marcas, personagens
-> ou recursos proprietários de terceiros**.
+> Identidade: **RED NEON — preto, branco e vermelho.** Uma marca reconhecível ao abrir
+> o aplicativo, com o vermelho direcionando o olhar e o preto/branco sustentando a
+> estrutura. Sem verde, amarelo, azul, roxo, rosa ou laranja na interface.
 
 A implementação real vive em:
 
 - Tokens e utilitários de superfície: [`src/renderer/styles.css`](src/renderer/styles.css)
 - Componentes base: [`src/renderer/components/ui`](src/renderer/components/ui)
 - Marca e ícone oficial: [`src/renderer/components/brand`](src/renderer/components/brand)
+- Arte vetorial mestre: [`src/renderer/assets/brand/cabra-mark.svg`](src/renderer/assets/brand/cabra-mark.svg)
 - Demonstração viva: tela **Design System** (`/#/design`)
 
 ---
 
 ## 1. Princípios
 
-1. **Chapado, nunca vazado.** Cores sólidas, contornos visíveis, zero sombras suaves.
-2. **Cinco cores, um sistema.** Verde, amarelo, azul, branco e vermelho-terroso com peso
-   visual equilibrado. Nenhuma cor domina sozinha.
-3. **Físico e tátil.** Botões são adesivos: contorno de 2 px, borda inferior espessa e
-   afundamento no clique.
-4. **Legível e acessível.** Estados sempre com cor **+** ícone **+** texto. Contraste
-   verificado nos dois temas.
+1. **Preto, branco e vermelho.** Nenhuma outra cor de sistema. Superfícies neutras,
+   elementos vermelhos.
+2. **O vermelho direciona o olhar.** Ele aparece em ações, itens ativos, indicadores e
+   números importantes — nunca como fundo de todos os cartões.
+3. **Vermelho neon é identidade.** `#FF1738` é o tom de assinatura, usado em brilhos,
+   anéis de foco e destaques; `#E5092F` é o vermelho de ação.
+4. **Contraste primeiro.** Texto branco sobre vermelho no tema claro, texto preto sobre
+   vermelho no tema escuro. Nenhum par abaixo de AA quando há texto.
 5. **Consistência total.** As mesmas tokens e os mesmos componentes em 100% das telas.
 
 ---
 
-## 2. Paleta brasileira
+## 2. Paleta oficial
 
-As cores fixas da marca (iguais nos dois temas). Nenhuma cor fora desta lista.
+Cores fixas da marca, centralizadas em tokens. Nenhum `hex` solto em componente.
+
+### 2.1 Vermelhos
 
 | Token | Valor | Função |
 | --- | --- | --- |
-| `green` — verde brasileiro | `#00A859` | Identidade, sucesso, progresso |
-| `anxious` — verde ansioso | `#58CC02` | **Botão principal**, conquistas, destaques |
-| `light-green` — verde claro | `#D7FFB8` | Superfícies de conquista e realces |
-| `leaf` — verde folha | `#A5ED6E` | Detalhes e ilustrações |
-| `sun` — amarelo brasileiro | `#FFD400` | Atenção, conquistas, indicadores, dados |
-| `blue` — azul brasileiro | `#0064D0` | Navegação, links, informações |
-| `spark` — azul faísca | `#1CB0F6` | Links e botões de contorno |
-| `paper` — papel quente | `#F6F4EE` | Fundo secundário |
-| `clay` — vermelho-terroso | `#B85E46` | Estados críticos, alertas, erros |
-| `night` — tinta da noite | `#000437` | Painéis de ênfase |
-| `pencil` — cinza lápis | `#777777` | Textos secundários |
-| `charcoal` — cinza principal | `#4B4B4B` | Texto principal |
-| `outline` — contorno | `#AFAFAF` | Bordas fortes |
-| `white` | `#FFFFFF` | Fundo principal e superfícies |
+| `red-neon` | `#FF1738` | Destaque principal, brilho, foco |
+| `red-primary` | `#E5092F` | Botão principal, ações, links |
+| `red-deep` | `#B80020` | Pressionado, estados mais densos |
+| `red-dark` | `#780014` | Detalhes escuros, crítico no tema claro |
+| `red-soft` | `#FF5269` | Indicadores secundários, leitura no escuro |
+| `red-pale` | `#FFE3E8` | Fundo suave no tema claro |
+| `red-300` | `#FF7A93` | Tinta vermelha para texto no tema escuro |
 
-### 2.1 Regra semântica (obrigatória)
+### 2.2 Neutros
 
-- **Verde** → sucesso, progresso positivo, botão principal, conquistas, títulos destacados.
-- **Amarelo** → atenção, conquistas, indicadores de consumo, dados, avisos não críticos.
-- **Azul** → links, navegação secundária, botões de contorno, informações.
-- **Vermelho-terroso** → estados críticos, erros, alertas importantes, destaques quentes.
-- **Branco** → fundo, superfícies, cards, leitura e contraste.
+| Token | Valor | Função |
+| --- | --- | --- |
+| `pure-black` | `#000000` | Preto absoluto, sidebar, painéis de ênfase |
+| `night` | `#090909` | Fundo escuro, overlays |
+| `dark-surface` | `#121212` | Superfícies escuras |
+| `dark-elevated` | `#1B1B1B` | Cards e painéis |
+| `graphite` | `#262626` | Elementos secundários, bordas escuras |
+| `gray` | `#777777` | Texto secundário |
+| `silver` | `#B8B8B8` | Texto auxiliar, contorno forte |
+| `soft-white` | `#F5F5F5` | Fundo claro secundário |
+| `pure-white` | `#FFFFFF` | Fundo claro principal |
 
-Versões de leitura: `warning` (`#9A6B00` no claro) é o amarelo legível para texto e ícones;
-`warning-fill` (`#FFD400`) é o amarelo cheio para preenchimentos e gráficos. O
-vermelho-terroso tem pequenos ajustes de tom apenas para contraste (`danger` = `#A84A32`
-no claro), mantendo-se reconhecível.
+### 2.3 Exceção documentada
 
-### 2.2 Distribuição equilibrada
-
-Cada cor tem papel recorrente — não deixe o verde dominar:
-
-- **Navegação (sidebar):** cada área tem um tom próprio (Painel verde, Provedores azul,
-  Modelos amarelo, Cotas terroso, Workspace azul-faísca, Mascotes amarelo…).
-- **Cards de métricas:** cada card recebe um tom distinto (borda superior + chip colorido).
-- **Gráficos e anéis:** paleta `chart-1..6` (verde, amarelo, azul, terroso, faísca, folha).
-- **Badges e estados:** sempre com a cor do significado + ícone + texto.
+- **Logos de provedores:** os logotipos oficiais de empresas mantêm **as cores
+  originais**, porque são identidade de terceiros e precisam continuar reconhecíveis
+  (`src/renderer/assets/providers/brand-icons.generated.ts`). Nenhum outro componente
+  pode usar cor fora da paleta.
 
 ---
 
-## 3. Superfícies e fundos
+## 3. Tokens semânticos
 
-- **Papel branco** — fundo padrão, superfícies, cards, áreas de leitura (`canvas`, `surface`).
-- **Papel quente** (`paper`) — fundo secundário, cabeçalhos de seção, controles (`panel`).
-- **Verde ansioso** — botão principal, progresso, conquistas e uma faixa de destaque.
-- **Verde de história** (`light-green`) — fundo suave de conquistas e realces de sucesso.
-- **Tinta da noite** (`night`) — painéis de ênfase e blocos especiais (ex.: faixa de
-  resumo do painel, tooltips). No tema escuro vira um painel contornado.
+Nomes estáveis, valores diferentes por tema. **Componentes consomem apenas estes tokens.**
 
-Utilitários: `.surface-card` (card padrão), `.brand-band` (faixa de ênfase),
-`.brand-chip` (chip de logotipo de provedor).
+| Token | Claro | Escuro | Função |
+| --- | --- | --- | --- |
+| `canvas` | `#FFFFFF` | `#090909` | Fundo da aplicação |
+| `surface` | `#FFFFFF` | `#121212` | Cartões e painéis |
+| `panel` | `#F5F5F5` | `#1B1B1B` | Barras, cabeçalhos, controles |
+| `elevated` | `#FFFFFF` | `#1B1B1B` | Modais e elementos flutuantes |
+| `raised` | `#F5F5F5` | `#262626` | Hover de superfícies |
+| `line` | `#E7E7E7` | `#262626` | Contorno fino (1 px) |
+| `line-strong` | `#B8B8B8` | `#3D3D3D` | Contorno de campos e ênfase |
+| `ink` | `#000000` | `#FFFFFF` | Texto principal |
+| `ink-soft` | `#262626` | `#F5F5F5` | Texto forte secundário |
+| `ink-muted` | `#777777` | `#B8B8B8` | Texto secundário |
+| `ink-faint` | `#A3A3A3` | `#8A8A8A` | Texto auxiliar e legendas |
+| `accent` | `#E5092F` | `#FF1738` | Ação principal |
+| `accent-soft` | `#FF1738` | `#FF5269` | Hover e brilho |
+| `accent-dim` | `#B80020` | `#B80020` | Pressed |
+| `accent-ink` | `#FFFFFF` | `#090909` | Texto sobre `accent` |
+| `focus` | `#FF1738` | `#FF5269` | Anel de foco |
+| `success` | `#B80020` | `#FF5269` | Estado saudável |
+| `warning` / `warning-fill` | `#C50E28` / `#FF1738` | `#FF5269` / `#FF1738` | Atenção |
+| `danger` / `clay-fill` | `#780014` / `#B80020` | `#FF7A93` / `#FF5269` | Crítico |
+| `info` | `#777777` | `#B8B8B8` | Informação neutra |
+| `spark` / `spark-ink` | `#FF5269` / `#C50E28` | `#FF5269` / `#FF7A93` | Destaque secundário |
+
+### 3.1 Regra semântica
+
+- **Vermelho primário/neon** → ação, destaque, item ativo, indicador em uso.
+- **Vermelho profundo/escuro** → estados densos, crítico no tema claro.
+- **Cinza (`info`)** → informação neutra e indisponível.
+- **Preto/branco** → estrutura, fundo, leitura e superfícies.
+- **Nunca só cor:** todo estado vem acompanhado de **ícone + texto**.
+
+### 3.2 Sidebar
+
+A barra lateral é **preta nos dois temas** — é a base da identidade. Tokens próprios:
+`sidebar`, `sidebar-line`, `sidebar-ink`, `sidebar-muted`, `sidebar-faint`,
+`sidebar-hover`, `sidebar-active`.
 
 ---
 
-## 4. Componentes — linguagem de adesivo
+## 4. Marca e ícone oficial
 
-Regras absolutas:
+- **Arte mestre:** `src/renderer/assets/brand/cabra-mark.svg` — **cabra de corpo inteiro,
+  vista de lado, olhando para a direita**, quatro patas, chifres, orelha, focinho, barba e
+  cauda visíveis, sobre **fundo vermelho sólido**.
+- Cores da arte: fundo `#E5092F`, cabra `#FFFFFF`, contorno `#000000`, detalhes em
+  preto e vermelho (`#FF1738`, `#FFC9D3`).
+- Sem texto, sem moldura, sem recorte: a cabra permanece inteira e legível em 16 px.
+- **Rasterização oficial:** `npm run brand:art` gera os PNGs a partir do SVG; `npm run icons`
+  gera `build/icon.ico` (16→256), `resources/icon.png`, `resources/tray.png` (variante
+  legível da bandeja, sem fundo) e os assets de `src/renderer/assets/brand/`.
+- **Favicon / splash / logo:** `public/favicon.png`, `docs/images/cabra-splash.png`,
+  `docs/images/cabra-logo-light.png` e `docs/images/cabra-logo-dark.png`.
+- Nada é redesenhado dentro dos componentes: `CabraMark` e `CabraMascot` consomem o vetor.
 
-- **Contorno de 2 px** em botões, badges, campos, cards e chips.
-- **Cantos de 12 px** (`--radius-md`); pills usam raio total.
-- **Cores chapadas.** Proibido: gradientes, sombras suaves (blur), `backdrop-filter`,
-  vidro (Liquid Glass) e `blur` decorativo.
-- **Feedback físico:** botões têm borda inferior de 4 px e afundam `2px` no `:active`.
-- **Hierarquia:** primário (verde) → secundário (branco/contorno) → fantasma → perigo.
-- **Botões de contorno:** fundo branco, **borda e texto azuis**.
-- **Campos:** contorno `line-strong`, foco em azul com anel suave.
+---
+
+## 5. Formas, superfícies e componentes
+
+- **Contorno fino de 1 px** em cards, campos, chips e divisores (`line` / `line-strong`).
+- **Raios:** cards `16px` (`rounded-2xl`), itens internos `12px`/`10px`, pills completas.
+- **Sombra discreta** apenas para elevar superfícies (`--shadow-card`), nunca vidro,
+  `blur` decorativo ou `backdrop-filter`.
+- **Feedback físico:** botões afundam **1 px** no clique (`active:translate-y-[1px]`).
+- **Brilho neon** apenas em elementos ativos (`--shadow-glow`), de forma discreta.
+- **Hierarquia de botões:** `primary` (vermelho) → `secondary` (contorno) → `ghost` →
+  `subtle` → `danger`. `outline` usa contorno vermelho.
 
 Variantes de botão: `primary`, `success`, `warning`, `secondary`, `outline`, `ghost`,
 `subtle`, `danger`.
 
 ---
 
-## 5. Tipografia
+## 6. Tipografia
 
 - Família única: **Nunito** (empacotada localmente, funciona offline).
-- Pesos: **800** títulos de seção e números; **700** subtítulos, botões e rótulos;
-  **500** corpo.
+- Pesos: **800** títulos e números; **700** subtítulos, botões e rótulos; **500** corpo.
 - Números de consumo sempre **tabulares** (`.tabular`).
-- Títulos podem usar verde como destaque; **textos corridos são neutros**.
-- Amarelo, azul e vermelho-terroso aparecem em elementos visuais, nunca em palavras soltas.
-- Caixa alta com espaçamento apenas em rótulos e botões.
+- Títulos podem usar vermelho como destaque; textos corridos são neutros.
 
 ---
 
-## 6. Ícones e marca
+## 7. Gráficos e indicadores
 
-- Ações e interface: **Lucide** — cada botão, seção e item de navegação tem ícone próprio.
+- Séries e anéis usam **vermelho + neutros** (`chart-1..6`).
+- Anéis independentes por limite; cotas compartilhadas em um único anel.
+- Cada indicador exibe percentual, valor utilizado, limite, restante, tipo da cota,
+  próximo reset e origem dos dados.
+- **Nunca inventar percentuais.** Sem dado: anel tracejado e `—`, jamais 100%.
+- Animações suaves de preenchimento (sem saltos) e funcionamento nos dois temas.
+
+---
+
+## 8. Ícones
+
+- Interface e ações: **Lucide** — cada botão, seção e item de navegação tem ícone próprio.
 - Marcas de provedores: **logotipos oficiais reais** (nunca iniciais, nunca emojis).
-- **Ícone oficial do aplicativo:** a arte anexada (cabra tecnológica nas cores brasileiras).
-  Fonte única: `build/icon-source.png`; derivados gerados por `npm run icons`.
-  Nunca redesenhar, distorcer ou substituir por interpretação própria.
+- Tamanhos e alinhamentos padronizados (`h-3.5 w-3.5` em botões, `h-4 w-4` em ícones de
+  seção, `h-[15px] w-[15px]` na navegação).
 
 ---
 
-## 7. Temas
+## 9. Temas
 
-Dois temas completos com tokens próprios (não é inversão de branco/preto) e modo
-**automático** que segue o sistema. Preferência persistida (`cabra.theme`).
+Três modos: **claro**, **escuro** e **automático** (segue o Windows). A preferência é
+persistida em `cabra.theme` e a interface reage instantaneamente.
 
-- **Claro:** branco e papel quente como base; verde, amarelo e azul distribuídos;
-  vermelho-terroso como acento; texto escuro; contornos perceptíveis; cards chapados.
-- **Escuro:** tinta da noite e tons profundos; superfícies distintas entre si; cores
-  brasileiras adaptadas para leitura; texto claro; contornos visíveis; gráficos legíveis.
-
-Tokens semânticos: `canvas`, `surface`, `panel`, `elevated`, `raised`, `line`,
-`line-strong`, `ink`, `ink-soft`, `ink-muted`, `ink-faint`, `accent`, `accent-soft`,
-`accent-dim`, `accent-ink`, `success`, `info`, `spark`, `warning`, `warning-fill`,
-`danger`, `clay-fill`, `header`, `chart-1..6`.
+- **Claro:** fundo branco e `soft-white`, texto preto, botões e links vermelhos,
+  indicadores vermelhos, sidebar preta.
+- **Escuro:** fundo preto/noite, superfícies em `#121212`/`#1B1B1B`, cards em grafite,
+  texto branco, vermelho neon nos elementos ativos, botões com texto preto sobre neon.
 
 ---
 
-## 8. Movimento
+## 10. Movimento
 
-- Botões afundam `2px` no clique (transição curta).
-- Conquistas: pequeno pulo de mola (`.celebrate-pop`).
-- Ilustrações: balanço suave (`.sway`).
-- Indicadores: transições discretas de preenchimento (anéis e barras).
-- Feedbacks de sucesso e erro (`.shake`).
-- Carregamento: shimmer sutil.
+- Botões afundam 1 px; nav tem indicador animado.
+- Anéis e barras animam o preenchimento (≈700 ms, curva suave).
+- Conquistas: pulo discreto (`.celebrate-pop`). Ilustrações: balanço leve (`.sway`).
+- Erros: balanço curto (`.shake`). Carregamento: shimmer sutil.
 - **`prefers-reduced-motion` desativa tudo** — obrigatório.
 
 ---
 
-## 9. Acessibilidade
+## 11. Acessibilidade
 
-- Contraste adequado nos dois temas; foco visível (anel azul).
+- Contraste AA sempre que possível; foco visível em vermelho neon nos dois temas.
 - Navegação por teclado; `aria-label`/`role` em controles só-ícone; tooltips.
-- Estado nunca só por cor: sempre cor + ícone + texto.
+- Estado nunca só por cor: sempre **cor + ícone + texto**.
 - Gráficos acompanhados de valores textuais.
-- Layout responsivo (360 px → telas largas) sem overflow.
+- Layout responsivo (360 px → telas largas) sem overflow horizontal.
 
 ---
 
-## 10. Como usar
+## 12. Como usar
 
-1. Consuma **tokens semânticos** (`bg-surface`, `text-ink`, `border-line-strong`…).
-   Nunca hex solto em componente.
+1. Consuma **tokens semânticos** (`bg-surface`, `text-ink`, `border-line`, `bg-accent`…).
+   Nunca `hex` solto em componente.
 2. Reutilize os componentes de `components/ui` em vez de recriar estilos.
 3. Valide a mudança na tela **Design System** (`/#/design`) nos dois temas antes de publicar.

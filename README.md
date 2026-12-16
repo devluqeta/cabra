@@ -1,12 +1,16 @@
 # Cabra
 
 > **ALL PROVIDERS. ALL MODELS. ALL AGENTS. ONE CONTROL CENTER.**
+>
+> **RED NEON AI CONTROL CENTER · SUA IA. SEU CONTROLE.**
 
-![License: MIT](https://img.shields.io/badge/License-MIT-00a859.svg)
-![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0064d0.svg)
-![Electron](https://img.shields.io/badge/Electron-39-58cc02.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
-![Design System](https://img.shields.io/badge/Design%20System-DESIGN.md-ffd400.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-e5092f.svg)
+![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-ff1738.svg)
+![Electron](https://img.shields.io/badge/Electron-39-b80020.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-780014.svg)
+![Design System](https://img.shields.io/badge/Design%20System-Red%20Neon-000000.svg)
+
+![Cabra — Red Neon](docs/images/icon-1024.png)
 
 **Cabra** é um centro de controle desktop para Windows que reúne provedores, modelos,
 cotas, consumo, agentes, sessões e mascotes de IA em uma única interface local, segura
@@ -29,19 +33,31 @@ provedores e modelos, importa o histórico de uso em modo somente leitura e exib
 cotas que cada provedor realmente informa — sem inventar percentuais e sem enviar
 credenciais para servidores externos do aplicativo.
 
-### Identidade
+### Identidade — RED NEON
 
-- **Cabra**, a mascote oficial: a cabra tecnológica nas cores brasileiras — o ícone
-  oficial do aplicativo (`build/icon-source.png`), presente no executável, instalador,
-  bandeja, atalhos e na própria interface.
-- **Design system chapado ("adesivo")**: contorno de 2 px, cantos de 12 px, cores
-  chapadas, botões com afundamento físico. Sem sombras, gradientes ou vidro.
-- **Paleta brasileira equilibrada**: verde, amarelo, azul, branco e vermelho-terroso
-  distribuídos com o mesmo peso visual.
+- **Cabra**, a mascote oficial: uma **cabra de corpo inteiro, vista de lado**, olhando
+  para a direita, sobre **fundo vermelho sólido** — o ícone oficial do aplicativo,
+  presente no executável, instalador, bandeja, atalhos e na própria interface.
+  Arte vetorial mestre: [`src/renderer/assets/brand/cabra-mark.svg`](src/renderer/assets/brand/cabra-mark.svg).
+- **Preto, branco e vermelho neon** (`#FF1738` / `#E5092F`). Nenhuma outra cor de sistema:
+  verde, amarelo e azul saíram da interface.
+- **O vermelho direciona o olhar**: ações, navegação ativa, indicadores, gráficos e
+  detalhes de destaque. Preto e branco sustentam a estrutura.
+- **Sidebar preta** nos dois temas, com item ativo em vermelho neon.
 - **Tema claro, escuro e automático**, com alternância instantânea e persistente.
 - Design system oficial: [DESIGN.md](DESIGN.md) · referência viva em **Design System** (`/#/design`).
-- **Logos reais** de todos os provedores (nunca iniciais), empacotados localmente.
+- **Logos reais** de todos os provedores (nunca iniciais), empacotados localmente e
+  mantendo as cores oficiais das marcas.
 - Ícones de interface com Lucide.
+
+### Capturas
+
+| Claro | Escuro |
+| --- | --- |
+| ![Painel claro](docs/images/cabra-logo-light.png) | ![Painel escuro](docs/images/cabra-logo-dark.png) |
+
+Splash oficial: `docs/images/cabra-splash.png` · Ícone: `docs/images/icon-1024.png`.
+As capturas de todas as telas ficam em `artifacts/visual/` após `npm run screenshots`.
 
 ### Destaques
 
@@ -98,6 +114,7 @@ npm run build        # build do renderer + processo principal
 npm run smoke        # abre o app real, percorre as telas e gera screenshots
 npm run screenshots  # screenshots das telas nos temas claro e escuro
 npm run brand:icons  # regenera os glifos de marca a partir das fontes originais
+npm run brand:art   # rasteriza o SVG mestre da marca (ícone, logos, splash)
 npm run icons        # regenera o ícone do app, do instalador e da bandeja
 npm run package:win  # instalador NSIS em release/
 ```
@@ -130,10 +147,10 @@ src/
   shared/    tipos e matemática de cota
   main/      descoberta, importação, SQLite, cofre, adaptadores, alertas, IPC, migração
   renderer/  React, design system, temas, páginas, gráficos radiais, workspace, mascotes
-    components/brand/        marca oficial, ícone e logos de provedores
+    components/brand/        marca oficial (vetor), ícone e logos de provedores
     components/ui/           componentes base do design system
     themes/                  ThemeProvider claro/escuro/automático
-    assets/brand/            ícone oficial e marca (gerados por `npm run icons`)
+    assets/brand/            SVG mestre da cabra + PNGs gerados
     assets/providers/        glifos de marca gerados
 tests/       unitários + integração (importação, workspace, segurança, marca, tema, migração)
 scripts/     build, smoke, screenshots, ícones oficiais, glifos de marca, varredura de segredos
