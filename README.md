@@ -10,7 +10,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-780014.svg)
 ![Design System](https://img.shields.io/badge/Design%20System-Red%20Neon-000000.svg)
 
-![Cabra — Red Neon](docs/images/icon-1024.png)
+![Cabra — Red Neon](docs/images/cabra-logo-light.png)
 
 **Cabra** é um centro de controle desktop para Windows que reúne provedores, modelos,
 cotas, consumo, agentes, sessões e mascotes de IA em uma única interface local, segura
@@ -52,12 +52,18 @@ credenciais para servidores externos do aplicativo.
 
 ### Capturas
 
-| Claro | Escuro |
+| Painel — tema claro | Painel — tema escuro |
 | --- | --- |
-| ![Painel claro](docs/images/cabra-logo-light.png) | ![Painel escuro](docs/images/cabra-logo-dark.png) |
+| ![Painel claro](docs/images/screen-dashboard-light.png) | ![Painel escuro](docs/images/screen-dashboard-dark.png) |
 
-Splash oficial: `docs/images/cabra-splash.png` · Ícone: `docs/images/icon-1024.png`.
-As capturas de todas as telas ficam em `artifacts/visual/` após `npm run screenshots`.
+| Mascotes | Agent Workspace |
+| --- | --- |
+| ![Mascotes](docs/images/screen-mascots-light.png) | ![Agent Workspace](docs/images/screen-workspace-dark.png) |
+
+**Identidade visual:** ![Ícone](docs/images/icon-1024.png) — cabra de corpo inteiro, de perfil,
+sobre fundo vermelho sólido. Splash: `docs/images/cabra-splash.png`. Logo horizontal para
+fundo claro: `docs/images/cabra-logo-light.png`; para fundo escuro: `docs/images/cabra-logo-dark.png`.
+Todas as telas são capturadas por `npm run screenshots` em `artifacts/visual/`.
 
 ### Destaques
 
@@ -214,12 +220,24 @@ each provider actually reports — no fabricated percentages, no credential uplo
 - **Original mascots**: eight characters plus the official Cabra, with animated states
   and a draggable floating mode.
 - **Real provider logos**, light/dark/automatic themes and a documented design system.
+- **Red Neon identity**: black, white and neon red, with a full-body goat mark.
+
+### Identity — Red Neon
+
+- **Black, white and neon red** (`#FF1738` / `#E5092F`): a single, unmistakable system palette.
+- **Official Cabra mark**: a full-body goat in side profile on a solid red background —
+  the app icon, installer, tray, shortcuts and in-app brand.
+- **Black sidebar**, red active state and neutral surfaces; red directs the eye.
+- **Real provider logos** keep their official colours (third-party brand exception).
+- **Light/dark/automatic themes** and a documented design system ([DESIGN.md](DESIGN.md)).
 
 ### Development
 
 ```powershell
 npm install
 npm run verify       # typecheck + secret scan + tests
+npm run brand:art    # rasterize the master SVG into every brand asset
+npm run icons        # app, installer and tray icons
 npm run smoke
 npm run package:win
 ```
